@@ -1,0 +1,31 @@
+:root {
+  color-scheme: light dark;
+  --color-bg: light-dark(#ffffff, #14171c);
+  --color-text: light-dark(#1a1d21, #eceef1);
+  --color-border: light-dark(#d9dde3, #343a43);
+  --color-link: light-dark(#1f4b8f, #9dbff2);
+
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--color-link);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
