@@ -1,0 +1,34 @@
+// Package app connects the modules with each other and with the HTTP routes.
+package app
+
+import (
+	"net/http"
+
+	"github.com/Kemeron01/OmonBank/src/internal/config"
+	"github.com/Kemeron01/OmonBank/src/internal/platform/clock"
+	"github.com/Kemeron01/OmonBank/src/internal/platform/httpx"
+	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
+)
+
+// Storage is the set of repositories that the application needs.
+//
+// DB: storage/mysql must fill the same struct as storage/memory does.
+type Storage struct {
+	Tx store.Transactor
+}
+
+type App struct {
+	Handler http.Handler
+}
+
+func New(cfg config.Config, st Storage, now clock.Clock) (*App, error) {
+	mux := http.NewServeMux()
+
+	// DB: ping the database here, so that a broken connection is visible.
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		httpx.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	})
+	mux.Handle("/", httpx.Handler(func(http.ResponseWriter, *http.Request) error { return httpx.NotFound() }))
+
+	return &App{Handler: httpx.Wrap(mux)}, nil
+}

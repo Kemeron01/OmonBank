@@ -1,0 +1,9 @@
+package memory
+
+import "github.com/Kemeron01/OmonBank/src/internal/app"
+
+// New returns an empty storage.
+func New() app.Storage {
+	db := newDB()
+	return app.Storage{Tx: db}
+}
