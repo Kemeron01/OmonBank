@@ -70,12 +70,11 @@ func (p Parts) Total() int64 { return p.LateFee + p.Interest + p.Principal }
 
 // Installment is identified by the loan and the number together (a weak entity).
 type Installment struct {
-	LoanID     int64
-	No         int
-	DueDate    date.Date
-	Due        Parts
-	Paid       Parts
-	FeeCharged bool // the late fee is charged once
+	LoanID  int64
+	No      int
+	DueDate date.Date
+	Due     Parts
+	Paid    Parts
 }
 
 func (i Installment) Left() int64 { return i.Due.Total() - i.Paid.Total() }
@@ -122,7 +121,7 @@ type LoanFilter struct {
 // DB: tables loan_tariff, loan_application, loan, installment, covers and
 // delinquency_case. Extra columns that are not in the ERD: loan_tariff.currency_code,
 // loan_application.account_no, delinquency_case.closed_at, and in installment the
-// parts of due and paid sums (late_fee, interest, principal) with fee_charged.
+// parts of due and paid sums (late_fee, interest, principal).
 // Loan.CustomerID, Currency and LateFee come from JOIN with the application,
 // the account and the tariff. RemainingDebt is set by the service.
 type Repository interface {

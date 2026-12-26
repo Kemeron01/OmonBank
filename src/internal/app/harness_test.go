@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"flag"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -27,7 +29,33 @@ import (
 
 func TestMain(m *testing.M) {
 	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelError})))
-	os.Exit(m.Run())
+	code := m.Run()
+	if f := flag.Lookup("test.run"); code == 0 && f.Value.String() == "" {
+		code = checkCoverage()
+	}
+	os.Exit(code)
+}
+
+// later lists the operations of the contract that are not written yet.
+var later = map[string]bool{"POST /api/staff/nl2sql": true}
+
+// checkCoverage fails when the tests did not call some operation of the contract.
+func checkCoverage() int {
+	doc, err := openapi3.NewLoader().LoadFromFile("../../../api/openapi.yaml")
+	if err != nil {
+		panic(err)
+	}
+	code := 0
+	for path, item := range doc.Paths.Map() {
+		for method := range item.Operations() {
+			op := method + " " + path
+			if _, ok := covered.Load(op); !ok && !later[op] {
+				fmt.Println("no test calls", op)
+				code = 1
+			}
+		}
+	}
+	return code
 }
 
 // contract is api/openapi.yaml. Every answer in the tests is compared with it.
@@ -153,10 +181,12 @@ func (c *client) check(req *http.Request, raw []byte, a answer) {
 	if err := openapi3filter.ValidateResponse(context.Background(), out); err != nil {
 		c.b.t.Errorf("%s %s: answer breaks the contract: %v\n%s", req.Method, req.URL.Path, err, a.Body)
 	}
-	covered.Store(req.Method+" "+route.Path, true)
+	if a.Status < 300 {
+		covered.Store(req.Method+" "+route.Path, true)
+	}
 }
 
-// covered collects the operations that the tests have called.
+// covered collects the operations that the tests have called with success.
 var covered sync.Map
 
 // want sends a request and fails unless the status is right.

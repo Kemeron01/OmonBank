@@ -354,10 +354,9 @@ func (s *Service) checkOverdue(ctx context.Context, l *Loan) ([]Installment, err
 			continue
 		}
 		late = true
-		if i.FeeCharged {
-			continue
+		if i.Due.LateFee == l.LateFee {
+			continue // already charged
 		}
-		i.FeeCharged = true
 		i.Due.LateFee = l.LateFee
 		if err := s.repo.UpdateInstallment(ctx, *i); err != nil {
 			return nil, err
