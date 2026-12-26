@@ -110,7 +110,7 @@ type Repository interface {
 	// DB: PRIMARY KEY (card_id, limit_type), INSERT ... ON DUPLICATE KEY UPDATE.
 	SaveLimit(ctx context.Context, cardID int64, l Limit) error
 
-	// DB: PRIMARY KEY (card_id, changed_at), use DATETIME(3).
+	// DB: PRIMARY KEY (card_id, changed_at).
 	AddStatus(ctx context.Context, s StatusRecord) error
 	// Statuses returns the oldest first.
 	Statuses(ctx context.Context, cardID int64) ([]StatusRecord, error)

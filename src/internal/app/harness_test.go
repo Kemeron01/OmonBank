@@ -25,6 +25,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/config"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/corebank"
 	"github.com/Kemeron01/OmonBank/src/internal/storage/memory"
+	"github.com/Kemeron01/OmonBank/src/internal/storage/mysql/mysqltest"
 )
 
 func TestMain(m *testing.M) {
@@ -90,6 +91,9 @@ func newBank(t *testing.T) *bank {
 	t.Parallel()
 	b := &bank{t: t, now: time.Date(2026, 12, 26, 9, 0, 0, 0, time.UTC), feed: &market{usd: "12000", eur: "13800"}}
 	b.storage = memory.New()
+	if db := mysqltest.New(t); db != nil {
+		b.storage = db.Storage()
+	}
 	a, err := app.New(config.Config{AdminEmail: "admin@omonbank.test", AdminPassword: testPassword, FastHash: true}, b.storage, app.Outside{Now: b.clock, Feed: b.feed})
 	if err != nil {
 		t.Fatal(err)

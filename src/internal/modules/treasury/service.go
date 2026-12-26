@@ -156,6 +156,7 @@ func (s *Service) Refresh(ctx context.Context) ([]Record, error) {
 	}
 	var out []Record
 	err = s.tx.InTx(ctx, func(ctx context.Context) error {
+		out = nil // the storage may run this function again
 		spread, err := s.spread(ctx)
 		if err != nil {
 			return err

@@ -4,6 +4,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net/http"
 
 	"golang.org/x/crypto/bcrypt"
@@ -26,9 +27,10 @@ import (
 )
 
 // Storage is the set of repositories that the application needs.
-//
-// DB: storage/mysql must fill the same struct as storage/memory does.
+// Both storage/mysql and storage/memory fill it.
 type Storage struct {
+	// Ping checks the connection. It may be nil.
+	Ping         func(ctx context.Context) error
 	Tx           store.Transactor
 	Auth         auth.Repository
 	Customers    onboarding.CustomerRepository
@@ -113,8 +115,14 @@ func New(cfg config.Config, st Storage, out Outside) (*App, error) {
 	cards.HTTP{Service: plastic}.Routes(mux)
 	loans.HTTP{Service: credit, Once: once}.Routes(mux)
 
-	// DB: ping the database here, so that a broken connection is visible.
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		if st.Ping != nil {
+			if err := st.Ping(r.Context()); err != nil {
+				slog.ErrorContext(r.Context(), "database", "error", err)
+				httpx.JSON(w, http.StatusServiceUnavailable, map[string]string{"status": "no database"})
+				return
+			}
+		}
 		httpx.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 	mux.Handle("/", httpx.Handler(func(http.ResponseWriter, *http.Request) error { return httpx.NotFound() }))

@@ -1,0 +1,471 @@
+// The same tables as in 001_init.sql, only for drawing in dbdiagram.io.
+Table "department" {
+  "department_id" bigint [pk, increment]
+  "department_code" varchar(30) [unique, not null]
+  "department_name" varchar(100) [not null]
+}
+
+Table "department_location" {
+  "department_id" bigint [not null]
+  "location" varchar(150) [not null]
+
+  Indexes {
+    (department_id, location) [pk]
+  }
+}
+
+Table "employee" {
+  "employee_id" bigint [pk, increment]
+  "department_id" bigint [not null]
+  "supervisor_id" bigint
+  "first_name" varchar(100) [not null]
+  "last_name" varchar(100) [not null]
+  "email" varchar(254) [unique, not null]
+  "employee_role" varchar(100) [not null]
+  "hire_date" date [not null]
+}
+
+Table "customer" {
+  "customer_id" bigint [pk, increment]
+  "customer_type" varchar(20) [not null]
+  "email" varchar(254) [not null]
+  "street" varchar(200) [not null]
+  "city" varchar(100) [not null]
+  "zip_code" varchar(20) [not null]
+  "customer_status" varchar(20) [not null]
+  "risk_rating" varchar(10)
+}
+
+Table "individual" {
+  "customer_id" bigint [pk]
+  "first_name" varchar(100) [not null]
+  "last_name" varchar(100) [not null]
+  "birth_date" date [not null]
+}
+
+Table "corporate" {
+  "customer_id" bigint [pk]
+  "company_name" varchar(200) [not null]
+  "registration_no" varchar(50) [not null]
+}
+
+Table "customer_phone" {
+  "customer_id" bigint [not null]
+  "phone" varchar(20) [not null]
+
+  Indexes {
+    (customer_id, phone) [pk]
+  }
+}
+
+Table "corporate_owner" {
+  "customer_id" bigint [not null]
+  "owner_name" varchar(200) [not null]
+
+  Indexes {
+    (customer_id, owner_name) [pk]
+  }
+}
+
+Table "identity_document" {
+  "customer_id" bigint [not null]
+  "document_no" varchar(30) [not null]
+  "document_type" varchar(30) [not null]
+  "expiry_date" date [not null]
+
+  Indexes {
+    (customer_id, document_no) [pk]
+  }
+}
+
+Table "registration_application" {
+  "application_id" bigint [pk, increment]
+  "customer_id" bigint [not null]
+  "channel" varchar(20) [not null]
+  "submitted_at" datetime [not null]
+  "application_status" varchar(20) [not null]
+}
+
+Table "verification_record" {
+  "verification_id" bigint [pk, increment]
+  "application_id" bigint [not null]
+  "employee_id" bigint [not null]
+  "verification_result" varchar(20) [not null]
+  "verified_at" datetime [not null]
+}
+
+Table "user_account" {
+  "user_id" bigint [pk, increment]
+  "email" varchar(254) [unique, not null]
+  "password_hash" varchar(100) [not null]
+  "customer_id" bigint [unique]
+  "employee_id" bigint [unique]
+}
+
+Table "session" {
+  "token_hash" varchar(64) [pk]
+  "user_id" bigint [not null]
+  "expires_at" datetime [not null]
+}
+
+Table "idempotency_key" {
+  "user_id" bigint [not null]
+  "request_key" varchar(36) [not null]
+  "request_hash" varchar(64) [not null]
+  "response_status" int [not null]
+  "response_body" text [not null]
+
+  Indexes {
+    (user_id, request_key) [pk]
+  }
+}
+
+Table "watchlist" {
+  "list_id" bigint [pk, increment]
+  "list_name" varchar(100) [not null]
+  "list_type" varchar(20) [not null]
+}
+
+Table "screens" {
+  "employee_id" bigint [not null]
+  "customer_id" bigint [not null]
+  "list_id" bigint [not null]
+  "screened_at" datetime [not null]
+  "screening_result" varchar(20) [not null]
+
+  Indexes {
+    (employee_id, customer_id, list_id) [pk]
+  }
+}
+
+Table "compliance_check" {
+  "check_id" bigint [pk, increment]
+  "application_id" bigint [unique, not null]
+  "employee_id" bigint [not null]
+  "check_type" varchar(10) [not null]
+  "check_result" varchar(20) [not null]
+  "checked_at" datetime [not null]
+}
+
+Table "currency" {
+  "currency_code" varchar(3) [pk]
+  "currency_name" varchar(50) [not null]
+}
+
+Table "spread_configuration" {
+  "spread_id" bigint [pk, increment]
+  "buy_spread" bigint [not null]
+  "sell_spread" bigint [not null]
+  "valid_from" datetime [not null]
+}
+
+Table "exchange_rate" {
+  "rate_id" bigint [pk, increment]
+  "base_currency" varchar(3) [not null]
+  "quote_currency" varchar(3) [not null]
+  "spread_id" bigint
+  "entered_by" bigint
+  "approved_by" bigint
+  "buy_rate" bigint [not null]
+  "sell_rate" bigint [not null]
+  "valid_from" datetime [not null]
+  "is_override" boolean [not null]
+  "rate_status" varchar(20) [not null]
+
+  Indexes {
+    (base_currency, quote_currency, rate_status, valid_from) [name: "idx_rate_search"]
+  }
+}
+
+Table "account" {
+  "account_no" varchar(20) [pk]
+  "customer_id" bigint
+  "currency_code" varchar(3) [not null]
+  "account_type" varchar(20) [not null]
+  "current_balance" bigint [not null, default: 0]
+  "hold_balance" bigint [not null, default: 0]
+  "account_status" varchar(20) [not null]
+  "opened_at" datetime [not null]
+}
+
+Table "payment_instruction" {
+  "instruction_id" bigint [pk, increment]
+  "account_no" varchar(20) [not null]
+  "payment_type" varchar(20) [not null]
+  "to_account_no" varchar(34) [not null]
+  "bank_name" varchar(100) [not null, default: '']
+  "amount" bigint [not null]
+  "purpose" varchar(200) [not null]
+  "payment_status" varchar(20) [not null]
+  "created_at" datetime [not null]
+}
+
+Table "card_request" {
+  "request_id" bigint [pk, increment]
+  "customer_id" bigint [not null]
+  "account_no" varchar(20) [not null]
+  "replaces_card_id" bigint
+  "request_type" varchar(20) [not null]
+  "card_type" varchar(20) [not null]
+  "card_form" varchar(20) [not null]
+  "requested_at" datetime [not null]
+  "request_status" varchar(20) [not null]
+}
+
+Table "card" {
+  "card_id" bigint [pk, increment]
+  "account_no" varchar(20) [not null]
+  "request_id" bigint [unique, not null]
+  "last_digits" varchar(4) [not null]
+  "card_type" varchar(20) [not null]
+  "card_form" varchar(20) [not null]
+  "expiry_date" date [not null]
+}
+
+Table "card_limit" {
+  "card_id" bigint [not null]
+  "limit_type" varchar(20) [not null]
+  "max_amount" bigint [not null]
+
+  Indexes {
+    (card_id, limit_type) [pk]
+  }
+}
+
+Table "card_status_record" {
+  "card_id" bigint [not null]
+  "changed_at" datetime [not null]
+  "card_status" varchar(20) [not null]
+  "change_reason" varchar(200) [not null]
+  "changed_by_bank" boolean [not null]
+
+  Indexes {
+    (card_id, changed_at) [pk]
+  }
+}
+
+Table "transaction" {
+  "transaction_id" bigint [pk, increment]
+  "account_no" varchar(20) [not null]
+  "instruction_id" bigint [unique]
+  "card_id" bigint
+  "transaction_type" varchar(20) [not null]
+  "amount" bigint [not null]
+  "transaction_status" varchar(20) [not null]
+  "description" varchar(200) [not null]
+  "created_at" datetime [not null]
+
+  Indexes {
+    (account_no, created_at) [name: "idx_transaction_account"]
+    (card_id, created_at) [name: "idx_transaction_card"]
+  }
+}
+
+Table "ledger_entry" {
+  "transaction_id" bigint [not null]
+  "entry_no" int [not null]
+  "account_no" varchar(20) [not null]
+  "entry_side" varchar(10) [not null]
+  "amount" bigint [not null]
+
+  Indexes {
+    (transaction_id, entry_no) [pk]
+  }
+}
+
+Table "monitoring_rule" {
+  "rule_id" bigint [pk, increment]
+  "rule_type" varchar(20) [not null]
+  "max_value" bigint [not null]
+}
+
+Table "investigation_case" {
+  "case_id" bigint [pk, increment]
+  "employee_id" bigint [not null]
+  "case_status" varchar(20) [not null]
+  "case_decision" varchar(20)
+}
+
+Table "fraud_alert" {
+  "alert_id" bigint [pk, increment]
+  "transaction_id" bigint [not null]
+  "rule_id" bigint [not null]
+  "case_id" bigint
+  "alert_level" varchar(10) [not null]
+  "created_at" datetime [not null]
+}
+
+Table "loan_tariff" {
+  "tariff_id" bigint [pk, increment]
+  "currency_code" varchar(3) [not null]
+  "interest_rate" bigint [not null]
+  "max_amount" bigint [not null]
+  "term_months" int [not null]
+  "late_fee" bigint [not null]
+}
+
+Table "loan_application" {
+  "loan_application_id" bigint [pk, increment]
+  "customer_id" bigint [not null]
+  "tariff_id" bigint [not null]
+  "account_no" varchar(20) [not null]
+  "employee_id" bigint
+  "amount" bigint [not null]
+  "application_status" varchar(20) [not null]
+  "submitted_at" datetime [not null]
+  "decision_date" datetime
+}
+
+Table "loan" {
+  "loan_id" bigint [pk, increment]
+  "loan_application_id" bigint [unique, not null]
+  "account_no" varchar(20) [not null]
+  "principal" bigint [not null]
+  "start_date" date [not null]
+  "loan_status" varchar(20) [not null]
+}
+
+Table "installment" {
+  "loan_id" bigint [not null]
+  "installment_no" int [not null]
+  "due_date" date [not null]
+  "due_late_fee" bigint [not null, default: 0]
+  "due_interest" bigint [not null]
+  "due_principal" bigint [not null]
+  "paid_late_fee" bigint [not null, default: 0]
+  "paid_interest" bigint [not null, default: 0]
+  "paid_principal" bigint [not null, default: 0]
+
+  Indexes {
+    (loan_id, installment_no) [pk]
+  }
+}
+
+Table "covers" {
+  "transaction_id" bigint [not null]
+  "loan_id" bigint [not null]
+  "installment_no" int [not null]
+  "amount_applied" bigint [not null]
+
+  Indexes {
+    (transaction_id, loan_id, installment_no) [pk]
+  }
+}
+
+Table "delinquency_case" {
+  "delinquency_id" bigint [pk, increment]
+  "loan_id" bigint [not null]
+  "opened_at" datetime [not null]
+  "case_stage" varchar(20) [not null]
+  "closed_at" datetime
+}
+
+Ref:"department"."department_id" <? "department_location"."department_id"
+
+Ref:"department"."department_id" <? "employee"."department_id"
+
+Ref:"employee"."employee_id" ?<? "employee"."supervisor_id"
+
+Ref:"customer"."customer_id" <? "individual"."customer_id"
+
+Ref:"customer"."customer_id" <? "corporate"."customer_id"
+
+Ref:"customer"."customer_id" <? "customer_phone"."customer_id"
+
+Ref:"corporate"."customer_id" <? "corporate_owner"."customer_id"
+
+Ref:"customer"."customer_id" <? "identity_document"."customer_id"
+
+Ref:"customer"."customer_id" <? "registration_application"."customer_id"
+
+Ref:"registration_application"."application_id" <? "verification_record"."application_id"
+
+Ref:"employee"."employee_id" <? "verification_record"."employee_id"
+
+Ref:"customer"."customer_id" ?<? "user_account"."customer_id"
+
+Ref:"employee"."employee_id" ?<? "user_account"."employee_id"
+
+Ref:"user_account"."user_id" <? "session"."user_id"
+
+Ref:"user_account"."user_id" <? "idempotency_key"."user_id"
+
+Ref:"employee"."employee_id" <? "screens"."employee_id"
+
+Ref:"customer"."customer_id" <? "screens"."customer_id"
+
+Ref:"watchlist"."list_id" <? "screens"."list_id"
+
+Ref:"registration_application"."application_id" <? "compliance_check"."application_id"
+
+Ref:"employee"."employee_id" <? "compliance_check"."employee_id"
+
+Ref:"currency"."currency_code" <? "exchange_rate"."base_currency"
+
+Ref:"currency"."currency_code" <? "exchange_rate"."quote_currency"
+
+Ref:"spread_configuration"."spread_id" ?<? "exchange_rate"."spread_id"
+
+Ref:"employee"."employee_id" ?<? "exchange_rate"."entered_by"
+
+Ref:"employee"."employee_id" ?<? "exchange_rate"."approved_by"
+
+Ref:"customer"."customer_id" ?<? "account"."customer_id"
+
+Ref:"currency"."currency_code" <? "account"."currency_code"
+
+Ref:"account"."account_no" <? "payment_instruction"."account_no"
+
+Ref:"customer"."customer_id" <? "card_request"."customer_id"
+
+Ref:"account"."account_no" <? "card_request"."account_no"
+
+Ref:"account"."account_no" <? "card"."account_no"
+
+Ref:"card_request"."request_id" <? "card"."request_id"
+
+Ref:"card"."card_id" ?<? "card_request"."replaces_card_id"
+
+Ref:"card"."card_id" <? "card_limit"."card_id"
+
+Ref:"card"."card_id" <? "card_status_record"."card_id"
+
+Ref:"account"."account_no" <? "transaction"."account_no"
+
+Ref:"payment_instruction"."instruction_id" ?<? "transaction"."instruction_id"
+
+Ref:"card"."card_id" ?<? "transaction"."card_id"
+
+Ref:"transaction"."transaction_id" <? "ledger_entry"."transaction_id"
+
+Ref:"account"."account_no" <? "ledger_entry"."account_no"
+
+Ref:"employee"."employee_id" <? "investigation_case"."employee_id"
+
+Ref:"transaction"."transaction_id" <? "fraud_alert"."transaction_id"
+
+Ref:"monitoring_rule"."rule_id" <? "fraud_alert"."rule_id"
+
+Ref:"investigation_case"."case_id" ?<? "fraud_alert"."case_id"
+
+Ref:"currency"."currency_code" <? "loan_tariff"."currency_code"
+
+Ref:"customer"."customer_id" <? "loan_application"."customer_id"
+
+Ref:"loan_tariff"."tariff_id" <? "loan_application"."tariff_id"
+
+Ref:"account"."account_no" <? "loan_application"."account_no"
+
+Ref:"employee"."employee_id" ?<? "loan_application"."employee_id"
+
+Ref:"loan_application"."loan_application_id" <? "loan"."loan_application_id"
+
+Ref:"account"."account_no" <? "loan"."account_no"
+
+Ref:"loan"."loan_id" <? "installment"."loan_id"
+
+Ref:"transaction"."transaction_id" <? "covers"."transaction_id"
+
+Ref:"installment".("loan_id", "installment_no") <? "covers".("loan_id", "installment_no")
+
+Ref:"loan"."loan_id" <? "delinquency_case"."loan_id"

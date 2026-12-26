@@ -16,6 +16,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/modules/treasury"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/clock"
 	"github.com/Kemeron01/OmonBank/src/internal/storage/memory"
+	"github.com/Kemeron01/OmonBank/src/internal/storage/mysql"
 )
 
 func main() {
@@ -51,12 +52,18 @@ func run() error {
 		return err
 	}
 
-	// DB: open the connection here and use the MySQL storage, for example:
-	//
-	//	db, err := sql.Open("mysql", cfg.DatabaseDSN)
-	//	storage := mysql.New(db)
 	storage := memory.New()
-	slog.Warn("data is kept in memory and will be lost on restart")
+	if cfg.DatabaseDSN == "" {
+		slog.Warn("DATABASE_DSN is not set: data is kept in memory and will be lost on restart")
+	} else {
+		db, err := mysql.Open(ctx, cfg.DatabaseDSN)
+		if err != nil {
+			return err
+		}
+		defer db.Close()
+		storage = db.Storage()
+		slog.Info("connected to MySQL")
+	}
 
 	a, err := app.New(cfg, storage, app.Outside{Now: clock.System, Feed: treasury.SimulatedFeed{Now: clock.System}})
 	if err != nil {

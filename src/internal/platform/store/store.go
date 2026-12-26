@@ -1,10 +1,9 @@
 // Package store describes what the modules need from a storage.
 //
-// DB: this is the main place where the database is connected. The modules never
-// open connections and never write SQL. Each module declares a Repository
-// interface, and a storage package implements it. Now the only implementation is
-// storage/memory. To use MySQL, create storage/mysql with the same methods and
-// replace memory.New() in cmd/omonbank/main.go.
+// The modules never open connections and never write SQL. Each module declares
+// a Repository interface, and two packages implement it: storage/mysql for real
+// work and storage/memory for a quick start without a database. The comments that
+// start with "DB:" say what an implementation must take care of.
 package store
 
 import (

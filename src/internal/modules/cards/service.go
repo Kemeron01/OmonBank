@@ -224,7 +224,7 @@ func (s *Service) setStatus(ctx context.Context, id int64, st Status, reason str
 	}
 	at := s.now()
 	if last := history[len(history)-1].ChangedAt; !at.After(last) {
-		at = last.Add(time.Millisecond) // the time is a part of the key
+		at = last.Add(time.Second) // the time is a part of the key
 	}
 	return s.repo.AddStatus(ctx, StatusRecord{CardID: id, ChangedAt: at, Status: st, Reason: reason, ByBank: byBank})
 }

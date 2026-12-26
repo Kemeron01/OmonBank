@@ -18,13 +18,15 @@ type Config struct {
 	// FastHash makes passwords cheap to check. Only tests may set it.
 	FastHash bool
 
-	// DB: add the database address here, for example DatabaseDSN from DATABASE_DSN.
+	// DatabaseDSN is the address of MySQL. Without it the data is kept in memory.
+	DatabaseDSN string
 }
 
 // Load reads the configuration with getenv, usually os.Getenv.
 func Load(getenv func(string) string) (Config, error) {
 	c := Config{
 		HTTPAddr:      or(getenv("HTTP_ADDR"), ":8080"),
+		DatabaseDSN:   getenv("DATABASE_DSN"),
 		AdminEmail:    getenv("ADMIN_EMAIL"),
 		AdminPassword: getenv("ADMIN_PASSWORD"),
 	}

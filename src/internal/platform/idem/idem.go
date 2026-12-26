@@ -33,9 +33,8 @@ type Record struct {
 type Repository interface {
 	// Find returns store.ErrNotFound for a new key.
 	//
-	// DB: two equal requests can come at the same time. Take a lock before the
-	// SELECT, for example GET_LOCK, or INSERT an empty row first and let the second
-	// request wait for it.
+	// DB: two equal requests can come at the same time, so lock the user first. The
+	// second request then waits and finds the answer of the first one.
 	Find(ctx context.Context, userID int64, key string) (Record, error)
 	Save(ctx context.Context, r Record) error
 }

@@ -1,8 +1,6 @@
-// Package memory keeps all data in memory. It exists so that the server and the
-// tests work before the database is connected. All data is lost on restart.
-//
-// DB: write storage/mysql with the same repositories and use it instead of this
-// package. The comments in the Repository interfaces say what each query needs.
+// Package memory keeps all data in memory, so that the server and the tests work
+// without a database. All data is lost on restart. The real storage is
+// storage/mysql.
 package memory
 
 import (
