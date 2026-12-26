@@ -13,6 +13,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/modules/compliance"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/corebank"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/onboarding"
+	"github.com/Kemeron01/OmonBank/src/internal/modules/payments"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/staff"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/treasury"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/clock"
@@ -33,6 +34,7 @@ type Storage struct {
 	Ledger       corebank.Repository
 	Treasury     treasury.Repository
 	Idempotency  idem.Repository
+	Payments     payments.Repository
 	Staff        staff.Repository
 }
 
@@ -73,6 +75,7 @@ func New(cfg config.Config, st Storage, out Outside) (*App, error) {
 	}
 	ledger := corebank.NewService(st.Ledger, st.Customers, rates, st.Tx, now)
 	once := idem.Guard{Repo: st.Idempotency, Tx: st.Tx}
+	transfers := payments.NewService(st.Payments, ledger, rates, st.Tx, now)
 
 	mux := http.NewServeMux()
 	authHTTP := auth.HTTP{Service: logins, Secure: cfg.CookieSecure}
@@ -82,6 +85,7 @@ func New(cfg config.Config, st Storage, out Outside) (*App, error) {
 	compliance.HTTP{Service: checks}.Routes(mux)
 	treasury.HTTP{Service: rates}.Routes(mux)
 	corebank.HTTP{Service: ledger, Once: once}.Routes(mux)
+	payments.HTTP{Service: transfers, Once: once}.Routes(mux)
 
 	// DB: ping the database here, so that a broken connection is visible.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {

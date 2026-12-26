@@ -59,6 +59,7 @@ const testPassword = "long-enough-password"
 
 func newBank(t *testing.T) *bank {
 	t.Helper()
+	t.Parallel()
 	b := &bank{t: t, now: time.Date(2026, 12, 26, 9, 0, 0, 0, time.UTC), feed: &market{usd: "12000", eur: "13800"}}
 	b.storage = memory.New()
 	a, err := app.New(config.Config{AdminEmail: "admin@omonbank.test", AdminPassword: testPassword, FastHash: true}, b.storage, app.Outside{Now: b.clock, Feed: b.feed})

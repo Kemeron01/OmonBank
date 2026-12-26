@@ -23,6 +23,7 @@ type Service struct {
 	currencies Currencies
 	tx         store.Transactor
 	now        clock.Clock
+	watcher    Watcher
 }
 
 func NewService(repo Repository, customers onboarding.CustomerRepository, currencies Currencies, tx store.Transactor, now clock.Clock) *Service {

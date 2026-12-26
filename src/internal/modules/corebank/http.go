@@ -25,6 +25,40 @@ func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /api/staff/accounts", authn.Staff(h.accounts, authn.CoreBanking))
 	mux.Handle("PUT /api/staff/accounts/{account_no}/status", authn.Staff(h.setStatus, authn.CoreBanking))
 	mux.Handle("POST /api/staff/accounts/{account_no}/deposits", authn.Staff(h.deposit, authn.CoreBanking))
+	mux.Handle("GET /api/staff/transactions", authn.Staff(h.transactions, authn.CoreBanking, authn.Monitoring, authn.Payments))
+	mux.Handle("GET /api/staff/transactions/{transaction_id}", authn.Staff(h.transaction, authn.CoreBanking, authn.Monitoring, authn.Payments))
+}
+
+func (h HTTP) transactions(w http.ResponseWriter, r *http.Request) error {
+	f := httpx.Fields{}
+	page, filter := httpx.Page(r, f), ReadFilter(r, f)
+	if err := f.Err(); err != nil {
+		return err
+	}
+	filter.AccountNo = r.URL.Query().Get("account_no")
+	list, total, err := h.Service.repo.Transactions(r.Context(), filter, page)
+	if err != nil {
+		return err
+	}
+	out, err := h.Service.Detail(r.Context(), list...)
+	return httpx.Respond(w, http.StatusOK, httpx.NewList(out, total), err)
+}
+
+func (h HTTP) transaction(w http.ResponseWriter, r *http.Request) error {
+	id, err := httpx.ID(r, "transaction_id")
+	if err != nil {
+		return err
+	}
+	t, err := h.Service.Transaction(r.Context(), id)
+	if err != nil {
+		return err
+	}
+	out, err := h.Service.Detail(r.Context(), t)
+	if err != nil {
+		return err
+	}
+	httpx.JSON(w, http.StatusOK, out[0])
+	return nil
 }
 
 type accountView struct {
