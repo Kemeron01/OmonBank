@@ -21,6 +21,7 @@ import (
 
 	"github.com/Kemeron01/OmonBank/src/internal/app"
 	"github.com/Kemeron01/OmonBank/src/internal/config"
+	"github.com/Kemeron01/OmonBank/src/internal/modules/corebank"
 	"github.com/Kemeron01/OmonBank/src/internal/storage/memory"
 )
 
@@ -44,11 +45,13 @@ var contract = sync.OnceValue(func() routers.Router {
 
 // bank is a running application with its own storage and clock.
 type bank struct {
-	t      *testing.T
-	app    *app.App
-	mu     sync.Mutex
-	now    time.Time
-	people int
+	t       *testing.T
+	app     *app.App
+	mu      sync.Mutex
+	now     time.Time
+	people  int
+	keys    int
+	storage app.Storage
 }
 
 const testPassword = "long-enough-password"
@@ -56,7 +59,8 @@ const testPassword = "long-enough-password"
 func newBank(t *testing.T) *bank {
 	t.Helper()
 	b := &bank{t: t, now: time.Date(2026, 12, 26, 9, 0, 0, 0, time.UTC)}
-	a, err := app.New(config.Config{AdminEmail: "admin@omonbank.test", AdminPassword: testPassword, FastHash: true}, memory.New(), b.clock)
+	b.storage = memory.New()
+	a, err := app.New(config.Config{AdminEmail: "admin@omonbank.test", AdminPassword: testPassword, FastHash: true}, b.storage, b.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,6 +89,9 @@ type client struct {
 func (b *bank) client() *client { return &client{b: b, cookies: map[string]*http.Cookie{}} }
 
 type obj = map[string]any
+
+// corebankAll selects every transaction.
+var corebankAll corebank.TransactionFilter
 
 type answer struct {
 	t      *testing.T

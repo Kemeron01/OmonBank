@@ -11,10 +11,13 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/config"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/auth"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/compliance"
+	"github.com/Kemeron01/OmonBank/src/internal/modules/corebank"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/onboarding"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/staff"
+	"github.com/Kemeron01/OmonBank/src/internal/modules/treasury"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/clock"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/httpx"
+	"github.com/Kemeron01/OmonBank/src/internal/platform/idem"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
 
@@ -27,6 +30,9 @@ type Storage struct {
 	Customers    onboarding.CustomerRepository
 	Applications onboarding.ApplicationRepository
 	Compliance   compliance.Repository
+	Ledger       corebank.Repository
+	Treasury     treasury.Repository
+	Idempotency  idem.Repository
 	Staff        staff.Repository
 }
 
@@ -54,6 +60,12 @@ func New(cfg config.Config, st Storage, now clock.Clock) (*App, error) {
 	if err := checks.Prepare(context.Background()); err != nil {
 		return nil, fmt.Errorf("prepare the storage: %w", err)
 	}
+	rates := treasury.NewService(st.Treasury, st.Tx)
+	if err := rates.Prepare(context.Background()); err != nil {
+		return nil, fmt.Errorf("prepare the storage: %w", err)
+	}
+	ledger := corebank.NewService(st.Ledger, st.Customers, rates, st.Tx, now)
+	once := idem.Guard{Repo: st.Idempotency, Tx: st.Tx}
 
 	mux := http.NewServeMux()
 	authHTTP := auth.HTTP{Service: logins, Secure: cfg.CookieSecure}
@@ -61,6 +73,8 @@ func New(cfg config.Config, st Storage, now clock.Clock) (*App, error) {
 	staff.HTTP{Service: employees}.Routes(mux)
 	onboarding.HTTP{Service: customers}.Routes(mux)
 	compliance.HTTP{Service: checks}.Routes(mux)
+	treasury.HTTP{Service: rates}.Routes(mux)
+	corebank.HTTP{Service: ledger, Once: once}.Routes(mux)
 
 	// DB: ping the database here, so that a broken connection is visible.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
