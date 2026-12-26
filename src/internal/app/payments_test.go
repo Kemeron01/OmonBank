@@ -140,6 +140,7 @@ func TestR1ParallelPaymentsCannotSpendTheSameMoney(t *testing.T) {
 
 func TestTransfersInBothDirectionsAtOnce(t *testing.T) {
 	b := newBank(t)
+	b.admin().want(200, "PATCH", "/staff/monitoring-rules/2", obj{"max_value": 1000})
 	c, d := b.approved("a@b.uz"), b.approved("b@b.uz")
 	x, y := c.account("USD"), d.account("USD")
 	b.deposit(x, 10_000)

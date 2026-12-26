@@ -150,6 +150,10 @@ type Repository interface {
 	// DB: for AccountNo use account_no = ? OR EXISTS (SELECT 1 FROM ledger_entry ...).
 	Transactions(ctx context.Context, f TransactionFilter, p store.Page) ([]Transaction, int, error)
 
+	// CountStarted counts the operations that the owner of an account started
+	// since the given time: types inner, outer and card_payment, not cancelled.
+	CountStarted(ctx context.Context, accountNo string, since time.Time) (int, error)
+
 	AddEntries(ctx context.Context, entries []Entry) error
 	// Entries returns the entries of the given transactions ordered by number.
 	//

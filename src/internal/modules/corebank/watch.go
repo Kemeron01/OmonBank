@@ -1,6 +1,9 @@
 package corebank
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // Watcher is Transaction Monitoring. It looks at an operation before the money
 // moves and says whether an analyst must check it first. report saves the alerts
@@ -33,4 +36,9 @@ func (s *Service) Execute(ctx context.Context, t Transaction, moves ...Move) (Tr
 		return report(ctx, t.ID)
 	})
 	return t, err
+}
+
+// CountStarted counts recent operations for the count rules of the monitoring.
+func (s *Service) CountStarted(ctx context.Context, accountNo string, since time.Time) (int, error) {
+	return s.repo.CountStarted(ctx, accountNo, since)
 }

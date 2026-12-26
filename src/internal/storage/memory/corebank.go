@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"time"
 
 	"github.com/Kemeron01/OmonBank/src/internal/modules/corebank"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/idem"
@@ -105,4 +106,11 @@ func (r *idemRepo) Find(ctx context.Context, userID int64, key string) (idem.Rec
 func (r *idemRepo) Save(ctx context.Context, rec idem.Record) error {
 	r.records.put(ctx, idemKey(rec.UserID, rec.Key), rec)
 	return nil
+}
+
+func (r *ledgerRepo) CountStarted(ctx context.Context, no string, since time.Time) (int, error) {
+	return len(r.transactions.all(ctx, func(t corebank.Transaction) bool {
+		return t.AccountNo == no && !t.CreatedAt.Before(since) && t.Status != corebank.Cancelled &&
+			(t.Type == corebank.Inner || t.Type == corebank.Outer || t.Type == corebank.CardPayment)
+	})), nil
 }

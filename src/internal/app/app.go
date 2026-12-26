@@ -12,6 +12,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/modules/auth"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/compliance"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/corebank"
+	"github.com/Kemeron01/OmonBank/src/internal/modules/monitoring"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/onboarding"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/payments"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/staff"
@@ -35,6 +36,7 @@ type Storage struct {
 	Treasury     treasury.Repository
 	Idempotency  idem.Repository
 	Payments     payments.Repository
+	Monitoring   monitoring.Repository
 	Staff        staff.Repository
 }
 
@@ -76,6 +78,14 @@ func New(cfg config.Config, st Storage, out Outside) (*App, error) {
 	ledger := corebank.NewService(st.Ledger, st.Customers, rates, st.Tx, now)
 	once := idem.Guard{Repo: st.Idempotency, Tx: st.Tx}
 	transfers := payments.NewService(st.Payments, ledger, rates, st.Tx, now)
+	watch := monitoring.NewService(st.Monitoring, ledger, rates, map[corebank.TransactionType]monitoring.Settler{
+		corebank.Inner: transfers,
+		corebank.Outer: transfers,
+	}, st.Tx, now)
+	if err := watch.Prepare(context.Background()); err != nil {
+		return nil, fmt.Errorf("prepare the storage: %w", err)
+	}
+	ledger.Watch(watch)
 
 	mux := http.NewServeMux()
 	authHTTP := auth.HTTP{Service: logins, Secure: cfg.CookieSecure}
@@ -86,6 +96,7 @@ func New(cfg config.Config, st Storage, out Outside) (*App, error) {
 	treasury.HTTP{Service: rates}.Routes(mux)
 	corebank.HTTP{Service: ledger, Once: once}.Routes(mux)
 	payments.HTTP{Service: transfers, Once: once}.Routes(mux)
+	monitoring.HTTP{Service: watch}.Routes(mux)
 
 	// DB: ping the database here, so that a broken connection is visible.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
