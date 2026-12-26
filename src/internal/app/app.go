@@ -13,6 +13,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/modules/cards"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/compliance"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/corebank"
+	"github.com/Kemeron01/OmonBank/src/internal/modules/loans"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/monitoring"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/onboarding"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/payments"
@@ -39,11 +40,15 @@ type Storage struct {
 	Payments     payments.Repository
 	Monitoring   monitoring.Repository
 	Cards        cards.Repository
+	Loans        loans.Repository
 	Staff        staff.Repository
 }
 
 type App struct {
 	Handler http.Handler
+	// Daily is the work that the bank does without a request: it finds overdue
+	// loans. It is safe to run it more often than once a day.
+	Daily func(ctx context.Context) error
 }
 
 // Outside is what the application takes from the outside world. Tests replace it.
@@ -90,6 +95,10 @@ func New(cfg config.Config, st Storage, out Outside) (*App, error) {
 		return nil, fmt.Errorf("prepare the storage: %w", err)
 	}
 	ledger.Watch(watch)
+	credit := loans.NewService(st.Loans, ledger, rates, st.Tx, now)
+	if err := credit.Prepare(context.Background()); err != nil {
+		return nil, fmt.Errorf("prepare the storage: %w", err)
+	}
 
 	mux := http.NewServeMux()
 	authHTTP := auth.HTTP{Service: logins, Secure: cfg.CookieSecure}
@@ -102,6 +111,7 @@ func New(cfg config.Config, st Storage, out Outside) (*App, error) {
 	payments.HTTP{Service: transfers, Once: once}.Routes(mux)
 	monitoring.HTTP{Service: watch}.Routes(mux)
 	cards.HTTP{Service: plastic}.Routes(mux)
+	loans.HTTP{Service: credit, Once: once}.Routes(mux)
 
 	// DB: ping the database here, so that a broken connection is visible.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
@@ -109,5 +119,5 @@ func New(cfg config.Config, st Storage, out Outside) (*App, error) {
 	})
 	mux.Handle("/", httpx.Handler(func(http.ResponseWriter, *http.Request) error { return httpx.NotFound() }))
 
-	return &App{Handler: httpx.Wrap(authHTTP.Middleware(mux))}, nil
+	return &App{Handler: httpx.Wrap(authHTTP.Middleware(mux)), Daily: credit.CheckAll}, nil
 }

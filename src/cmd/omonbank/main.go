@@ -25,6 +25,23 @@ func main() {
 	}
 }
 
+// everyHour runs the daily work at the start and then every hour, so that a
+// restart never skips a day.
+func everyHour(ctx context.Context, work func(context.Context) error) {
+	tick := time.NewTicker(time.Hour)
+	defer tick.Stop()
+	for {
+		if err := work(ctx); err != nil {
+			slog.Error("daily work", "error", err)
+		}
+		select {
+		case <-tick.C:
+		case <-ctx.Done():
+			return
+		}
+	}
+}
+
 func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -57,6 +74,7 @@ func run() error {
 	failed := make(chan error, 1)
 	go func() { failed <- srv.ListenAndServe() }()
 	slog.Info("server started", "addr", cfg.HTTPAddr)
+	go everyHour(ctx, a.Daily)
 
 	select {
 	case err := <-failed:

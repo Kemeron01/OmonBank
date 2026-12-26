@@ -217,8 +217,9 @@ func (s *Service) post(ctx context.Context, transactionID int64, moves []Move) e
 		nos = append(nos, m.From, m.To)
 	}
 	slices.Sort(nos)
+	nos = slices.Compact(nos)
 	accounts := map[string]*Account{}
-	for _, no := range slices.Compact(nos) {
+	for _, no := range nos {
 		a, err := s.repo.Account(ctx, no)
 		if err != nil {
 			return err
@@ -243,7 +244,7 @@ func (s *Service) post(ctx context.Context, transactionID int64, moves []Move) e
 			Entry{TransactionID: transactionID, No: len(entries) + 1, AccountNo: m.From, Side: Debit, Amount: m.Amount},
 			Entry{TransactionID: transactionID, No: len(entries) + 2, AccountNo: m.To, Side: Credit, Amount: m.Amount})
 	}
-	for _, no := range slices.Compact(nos) {
+	for _, no := range nos {
 		if err := s.repo.UpdateAccount(ctx, *accounts[no]); err != nil {
 			return err
 		}

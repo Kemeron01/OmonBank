@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/Kemeron01/OmonBank/src/internal/platform/authn"
+	"github.com/Kemeron01/OmonBank/src/internal/platform/decimal"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/httpx"
 )
 
@@ -56,10 +57,10 @@ func (h HTTP) refresh(w http.ResponseWriter, r *http.Request) error {
 
 func (h HTTP) override(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
-		Base  string  `json:"base_currency"`
-		Quote string  `json:"quote_currency"`
-		Buy   Decimal `json:"buy_rate"`
-		Sell  Decimal `json:"sell_rate"`
+		Base  string          `json:"base_currency"`
+		Quote string          `json:"quote_currency"`
+		Buy   decimal.Decimal `json:"buy_rate"`
+		Sell  decimal.Decimal `json:"sell_rate"`
 	}
 	if err := httpx.Decode(w, r, &in); err != nil {
 		return err

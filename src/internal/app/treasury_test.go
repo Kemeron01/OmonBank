@@ -8,6 +8,7 @@ import (
 
 	"github.com/Kemeron01/OmonBank/src/internal/modules/treasury"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/authn"
+	"github.com/Kemeron01/OmonBank/src/internal/platform/decimal"
 )
 
 // market is a feed that the tests control.
@@ -20,8 +21,8 @@ func (m *market) Quotes(context.Context) ([]treasury.Quote, error) {
 	if m.down {
 		return nil, errors.New("no connection")
 	}
-	usd, _ := treasury.ParseDecimal(m.usd)
-	eur, _ := treasury.ParseDecimal(m.eur)
+	usd, _ := decimal.Parse(m.usd)
+	eur, _ := decimal.Parse(m.eur)
 	return []treasury.Quote{{Base: "USD", Quote: "UZS", Mid: usd}, {Base: "EUR", Quote: "UZS", Mid: eur}}, nil
 }
 

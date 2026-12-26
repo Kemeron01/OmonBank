@@ -3,7 +3,6 @@ package cards
 import (
 	"context"
 	"crypto/rand"
-	"errors"
 	"fmt"
 	"math/big"
 	"strings"
@@ -332,7 +331,10 @@ func (s *Service) Release(ctx context.Context, t corebank.Transaction) error {
 		return httpx.Conflict("card_not_active", "The card is blocked, so this payment can only be blocked.")
 	}
 	move, err := s.move(ctx, t)
-	return errors.Join(err, s.ledger.Complete(ctx, t.ID, move))
+	if err != nil {
+		return err
+	}
+	return s.ledger.Complete(ctx, t.ID, move)
 }
 
 // Block returns the money of a held card payment.

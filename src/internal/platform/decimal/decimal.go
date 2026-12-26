@@ -1,4 +1,5 @@
-package treasury
+// Package decimal has numbers with four digits after the point, for rates and percents.
+package decimal
 
 import (
 	"encoding/json"
@@ -15,11 +16,12 @@ import (
 // DB: DECIMAL(18,4), or BIGINT with the raw value.
 type Decimal int64
 
-const scale = 10_000
+// Scale is the raw value of 1.
+const Scale = 10_000
 
 var decimal = regexp.MustCompile(`^[0-9]{1,12}(\.[0-9]{1,4})?$`)
 
-func ParseDecimal(s string) (Decimal, error) {
+func Parse(s string) (Decimal, error) {
 	if !decimal.MatchString(s) {
 		return 0, fmt.Errorf("%q must look like 11950.0000", s)
 	}
@@ -28,7 +30,7 @@ func ParseDecimal(s string) (Decimal, error) {
 	return Decimal(n), err
 }
 
-func (d Decimal) String() string { return fmt.Sprintf("%d.%04d", d/scale, d%scale) }
+func (d Decimal) String() string { return fmt.Sprintf("%d.%04d", d/Scale, d%Scale) }
 
 func (d Decimal) MarshalJSON() ([]byte, error) { return json.Marshal(d.String()) }
 
@@ -37,15 +39,16 @@ func (d *Decimal) UnmarshalJSON(b []byte) error {
 	if err := json.Unmarshal(b, &s); err != nil {
 		return err
 	}
-	v, err := ParseDecimal(s)
+	v, err := Parse(s)
 	*d = v
 	return err
 }
 
-func (d Decimal) rat() *big.Rat { return big.NewRat(int64(d), scale) }
+// Rat returns the exact value.
+func (d Decimal) Rat() *big.Rat { return big.NewRat(int64(d), Scale) }
 
-// round returns the nearest integer, and the larger one for a half.
-func round(r *big.Rat) (int64, bool) {
+// Round returns the nearest integer, and the larger one for a half.
+func Round(r *big.Rat) (int64, bool) {
 	n := new(big.Int).Mul(r.Num(), big.NewInt(2))
 	n.Add(n, r.Denom())
 	n.Div(n, new(big.Int).Mul(r.Denom(), big.NewInt(2)))

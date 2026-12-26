@@ -9,6 +9,7 @@ import (
 
 	"github.com/Kemeron01/OmonBank/src/internal/platform/authn"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/clock"
+	"github.com/Kemeron01/OmonBank/src/internal/platform/decimal"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/httpx"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
@@ -34,11 +35,11 @@ const (
 // Rate says how many units of Quote one unit of Base costs. Old rates are never
 // changed: they are the history that Phase 1 asks for.
 type Rate struct {
-	Base      string    `json:"base_currency"`
-	Quote     string    `json:"quote_currency"`
-	Buy       Decimal   `json:"buy_rate"`
-	Sell      Decimal   `json:"sell_rate"`
-	ValidFrom time.Time `json:"valid_from"`
+	Base      string          `json:"base_currency"`
+	Quote     string          `json:"quote_currency"`
+	Buy       decimal.Decimal `json:"buy_rate"`
+	Sell      decimal.Decimal `json:"sell_rate"`
+	ValidFrom time.Time       `json:"valid_from"`
 }
 
 // Record is a rate with the data for the staff.
@@ -54,16 +55,16 @@ type Record struct {
 
 // Spread is the profit of the bank on an exchange, in percent of the market rate.
 type Spread struct {
-	ID        int64     `json:"spread_id,string"`
-	Buy       Decimal   `json:"buy_spread"`
-	Sell      Decimal   `json:"sell_spread"`
-	ValidFrom time.Time `json:"valid_from"`
+	ID        int64           `json:"spread_id,string"`
+	Buy       decimal.Decimal `json:"buy_spread"`
+	Sell      decimal.Decimal `json:"sell_spread"`
+	ValidFrom time.Time       `json:"valid_from"`
 }
 
 // Quote is a market rate from the feed.
 type Quote struct {
 	Base, Quote string
-	Mid         Decimal
+	Mid         decimal.Decimal
 }
 
 // Feed is the outside FX Market Data Feed. If it changes, only its adapter changes.
@@ -125,7 +126,7 @@ func (s *Service) Prepare(ctx context.Context) error {
 				return err
 			}
 		}
-		_, err = s.repo.CreateSpread(ctx, Spread{Buy: scale / 2, Sell: scale / 2, ValidFrom: s.now()})
+		_, err = s.repo.CreateSpread(ctx, Spread{Buy: decimal.Scale / 2, Sell: decimal.Scale / 2, ValidFrom: s.now()})
 		return err
 	})
 	if err != nil {
@@ -178,9 +179,9 @@ func (s *Service) Refresh(ctx context.Context) ([]Record, error) {
 	return out, err
 }
 
-func addPercent(d, percent Decimal) Decimal {
-	n, _ := round(new(big.Rat).Mul(d.rat(), big.NewRat(int64(100*scale+percent), 100)))
-	return Decimal(n)
+func addPercent(d, percent decimal.Decimal) decimal.Decimal {
+	n, _ := decimal.Round(new(big.Rat).Mul(d.Rat(), big.NewRat(int64(100*decimal.Scale+percent), 100)))
+	return decimal.Decimal(n)
 }
 
 // unusual compares the middle of two rates.
@@ -218,8 +219,8 @@ func (s *Service) spread(ctx context.Context) (Spread, error) {
 // AddSpread saves a spread that starts to work at ValidFrom.
 func (s *Service) AddSpread(ctx context.Context, sp Spread) (Spread, error) {
 	f := httpx.Fields{}
-	f.Check(sp.Buy < 50*scale, "buy_spread", "Must be less than 50 percent.")
-	f.Check(sp.Sell < 50*scale, "sell_spread", "Must be less than 50 percent.")
+	f.Check(sp.Buy < 50*decimal.Scale, "buy_spread", "Must be less than 50 percent.")
+	f.Check(sp.Sell < 50*decimal.Scale, "sell_spread", "Must be less than 50 percent.")
 	f.Check(!sp.ValidFrom.IsZero(), "valid_from", "Is required.")
 	err := f.Err()
 	if err == nil {
@@ -295,16 +296,16 @@ func (s *Service) Convert(ctx context.Context, from, to string, amount int64) (i
 		if !ok {
 			return 0, "", ErrNoRate
 		}
-		rate.Mul(rate, r.Buy.rat())
+		rate.Mul(rate, r.Buy.Rat())
 	}
 	if to != local {
 		r, ok := current[to+local]
 		if !ok {
 			return 0, "", ErrNoRate
 		}
-		rate.Quo(rate, r.Sell.rat())
+		rate.Quo(rate, r.Sell.Rat())
 	}
-	out, ok := round(new(big.Rat).Mul(rate, new(big.Rat).SetInt64(amount)))
+	out, ok := decimal.Round(new(big.Rat).Mul(rate, new(big.Rat).SetInt64(amount)))
 	if !ok {
 		return 0, "", httpx.Fields{"amount": "Is too large."}.Err()
 	}
