@@ -21,10 +21,11 @@ import (
 //
 // DB: storage/mysql must fill the same struct as storage/memory does.
 type Storage struct {
-	Tx        store.Transactor
-	Auth      auth.Repository
-	Customers onboarding.CustomerRepository
-	Staff     staff.Repository
+	Tx           store.Transactor
+	Auth         auth.Repository
+	Customers    onboarding.CustomerRepository
+	Applications onboarding.ApplicationRepository
+	Staff        staff.Repository
 }
 
 type App struct {
@@ -46,10 +47,13 @@ func New(cfg config.Config, st Storage, now clock.Clock) (*App, error) {
 		return nil, fmt.Errorf("prepare the storage: %w", err)
 	}
 
+	customers := onboarding.NewService(st.Customers, st.Applications, logins, st.Tx, now)
+
 	mux := http.NewServeMux()
 	authHTTP := auth.HTTP{Service: logins, Secure: cfg.CookieSecure}
 	authHTTP.Routes(mux)
 	staff.HTTP{Service: employees}.Routes(mux)
+	onboarding.HTTP{Service: customers}.Routes(mux)
 
 	// DB: ping the database here, so that a broken connection is visible.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
