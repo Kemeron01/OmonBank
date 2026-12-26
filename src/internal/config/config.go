@@ -15,6 +15,9 @@ type Config struct {
 	AdminEmail    string
 	AdminPassword string
 
+	// FastHash makes passwords cheap to check. Only tests may set it.
+	FastHash bool
+
 	// DB: add the database address here, for example DatabaseDSN from DATABASE_DSN.
 }
 

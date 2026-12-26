@@ -2,7 +2,10 @@ module github.com/Kemeron01/OmonBank
 
 go 1.25.0
 
-require github.com/getkin/kin-openapi v0.150.0
+require (
+	github.com/getkin/kin-openapi v0.150.0
+	golang.org/x/crypto v0.52.0
+)
 
 require (
 	github.com/go-openapi/jsonpointer v0.22.5 // indirect

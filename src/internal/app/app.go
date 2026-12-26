@@ -4,7 +4,12 @@ package app
 import (
 	"net/http"
 
+	"golang.org/x/crypto/bcrypt"
+
 	"github.com/Kemeron01/OmonBank/src/internal/config"
+	"github.com/Kemeron01/OmonBank/src/internal/modules/auth"
+	"github.com/Kemeron01/OmonBank/src/internal/modules/onboarding"
+	"github.com/Kemeron01/OmonBank/src/internal/modules/staff"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/clock"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/httpx"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
@@ -14,7 +19,10 @@ import (
 //
 // DB: storage/mysql must fill the same struct as storage/memory does.
 type Storage struct {
-	Tx store.Transactor
+	Tx        store.Transactor
+	Auth      auth.Repository
+	Customers onboarding.CustomerRepository
+	Staff     staff.Repository
 }
 
 type App struct {
@@ -22,7 +30,18 @@ type App struct {
 }
 
 func New(cfg config.Config, st Storage, now clock.Clock) (*App, error) {
+	cost := bcrypt.DefaultCost
+	if cfg.FastHash {
+		cost = bcrypt.MinCost
+	}
+	logins, err := auth.NewService(st.Auth, st.Customers, st.Staff, st.Tx, now, cost)
+	if err != nil {
+		return nil, err
+	}
+
 	mux := http.NewServeMux()
+	authHTTP := auth.HTTP{Service: logins, Secure: cfg.CookieSecure}
+	authHTTP.Routes(mux)
 
 	// DB: ping the database here, so that a broken connection is visible.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
@@ -30,5 +49,5 @@ func New(cfg config.Config, st Storage, now clock.Clock) (*App, error) {
 	})
 	mux.Handle("/", httpx.Handler(func(http.ResponseWriter, *http.Request) error { return httpx.NotFound() }))
 
-	return &App{Handler: httpx.Wrap(mux)}, nil
+	return &App{Handler: httpx.Wrap(authHTTP.Middleware(mux))}, nil
 }

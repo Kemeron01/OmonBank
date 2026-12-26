@@ -55,7 +55,7 @@ const testPassword = "long-enough-password"
 func newBank(t *testing.T) *bank {
 	t.Helper()
 	b := &bank{t: t, now: time.Date(2026, 12, 26, 9, 0, 0, 0, time.UTC)}
-	a, err := app.New(config.Config{AdminEmail: "admin@omonbank.test", AdminPassword: testPassword}, memory.New(), b.clock)
+	a, err := app.New(config.Config{AdminEmail: "admin@omonbank.test", AdminPassword: testPassword, FastHash: true}, memory.New(), b.clock)
 	if err != nil {
 		t.Fatal(err)
 	}
