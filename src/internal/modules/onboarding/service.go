@@ -73,6 +73,28 @@ func (s *Service) ChangeContacts(ctx context.Context, userID, customerID int64, 
 	return c, err
 }
 
+// Verify saves the result of data verification. Only an open application can be verified.
+func (s *Service) Verify(ctx context.Context, applicationID, employeeID int64, result VerificationResult) (v Verification, err error) {
+	f := httpx.Fields{}
+	f.Check(httpx.In(result, Passed, Failed), "result", "Must be passed or failed.")
+	if err := f.Err(); err != nil {
+		return v, err
+	}
+	err = s.tx.InTx(ctx, func(ctx context.Context) error {
+		a, err := s.applications.Application(ctx, applicationID)
+		if err != nil {
+			return err
+		}
+		if a.Status != Submitted {
+			return httpx.Conflict("application_closed", "This application already has a decision.")
+		}
+		v = Verification{ApplicationID: applicationID, Result: result, VerifiedAt: s.now(), EmployeeID: employeeID}
+		v.ID, err = s.applications.AddVerification(ctx, v)
+		return err
+	})
+	return v, err
+}
+
 var documentNo = regexp.MustCompile(`^[A-Z0-9-]{4,30}$`)
 
 // AddDocument saves a document that fits the type of the customer.

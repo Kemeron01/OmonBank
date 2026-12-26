@@ -10,6 +10,7 @@ func New() app.Storage {
 		Auth:         newAuthRepo(db),
 		Customers:    newCustomerRepo(db),
 		Applications: newApplicationRepo(db),
+		Compliance:   newComplianceRepo(db),
 		Staff:        newStaffRepo(db),
 	}
 }

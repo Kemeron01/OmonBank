@@ -10,6 +10,7 @@ import (
 
 	"github.com/Kemeron01/OmonBank/src/internal/config"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/auth"
+	"github.com/Kemeron01/OmonBank/src/internal/modules/compliance"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/onboarding"
 	"github.com/Kemeron01/OmonBank/src/internal/modules/staff"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/clock"
@@ -25,6 +26,7 @@ type Storage struct {
 	Auth         auth.Repository
 	Customers    onboarding.CustomerRepository
 	Applications onboarding.ApplicationRepository
+	Compliance   compliance.Repository
 	Staff        staff.Repository
 }
 
@@ -48,12 +50,17 @@ func New(cfg config.Config, st Storage, now clock.Clock) (*App, error) {
 	}
 
 	customers := onboarding.NewService(st.Customers, st.Applications, logins, st.Tx, now)
+	checks := compliance.NewService(st.Compliance, st.Customers, st.Applications, st.Tx, now)
+	if err := checks.Prepare(context.Background()); err != nil {
+		return nil, fmt.Errorf("prepare the storage: %w", err)
+	}
 
 	mux := http.NewServeMux()
 	authHTTP := auth.HTTP{Service: logins, Secure: cfg.CookieSecure}
 	authHTTP.Routes(mux)
 	staff.HTTP{Service: employees}.Routes(mux)
 	onboarding.HTTP{Service: customers}.Routes(mux)
+	compliance.HTTP{Service: checks}.Routes(mux)
 
 	// DB: ping the database here, so that a broken connection is visible.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
