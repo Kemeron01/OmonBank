@@ -37,6 +37,10 @@ func (r *authRepo) User(ctx context.Context, id int64) (auth.User, error) {
 	return r.users.get(ctx, id)
 }
 
+func (r *authRepo) UserByEmployee(ctx context.Context, id int64) (auth.User, error) {
+	return r.users.first(ctx, func(u auth.User) bool { return u.EmployeeID != nil && *u.EmployeeID == id })
+}
+
 func (r *authRepo) ChangeEmail(ctx context.Context, userID int64, email string) error {
 	return r.db.InTx(ctx, func(ctx context.Context) error {
 		if other, err := r.UserByEmail(ctx, email); err == nil && other.ID != userID {

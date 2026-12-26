@@ -41,7 +41,7 @@ const accounts = await apiFetch<Account[]>('/me/accounts')
 - **Даты.** `2026-12-26T09:30:00Z` (UTC) или `2026-12-26`.
 - **Имена.** `snake_case`. ID всегда строки. `customerID` из ERD здесь `customer_id`.
 - **Списки.** Длинные списки возвращают `{ "items": [...], "total": 57 }`, параметры `limit` (до 100, по умолчанию 20) и `offset`. Короткие возвращают просто массив.
-- **Повтор платежа.** `POST /me/payments` и `POST /me/loans/{loan_id}/payments` требуют заголовок `Idempotency-Key` с новым UUID (`crypto.randomUUID()`). Если сеть оборвалась, повторите запрос с тем же ключом: деньги спишутся один раз.
+- **Повтор платежа.** `POST /me/payments`, `POST /me/loans/{loan_id}/payments` и `POST /staff/accounts/{account_no}/deposits` требуют заголовок `Idempotency-Key` с новым UUID (`crypto.randomUUID()`). Если сеть оборвалась, повторите запрос с тем же ключом: деньги спишутся один раз.
 
 ## Ошибки
 
@@ -173,6 +173,7 @@ const accounts = await apiFetch<Account[]>('/me/accounts')
 |---|---|---|---|
 | `GET /staff/accounts` | счета | 1 | core_banking |
 | `PUT /staff/accounts/{account_no}/status` | заморозить, активировать, закрыть счёт | 1 | core_banking |
+| `POST /staff/accounts/{account_no}/deposits` | пополнить счёт наличными | 1 | core_banking |
 | `GET /staff/transactions` | транзакции | 2 | core_banking, monitoring, payments |
 | `GET /staff/transactions/{transaction_id}` | транзакция с проводками | 2 | core_banking, monitoring, payments |
 | `GET /staff/payments` | платёжные поручения | 2 | payments |

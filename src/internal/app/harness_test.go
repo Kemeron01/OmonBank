@@ -44,10 +44,11 @@ var contract = sync.OnceValue(func() routers.Router {
 
 // bank is a running application with its own storage and clock.
 type bank struct {
-	t   *testing.T
-	app *app.App
-	mu  sync.Mutex
-	now time.Time
+	t      *testing.T
+	app    *app.App
+	mu     sync.Mutex
+	now    time.Time
+	people int
 }
 
 const testPassword = "long-enough-password"

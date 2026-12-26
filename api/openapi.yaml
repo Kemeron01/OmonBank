@@ -460,6 +460,7 @@ paths:
               schema: {$ref: '#/components/schemas/PaymentPage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /api/me/payments/{payment_id}:
     get:
       tags: ['Customer: payments']
@@ -783,6 +784,7 @@ paths:
                 type: array
                 items: {$ref: '#/components/schemas/ExchangeRate'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /api/loan-tariffs:
     get:
       tags: [Reference data]
@@ -828,6 +830,7 @@ paths:
               schema: {$ref: '#/components/schemas/CustomerForStaffPage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /api/staff/customers/{customer_id}:
     get:
       tags: ['Staff: onboarding and compliance']
@@ -867,6 +870,7 @@ paths:
               schema: {$ref: '#/components/schemas/RegistrationApplicationPage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /api/staff/registration-applications/{application_id}:
     get:
       tags: ['Staff: onboarding and compliance']
@@ -1004,8 +1008,9 @@ paths:
       tags: ['Staff: onboarding and compliance']
       summary: Approve or reject the application
       operationId: postStaffRegistrationApplicationsApplicationIdComplianceCheck
-      description: The final decision. approved makes the customer active. 409 verification_required without a passed
-        verification, 409 already_checked on a second attempt.
+      description: 'The final decision. approved makes the customer active. For approved the server checks: 409
+        verification_required, screening_required, risk_rating_required, watchlist_match. A high-risk customer is
+        approved only by the Compliance Manager (403 manager_required). 409 already_checked on a second attempt.'
       x-stage: 1
       x-department: compliance
       parameters:
@@ -1064,6 +1069,7 @@ paths:
               schema: {$ref: '#/components/schemas/AccountForStaffPage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /api/staff/accounts/{account_no}/status:
     put:
       tags: ['Staff: core banking and payments']
@@ -1089,6 +1095,42 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/AccountForStaff'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/accounts/{account_no}/deposits:
+    post:
+      tags: ['Staff: core banking and payments']
+      summary: Put money on an account
+      operationId: postStaffAccountsAccountNoDeposits
+      description: For cash that the customer brings to a branch.
+      x-stage: 1
+      x-department: core_banking
+      parameters:
+        - {$ref: '#/components/parameters/account_no'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: {$ref: '#/components/schemas/Money'}
+                description:
+                  type: string
+                  example: Cash deposit
+                  maxLength: 200
+      responses:
+        '201':
+          description: Put money on an account
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TransactionForStaff'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
@@ -1176,6 +1218,7 @@ paths:
               schema: {$ref: '#/components/schemas/PaymentPage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /api/staff/monitoring-rules:
     get:
       tags: ['Staff: monitoring']
@@ -1273,6 +1316,7 @@ paths:
               schema: {$ref: '#/components/schemas/FraudAlertPage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /api/staff/investigation-cases:
     get:
       tags: ['Staff: monitoring']
@@ -1297,6 +1341,7 @@ paths:
               schema: {$ref: '#/components/schemas/InvestigationCasePage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
     post:
       tags: ['Staff: monitoring']
       summary: Open a case for one or more alerts
@@ -1403,6 +1448,7 @@ paths:
               schema: {$ref: '#/components/schemas/CardRequestPage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /api/staff/card-requests/{request_id}/decision:
     post:
       tags: ['Staff: cards']
@@ -1502,6 +1548,7 @@ paths:
               schema: {$ref: '#/components/schemas/LoanApplicationPage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /api/staff/loan-applications/{loan_application_id}:
     get:
       tags: ['Staff: loans']
@@ -1603,6 +1650,7 @@ paths:
               schema: {$ref: '#/components/schemas/LoanPage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /api/staff/loans/{loan_id}:
     get:
       tags: ['Staff: loans']
@@ -1645,6 +1693,7 @@ paths:
               schema: {$ref: '#/components/schemas/DelinquencyCasePage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /api/staff/delinquency-cases/{delinquency_id}:
     patch:
       tags: ['Staff: loans']
@@ -1711,6 +1760,7 @@ paths:
               schema: {$ref: '#/components/schemas/ExchangeRateForStaffPage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /api/staff/exchange-rates/refresh:
     post:
       tags: ['Staff: treasury']
@@ -1863,6 +1913,7 @@ paths:
               schema: {$ref: '#/components/schemas/EmployeePage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
     post:
       tags: ['Staff: administration']
       summary: Add an employee
@@ -2237,7 +2288,7 @@ components:
     TransactionType:
       type: string
       example: inner
-      enum: [inner, outer, loan_payback, card_payment, loan_disbursement]
+      enum: [inner, outer, loan_payback, card_payment, loan_disbursement, deposit]
     TransactionStatus:
       type: string
       description: 'held: stopped by Transaction Monitoring and waiting for an analyst.'
@@ -3257,10 +3308,12 @@ components:
           example: '4'
         buy_spread:
           type: string
-          example: '50.0000'
+          description: Percent of the market rate.
+          example: '0.5000'
         sell_spread:
           type: string
-          example: '50.0000'
+          description: Percent of the market rate.
+          example: '0.5000'
         valid_from:
           type: string
           example: '2026-12-26T09:30:00Z'
@@ -3271,10 +3324,12 @@ components:
       properties:
         buy_spread:
           type: string
-          example: '50.0000'
+          description: Percent of the market rate.
+          example: '0.5000'
         sell_spread:
           type: string
-          example: '50.0000'
+          description: Percent of the market rate.
+          example: '0.5000'
         valid_from:
           type: string
           example: '2026-12-26T09:30:00Z'

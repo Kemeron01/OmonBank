@@ -59,6 +59,7 @@ type Repository interface {
 	CreateUser(ctx context.Context, u User) (int64, error)
 	UserByEmail(ctx context.Context, email string) (User, error)
 	User(ctx context.Context, id int64) (User, error)
+	UserByEmployee(ctx context.Context, employeeID int64) (User, error)
 	// ChangeEmail also returns ErrEmailTaken.
 	ChangeEmail(ctx context.Context, userID int64, email string) error
 
@@ -234,6 +235,15 @@ func (s *Service) describe(ctx context.Context, u User) (authn.Principal, Info, 
 	}
 	return authn.Principal{UserID: u.ID, EmployeeID: e.ID, Department: e.Department, Role: e.Role},
 		Info{Kind: "employee", Email: u.Email, DisplayName: e.DisplayName(), EmployeeID: &e.ID, Department: &e.Department}, nil
+}
+
+// ChangeEmployeeEmail changes the login of an employee.
+func (s *Service) ChangeEmployeeEmail(ctx context.Context, employeeID int64, email string) error {
+	u, err := s.repo.UserByEmployee(ctx, employeeID)
+	if err != nil {
+		return err
+	}
+	return s.repo.ChangeEmail(ctx, u.ID, email)
 }
 
 // ChangeEmail changes the login of the signed-in user.

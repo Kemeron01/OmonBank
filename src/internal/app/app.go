@@ -2,6 +2,8 @@
 package app
 
 import (
+	"context"
+	"fmt"
 	"net/http"
 
 	"golang.org/x/crypto/bcrypt"
@@ -39,9 +41,15 @@ func New(cfg config.Config, st Storage, now clock.Clock) (*App, error) {
 		return nil, err
 	}
 
+	employees := staff.NewService(st.Staff, logins, st.Tx, now)
+	if err := employees.Prepare(context.Background(), cfg.AdminEmail, cfg.AdminPassword); err != nil {
+		return nil, fmt.Errorf("prepare the storage: %w", err)
+	}
+
 	mux := http.NewServeMux()
 	authHTTP := auth.HTTP{Service: logins, Secure: cfg.CookieSecure}
 	authHTTP.Routes(mux)
+	staff.HTTP{Service: employees}.Routes(mux)
 
 	// DB: ping the database here, so that a broken connection is visible.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
