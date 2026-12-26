@@ -133,3 +133,16 @@ func In[T comparable](v T, allowed ...T) bool {
 	}
 	return false
 }
+
+// Decision reads {"decision": "approved"} or {"decision": "rejected"}.
+func Decision(w http.ResponseWriter, r *http.Request) (approve bool, err error) {
+	var in struct {
+		Decision string `json:"decision"`
+	}
+	if err := Decode(w, r, &in); err != nil {
+		return false, err
+	}
+	f := Fields{}
+	f.Check(In(in.Decision, "approved", "rejected"), "decision", "Must be approved or rejected.")
+	return in.Decision == "approved", f.Err()
+}

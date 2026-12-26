@@ -40,7 +40,14 @@ type App struct {
 	Handler http.Handler
 }
 
-func New(cfg config.Config, st Storage, now clock.Clock) (*App, error) {
+// Outside is what the application takes from the outside world. Tests replace it.
+type Outside struct {
+	Now  clock.Clock
+	Feed treasury.Feed
+}
+
+func New(cfg config.Config, st Storage, out Outside) (*App, error) {
+	now := out.Now
 	cost := bcrypt.DefaultCost
 	if cfg.FastHash {
 		cost = bcrypt.MinCost
@@ -60,7 +67,7 @@ func New(cfg config.Config, st Storage, now clock.Clock) (*App, error) {
 	if err := checks.Prepare(context.Background()); err != nil {
 		return nil, fmt.Errorf("prepare the storage: %w", err)
 	}
-	rates := treasury.NewService(st.Treasury, st.Tx)
+	rates := treasury.NewService(st.Treasury, out.Feed, st.Tx, now)
 	if err := rates.Prepare(context.Background()); err != nil {
 		return nil, fmt.Errorf("prepare the storage: %w", err)
 	}

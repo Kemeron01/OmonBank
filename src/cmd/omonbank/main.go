@@ -13,6 +13,7 @@ import (
 
 	"github.com/Kemeron01/OmonBank/src/internal/app"
 	"github.com/Kemeron01/OmonBank/src/internal/config"
+	"github.com/Kemeron01/OmonBank/src/internal/modules/treasury"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/clock"
 	"github.com/Kemeron01/OmonBank/src/internal/storage/memory"
 )
@@ -40,7 +41,7 @@ func run() error {
 	storage := memory.New()
 	slog.Warn("data is kept in memory and will be lost on restart")
 
-	a, err := app.New(cfg, storage, clock.System)
+	a, err := app.New(cfg, storage, app.Outside{Now: clock.System, Feed: treasury.SimulatedFeed{Now: clock.System}})
 	if err != nil {
 		return err
 	}

@@ -6,7 +6,6 @@ import (
 	"slices"
 
 	"github.com/Kemeron01/OmonBank/src/internal/modules/corebank"
-	"github.com/Kemeron01/OmonBank/src/internal/modules/treasury"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/idem"
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
@@ -91,23 +90,6 @@ func (r *ledgerRepo) Entries(ctx context.Context, ids ...int64) (out []corebank.
 		out = append(out, list...)
 	}
 	return out, nil
-}
-
-type treasuryRepo struct {
-	currencies *table[string, treasury.Currency]
-}
-
-func newTreasuryRepo(db *DB) *treasuryRepo {
-	return &treasuryRepo{currencies: newTable[string, treasury.Currency](db)}
-}
-
-func (r *treasuryRepo) Currencies(ctx context.Context) ([]treasury.Currency, error) {
-	return r.currencies.all(ctx, nil), nil
-}
-
-func (r *treasuryRepo) CreateCurrency(ctx context.Context, c treasury.Currency) error {
-	r.currencies.put(ctx, c.Code, c)
-	return nil
 }
 
 type idemRepo struct{ records *table[string, idem.Record] }

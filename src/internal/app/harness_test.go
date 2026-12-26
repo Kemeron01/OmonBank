@@ -52,15 +52,16 @@ type bank struct {
 	people  int
 	keys    int
 	storage app.Storage
+	feed    *market
 }
 
 const testPassword = "long-enough-password"
 
 func newBank(t *testing.T) *bank {
 	t.Helper()
-	b := &bank{t: t, now: time.Date(2026, 12, 26, 9, 0, 0, 0, time.UTC)}
+	b := &bank{t: t, now: time.Date(2026, 12, 26, 9, 0, 0, 0, time.UTC), feed: &market{usd: "12000", eur: "13800"}}
 	b.storage = memory.New()
-	a, err := app.New(config.Config{AdminEmail: "admin@omonbank.test", AdminPassword: testPassword, FastHash: true}, b.storage, b.clock)
+	a, err := app.New(config.Config{AdminEmail: "admin@omonbank.test", AdminPassword: testPassword, FastHash: true}, b.storage, app.Outside{Now: b.clock, Feed: b.feed})
 	if err != nil {
 		t.Fatal(err)
 	}
