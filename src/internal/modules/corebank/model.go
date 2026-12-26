@@ -154,6 +154,11 @@ type Repository interface {
 	// since the given time: types inner, outer and card_payment, not cancelled.
 	CountStarted(ctx context.Context, accountNo string, since time.Time) (int, error)
 
+	// SpentByCard sums the completed and held payments of a card since the given time.
+	//
+	// DB: SELECT COALESCE(SUM(amount), 0) ... WHERE card_id = ? AND status IN (...).
+	SpentByCard(ctx context.Context, cardID int64, since time.Time) (int64, error)
+
 	AddEntries(ctx context.Context, entries []Entry) error
 	// Entries returns the entries of the given transactions ordered by number.
 	//

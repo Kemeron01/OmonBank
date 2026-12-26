@@ -42,3 +42,8 @@ func (s *Service) Execute(ctx context.Context, t Transaction, moves ...Move) (Tr
 func (s *Service) CountStarted(ctx context.Context, accountNo string, since time.Time) (int, error) {
 	return s.repo.CountStarted(ctx, accountNo, since)
 }
+
+// SpentByCard sums the payments of a card for its limits.
+func (s *Service) SpentByCard(ctx context.Context, cardID int64, since time.Time) (int64, error) {
+	return s.repo.SpentByCard(ctx, cardID, since)
+}

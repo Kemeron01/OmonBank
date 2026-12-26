@@ -114,3 +114,12 @@ func (r *ledgerRepo) CountStarted(ctx context.Context, no string, since time.Tim
 			(t.Type == corebank.Inner || t.Type == corebank.Outer || t.Type == corebank.CardPayment)
 	})), nil
 }
+
+func (r *ledgerRepo) SpentByCard(ctx context.Context, cardID int64, since time.Time) (sum int64, err error) {
+	for _, t := range r.transactions.all(ctx, func(t corebank.Transaction) bool {
+		return t.CardID != nil && *t.CardID == cardID && !t.CreatedAt.Before(since) && (t.Status == corebank.Completed || t.Status == corebank.Held)
+	}) {
+		sum += t.Amount
+	}
+	return sum, nil
+}

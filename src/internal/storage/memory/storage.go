@@ -16,6 +16,7 @@ func New() app.Storage {
 		Idempotency:  newIdemRepo(db),
 		Payments:     newPaymentRepo(db),
 		Monitoring:   newMonitoringRepo(db),
+		Cards:        newCardRepo(db),
 		Staff:        newStaffRepo(db),
 	}
 }
