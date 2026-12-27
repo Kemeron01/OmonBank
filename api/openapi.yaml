@@ -1,0 +1,3620 @@
+openapi: 3.0.3
+info:
+  title: Omon Bank API
+  version: 0.1.0
+  description: Contract between the frontend and the backend. All paths start with /api. Read api/README.md first.
+servers:
+  - url: /
+security:
+  - session: []
+tags:
+  - name: Auth
+    description: Registration, sign in and the current session.
+  - name: 'Customer: profile'
+    description: For a signed-in customer.
+  - name: 'Customer: accounts'
+    description: For a signed-in customer.
+  - name: 'Customer: payments'
+    description: For a signed-in customer.
+  - name: 'Customer: cards'
+    description: For a signed-in customer.
+  - name: 'Customer: loans'
+    description: For a signed-in customer.
+  - name: Reference data
+    description: For any signed-in user.
+  - name: 'Staff: onboarding and compliance'
+    description: For employees of these departments. See x-department in each operation.
+  - name: 'Staff: core banking and payments'
+    description: For employees of these departments. See x-department in each operation.
+  - name: 'Staff: monitoring'
+    description: For employees of these departments. See x-department in each operation.
+  - name: 'Staff: cards'
+    description: For employees of these departments. See x-department in each operation.
+  - name: 'Staff: loans'
+    description: For employees of these departments. See x-department in each operation.
+  - name: 'Staff: treasury'
+    description: For employees of these departments. See x-department in each operation.
+  - name: 'Staff: administration'
+    description: For employees of these departments. See x-department in each operation.
+paths:
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a customer and sign in
+      operationId: postAuthRegister
+      description: Creates the customer with status pending and sets the session cookie. 409 email_taken.
+      x-stage: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterRequest'}
+      responses:
+        '201':
+          description: Register a customer and sign in
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Session'}
+          headers:
+            Set-Cookie:
+              description: HttpOnly, SameSite=Strict, Secure in production
+              schema:
+                type: string
+                example: session=mock; Path=/; HttpOnly; SameSite=Strict
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+      security: []
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in (customers and employees)
+      operationId: postAuthLogin
+      description: Sets the session cookie. A wrong email or password returns 401 invalid_credentials.
+      x-stage: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  example: aziz@example.com
+                  format: email
+                password:
+                  type: string
+                  example: correct-horse-battery
+                  format: password
+      responses:
+        '200':
+          description: Sign in (customers and employees)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Session'}
+              examples:
+                customer:
+                  value:
+                    kind: customer
+                    email: aziz@example.com
+                    display_name: Aziz Karimov
+                    customer_id: '1024'
+                    customer_status: active
+                    employee_id: null
+                    department: null
+                employee:
+                  value:
+                    kind: employee
+                    email: malika@omonbank.example
+                    display_name: Malika Saidova
+                    customer_id: null
+                    customer_status: null
+                    employee_id: '15'
+                    department: compliance
+          headers:
+            Set-Cookie:
+              description: HttpOnly, SameSite=Strict, Secure in production
+              schema:
+                type: string
+                example: session=mock; Path=/; HttpOnly; SameSite=Strict
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+      security: []
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Sign out
+      operationId: postAuthLogout
+      x-stage: 1
+      responses:
+        '204':
+          description: Done, no content
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/auth/session:
+    get:
+      tags: [Auth]
+      summary: Who is signed in
+      operationId: getAuthSession
+      description: Call it when the app starts. 401 means that nobody is signed in.
+      x-stage: 1
+      responses:
+        '200':
+          description: Who is signed in
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Session'}
+              examples:
+                customer:
+                  value:
+                    kind: customer
+                    email: aziz@example.com
+                    display_name: Aziz Karimov
+                    customer_id: '1024'
+                    customer_status: active
+                    employee_id: null
+                    department: null
+                employee:
+                  value:
+                    kind: employee
+                    email: malika@omonbank.example
+                    display_name: Malika Saidova
+                    customer_id: null
+                    customer_status: null
+                    employee_id: '15'
+                    department: compliance
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/me/profile:
+    get:
+      tags: ['Customer: profile']
+      summary: My profile
+      operationId: getMeProfile
+      x-stage: 1
+      responses:
+        '200':
+          description: My profile
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Customer'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    patch:
+      tags: ['Customer: profile']
+      summary: Change my contacts
+      operationId: patchMeProfile
+      x-stage: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: aziz@example.com
+                  format: email
+                phones:
+                  type: array
+                  items:
+                    type: string
+                    example: '+998901112233'
+                address: {$ref: '#/components/schemas/Address'}
+      responses:
+        '200':
+          description: Change my contacts
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Customer'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/me/documents:
+    get:
+      tags: ['Customer: profile']
+      summary: My identity documents
+      operationId: getMeDocuments
+      x-stage: 1
+      responses:
+        '200':
+          description: My identity documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/IdentityDocument'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: ['Customer: profile']
+      summary: Add an identity document
+      operationId: postMeDocuments
+      x-stage: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/IdentityDocument'}
+      responses:
+        '201':
+          description: Add an identity document
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IdentityDocument'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/me/registration-applications:
+    get:
+      tags: ['Customer: profile']
+      summary: My registration applications
+      operationId: getMeRegistrationApplications
+      x-stage: 1
+      responses:
+        '200':
+          description: My registration applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/RegistrationApplication'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: ['Customer: profile']
+      summary: Send my data for checking
+      operationId: postMeRegistrationApplications
+      description: Needs at least one document (409 documents_required). Only one open application is allowed (409
+        application_exists). The channel is set by the server.
+      x-stage: 1
+      responses:
+        '201':
+          description: Send my data for checking
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RegistrationApplication'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/me/accounts:
+    get:
+      tags: ['Customer: accounts']
+      summary: My accounts
+      operationId: getMeAccounts
+      x-stage: 1
+      responses:
+        '200':
+          description: My accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Account'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: ['Customer: accounts']
+      summary: Open an account
+      operationId: postMeAccounts
+      description: Only for a customer with status active, otherwise 403 customer_not_active.
+      x-stage: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currency_code, type]
+              properties:
+                currency_code:
+                  type: string
+                  description: ISO currency code
+                  example: USD
+                  pattern: ^[A-Z]{3}$
+                type: {$ref: '#/components/schemas/AccountType'}
+      responses:
+        '201':
+          description: Open an account
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Account'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/me/accounts/{account_no}:
+    get:
+      tags: ['Customer: accounts']
+      summary: One account
+      operationId: getMeAccountsAccountNo
+      x-stage: 1
+      parameters:
+        - {$ref: '#/components/parameters/account_no'}
+      responses:
+        '200':
+          description: One account
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Account'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/me/accounts/{account_no}/transactions:
+    get:
+      tags: ['Customer: accounts']
+      summary: Transaction history of an account
+      operationId: getMeAccountsAccountNoTransactions
+      x-stage: 1
+      parameters:
+        - {$ref: '#/components/parameters/account_no'}
+        - name: type
+          in: query
+          schema: {$ref: '#/components/schemas/TransactionType'}
+        - name: from
+          in: query
+          schema:
+            type: string
+            example: '2026-12-01'
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            example: '2026-12-31'
+            format: date
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Transaction history of an account
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TransactionPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/me/payments/quote:
+    post:
+      tags: ['Customer: payments']
+      summary: Preview a transfer
+      operationId: postMePaymentsQuote
+      description: For inner transfers. Shows how much the receiver gets if the currencies differ. Nothing is saved.
+      x-stage: 2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [from_account_no, to_account_no, amount]
+              properties:
+                from_account_no:
+                  type: string
+                  example: '20208000100010240001'
+                to_account_no:
+                  type: string
+                  example: '20208000100010250001'
+                amount: {$ref: '#/components/schemas/Money'}
+      responses:
+        '200':
+          description: Preview a transfer
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PaymentQuote'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/me/payments:
+    post:
+      tags: ['Customer: payments']
+      summary: Send money
+      operationId: postMePayments
+      description: 'Check status in the answer. completed: done. held: waiting for a fraud analyst. Errors: 409
+        insufficient_funds, 409 account_not_active.'
+      x-stage: 2
+      parameters:
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PaymentRequest'}
+      responses:
+        '201':
+          description: Send money
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Payment'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+    get:
+      tags: ['Customer: payments']
+      summary: My payments
+      operationId: getMePayments
+      x-stage: 2
+      parameters:
+        - name: status
+          in: query
+          schema: {$ref: '#/components/schemas/TransactionStatus'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: My payments
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PaymentPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/me/payments/{payment_id}:
+    get:
+      tags: ['Customer: payments']
+      summary: One payment
+      operationId: getMePaymentsPaymentId
+      x-stage: 2
+      parameters:
+        - {$ref: '#/components/parameters/payment_id'}
+      responses:
+        '200':
+          description: One payment
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Payment'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/me/payments/{payment_id}/cancel:
+    post:
+      tags: ['Customer: payments']
+      summary: Cancel a payment
+      operationId: postMePaymentsPaymentIdCancel
+      description: Only while the status is pending or held. Repeating the call changes nothing.
+      x-stage: 2
+      parameters:
+        - {$ref: '#/components/parameters/payment_id'}
+      responses:
+        '200':
+          description: Cancel a payment
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Payment'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/me/cards:
+    get:
+      tags: ['Customer: cards']
+      summary: My cards
+      operationId: getMeCards
+      x-stage: 3
+      responses:
+        '200':
+          description: My cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Card'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/me/cards/{card_id}:
+    get:
+      tags: ['Customer: cards']
+      summary: One card with its limits
+      operationId: getMeCardsCardId
+      x-stage: 3
+      parameters:
+        - {$ref: '#/components/parameters/card_id'}
+      responses:
+        '200':
+          description: One card with its limits
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Card'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/me/cards/{card_id}/status:
+    post:
+      tags: ['Customer: cards']
+      summary: Activate, freeze, unfreeze or block
+      operationId: postMeCardsCardIdStatus
+      description: 409 invalid_card_status when the action is not possible, for example unfreeze for a blocked card.
+      x-stage: 3
+      parameters:
+        - {$ref: '#/components/parameters/card_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CardStatusChange'}
+      responses:
+        '200':
+          description: Activate, freeze, unfreeze or block
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Card'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/me/cards/{card_id}/status-history:
+    get:
+      tags: ['Customer: cards']
+      summary: Status history of a card
+      operationId: getMeCardsCardIdStatusHistory
+      x-stage: 3
+      parameters:
+        - {$ref: '#/components/parameters/card_id'}
+      responses:
+        '200':
+          description: Status history of a card
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/CardStatusRecord'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/me/cards/{card_id}/limits/{limit_type}:
+    put:
+      tags: ['Customer: cards']
+      summary: Set a limit
+      operationId: putMeCardsCardIdLimitsLimitType
+      x-stage: 3
+      parameters:
+        - {$ref: '#/components/parameters/card_id'}
+        - {$ref: '#/components/parameters/limit_type'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [max_amount]
+              properties:
+                max_amount: {$ref: '#/components/schemas/Money'}
+      responses:
+        '200':
+          description: Set a limit
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CardLimit'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/me/card-requests:
+    get:
+      tags: ['Customer: cards']
+      summary: My card requests
+      operationId: getMeCardRequests
+      x-stage: 3
+      responses:
+        '200':
+          description: My card requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/CardRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: ['Customer: cards']
+      summary: Request a new card or a replacement
+      operationId: postMeCardRequests
+      x-stage: 3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CardRequestCreate'}
+      responses:
+        '201':
+          description: Request a new card or a replacement
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CardRequest'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/me/loan-applications:
+    get:
+      tags: ['Customer: loans']
+      summary: My loan applications
+      operationId: getMeLoanApplications
+      x-stage: 3
+      responses:
+        '200':
+          description: My loan applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/LoanApplication'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: ['Customer: loans']
+      summary: Apply for a loan
+      operationId: postMeLoanApplications
+      description: amount cannot be larger than max_amount of the tariff. The account must have the currency of
+        the tariff.
+      x-stage: 3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoanApplicationCreate'}
+      responses:
+        '201':
+          description: Apply for a loan
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LoanApplication'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/me/loans:
+    get:
+      tags: ['Customer: loans']
+      summary: My loans
+      operationId: getMeLoans
+      x-stage: 3
+      responses:
+        '200':
+          description: My loans
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Loan'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/me/loans/{loan_id}:
+    get:
+      tags: ['Customer: loans']
+      summary: One loan with the repayment schedule
+      operationId: getMeLoansLoanId
+      x-stage: 3
+      parameters:
+        - {$ref: '#/components/parameters/loan_id'}
+      responses:
+        '200':
+          description: One loan with the repayment schedule
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LoanDetails'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/me/loans/{loan_id}/payments:
+    post:
+      tags: ['Customer: loans']
+      summary: Repay a loan
+      operationId: postMeLoansLoanIdPayments
+      description: The server divides the amount between late fee, interest and principal.
+      x-stage: 3
+      parameters:
+        - {$ref: '#/components/parameters/loan_id'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoanPaymentRequest'}
+      responses:
+        '201':
+          description: Repay a loan
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LoanPaymentResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/currencies:
+    get:
+      tags: [Reference data]
+      summary: Currencies
+      operationId: getCurrencies
+      x-stage: 1
+      responses:
+        '200':
+          description: Currencies
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Currency'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/exchange-rates:
+    get:
+      tags: [Reference data]
+      summary: Current exchange rates
+      operationId: getExchangeRates
+      description: Only published rates that are valid now.
+      x-stage: 3
+      parameters:
+        - name: base
+          in: query
+          schema:
+            type: string
+            example: USD
+        - name: quote
+          in: query
+          schema:
+            type: string
+            example: UZS
+      responses:
+        '200':
+          description: Current exchange rates
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/ExchangeRate'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/loan-tariffs:
+    get:
+      tags: [Reference data]
+      summary: Loan tariffs
+      operationId: getLoanTariffs
+      x-stage: 3
+      responses:
+        '200':
+          description: Loan tariffs
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/LoanTariff'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/staff/customers:
+    get:
+      tags: ['Staff: onboarding and compliance']
+      summary: Find customers
+      operationId: getStaffCustomers
+      x-stage: 1
+      x-department: any
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+            example: Karimov
+          description: Name, company or email.
+        - name: status
+          in: query
+          schema: {$ref: '#/components/schemas/CustomerStatus'}
+        - name: risk_rating
+          in: query
+          schema: {$ref: '#/components/schemas/RiskRating'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Find customers
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomerForStaffPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/customers/{customer_id}:
+    get:
+      tags: ['Staff: onboarding and compliance']
+      summary: One customer
+      operationId: getStaffCustomersCustomerId
+      x-stage: 1
+      x-department: any
+      parameters:
+        - {$ref: '#/components/parameters/customer_id'}
+      responses:
+        '200':
+          description: One customer
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomerForStaff'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/staff/registration-applications:
+    get:
+      tags: ['Staff: onboarding and compliance']
+      summary: Queue of applications
+      operationId: getStaffRegistrationApplications
+      x-stage: 1
+      x-department: onboarding, compliance
+      parameters:
+        - name: status
+          in: query
+          schema: {$ref: '#/components/schemas/ApplicationStatus'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Queue of applications
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RegistrationApplicationPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/registration-applications/{application_id}:
+    get:
+      tags: ['Staff: onboarding and compliance']
+      summary: Everything needed to check an application
+      operationId: getStaffRegistrationApplicationsApplicationId
+      x-stage: 1
+      x-department: onboarding, compliance
+      parameters:
+        - {$ref: '#/components/parameters/application_id'}
+      responses:
+        '200':
+          description: Everything needed to check an application
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApplicationDetails'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/staff/registration-applications/{application_id}/verifications:
+    post:
+      tags: ['Staff: onboarding and compliance']
+      summary: Save the result of data verification
+      operationId: postStaffRegistrationApplicationsApplicationIdVerifications
+      x-stage: 1
+      x-department: onboarding
+      parameters:
+        - {$ref: '#/components/parameters/application_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [result]
+              properties:
+                result:
+                  type: string
+                  example: passed
+                  enum: [passed, failed]
+      responses:
+        '201':
+          description: Save the result of data verification
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VerificationRecord'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/watchlists:
+    get:
+      tags: ['Staff: onboarding and compliance']
+      summary: Watchlists
+      operationId: getStaffWatchlists
+      x-stage: 1
+      x-department: compliance
+      responses:
+        '200':
+          description: Watchlists
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Watchlist'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/staff/customers/{customer_id}/screenings:
+    post:
+      tags: ['Staff: onboarding and compliance']
+      summary: Save the result of a watchlist screening
+      operationId: postStaffCustomersCustomerIdScreenings
+      x-stage: 1
+      x-department: compliance
+      parameters:
+        - {$ref: '#/components/parameters/customer_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [list_id, result]
+              properties:
+                list_id:
+                  type: string
+                  example: '2'
+                result:
+                  type: string
+                  example: clear
+                  enum: [clear, match]
+      responses:
+        '201':
+          description: Save the result of a watchlist screening
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Screening'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/customers/{customer_id}/risk-rating:
+    put:
+      tags: ['Staff: onboarding and compliance']
+      summary: Set the risk rating
+      operationId: putStaffCustomersCustomerIdRiskRating
+      x-stage: 1
+      x-department: compliance
+      parameters:
+        - {$ref: '#/components/parameters/customer_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [risk_rating]
+              properties:
+                risk_rating: {$ref: '#/components/schemas/RiskRating'}
+      responses:
+        '200':
+          description: Set the risk rating
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomerForStaff'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/registration-applications/{application_id}/compliance-check:
+    post:
+      tags: ['Staff: onboarding and compliance']
+      summary: Approve or reject the application
+      operationId: postStaffRegistrationApplicationsApplicationIdComplianceCheck
+      description: 'The final decision. approved makes the customer active. For approved the server checks: 409
+        verification_required, screening_required, risk_rating_required, watchlist_match. A high-risk customer is
+        approved only by the Compliance Manager (403 manager_required). 409 already_checked on a second attempt.'
+      x-stage: 1
+      x-department: compliance
+      parameters:
+        - {$ref: '#/components/parameters/application_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, result]
+              properties:
+                type:
+                  type: string
+                  example: kyc
+                  enum: [kyc, kyb]
+                result:
+                  type: string
+                  example: approved
+                  enum: [approved, rejected]
+      responses:
+        '201':
+          description: Approve or reject the application
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ComplianceCheck'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/accounts:
+    get:
+      tags: ['Staff: core banking and payments']
+      summary: Accounts
+      operationId: getStaffAccounts
+      x-stage: 1
+      x-department: core_banking
+      parameters:
+        - name: customer_id
+          in: query
+          schema:
+            type: string
+            example: '1024'
+        - name: status
+          in: query
+          schema: {$ref: '#/components/schemas/AccountStatus'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Accounts
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AccountForStaffPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/accounts/{account_no}/status:
+    put:
+      tags: ['Staff: core banking and payments']
+      summary: Freeze, activate or close an account
+      operationId: putStaffAccountsAccountNoStatus
+      description: An account with money cannot be closed (409 balance_not_zero).
+      x-stage: 1
+      x-department: core_banking
+      parameters:
+        - {$ref: '#/components/parameters/account_no'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: {$ref: '#/components/schemas/AccountStatus'}
+      responses:
+        '200':
+          description: Freeze, activate or close an account
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AccountForStaff'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/accounts/{account_no}/deposits:
+    post:
+      tags: ['Staff: core banking and payments']
+      summary: Put money on an account
+      operationId: postStaffAccountsAccountNoDeposits
+      description: For cash that the customer brings to a branch.
+      x-stage: 1
+      x-department: core_banking
+      parameters:
+        - {$ref: '#/components/parameters/account_no'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: {$ref: '#/components/schemas/Money'}
+                description:
+                  type: string
+                  example: Cash deposit
+                  maxLength: 200
+      responses:
+        '201':
+          description: Put money on an account
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TransactionForStaff'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/transactions:
+    get:
+      tags: ['Staff: core banking and payments']
+      summary: Transactions
+      operationId: getStaffTransactions
+      x-stage: 2
+      x-department: core_banking, monitoring, payments
+      parameters:
+        - name: account_no
+          in: query
+          schema:
+            type: string
+            example: '20208000100010240001'
+        - name: type
+          in: query
+          schema: {$ref: '#/components/schemas/TransactionType'}
+        - name: status
+          in: query
+          schema: {$ref: '#/components/schemas/TransactionStatus'}
+        - name: from
+          in: query
+          schema:
+            type: string
+            example: '2026-12-01'
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            example: '2026-12-31'
+            format: date
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Transactions
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TransactionForStaffPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/transactions/{transaction_id}:
+    get:
+      tags: ['Staff: core banking and payments']
+      summary: One transaction with ledger entries
+      operationId: getStaffTransactionsTransactionId
+      x-stage: 2
+      x-department: core_banking, monitoring, payments
+      parameters:
+        - {$ref: '#/components/parameters/transaction_id'}
+      responses:
+        '200':
+          description: One transaction with ledger entries
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TransactionForStaff'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/staff/payments:
+    get:
+      tags: ['Staff: core banking and payments']
+      summary: Payment instructions
+      operationId: getStaffPayments
+      x-stage: 2
+      x-department: payments
+      parameters:
+        - name: status
+          in: query
+          schema: {$ref: '#/components/schemas/TransactionStatus'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Payment instructions
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PaymentPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/monitoring-rules:
+    get:
+      tags: ['Staff: monitoring']
+      summary: Rules
+      operationId: getStaffMonitoringRules
+      x-stage: 2
+      x-department: monitoring
+      responses:
+        '200':
+          description: Rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/MonitoringRule'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: ['Staff: monitoring']
+      summary: Add a rule
+      operationId: postStaffMonitoringRules
+      x-stage: 2
+      x-department: monitoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MonitoringRuleCreate'}
+      responses:
+        '201':
+          description: Add a rule
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MonitoringRule'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/monitoring-rules/{rule_id}:
+    patch:
+      tags: ['Staff: monitoring']
+      summary: Change the maximum value
+      operationId: patchStaffMonitoringRulesRuleId
+      x-stage: 2
+      x-department: monitoring
+      parameters:
+        - {$ref: '#/components/parameters/rule_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [max_value]
+              properties:
+                max_value:
+                  type: integer
+                  example: 7
+                  format: int64
+      responses:
+        '200':
+          description: Change the maximum value
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MonitoringRule'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/fraud-alerts:
+    get:
+      tags: ['Staff: monitoring']
+      summary: Fraud alerts, newest first
+      operationId: getStaffFraudAlerts
+      x-stage: 2
+      x-department: monitoring
+      parameters:
+        - name: alert_level
+          in: query
+          schema: {$ref: '#/components/schemas/AlertLevel'}
+        - name: has_case
+          in: query
+          schema:
+            type: boolean
+            example: false
+          description: 'false: only alerts without an investigation.'
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Fraud alerts, newest first
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FraudAlertPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/investigation-cases:
+    get:
+      tags: ['Staff: monitoring']
+      summary: Investigation cases
+      operationId: getStaffInvestigationCases
+      x-stage: 2
+      x-department: monitoring
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            example: open
+            enum: [open, closed]
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Investigation cases
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvestigationCasePage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+    post:
+      tags: ['Staff: monitoring']
+      summary: Open a case for one or more alerts
+      operationId: postStaffInvestigationCases
+      description: 409 alert_has_case when an alert already belongs to a case.
+      x-stage: 2
+      x-department: monitoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [alert_ids]
+              properties:
+                alert_ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                    example: '301'
+      responses:
+        '201':
+          description: Open a case for one or more alerts
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvestigationCase'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/investigation-cases/{case_id}:
+    get:
+      tags: ['Staff: monitoring']
+      summary: One case
+      operationId: getStaffInvestigationCasesCaseId
+      x-stage: 2
+      x-department: monitoring
+      parameters:
+        - {$ref: '#/components/parameters/case_id'}
+      responses:
+        '200':
+          description: One case
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvestigationCase'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/staff/investigation-cases/{case_id}/decision:
+    post:
+      tags: ['Staff: monitoring']
+      summary: Close a case
+      operationId: postStaffInvestigationCasesCaseIdDecision
+      description: release completes the held transactions, block cancels them.
+      x-stage: 2
+      x-department: monitoring
+      parameters:
+        - {$ref: '#/components/parameters/case_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision:
+                  type: string
+                  example: release
+                  enum: [release, block]
+      responses:
+        '200':
+          description: Close a case
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvestigationCase'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/card-requests:
+    get:
+      tags: ['Staff: cards']
+      summary: Queue of card requests
+      operationId: getStaffCardRequests
+      x-stage: 3
+      x-department: cards
+      parameters:
+        - name: status
+          in: query
+          schema: {$ref: '#/components/schemas/RequestStatus'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Queue of card requests
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CardRequestPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/card-requests/{request_id}/decision:
+    post:
+      tags: ['Staff: cards']
+      summary: Approve or reject a card request
+      operationId: postStaffCardRequestsRequestIdDecision
+      description: approved issues the card with status inactive.
+      x-stage: 3
+      x-department: cards
+      parameters:
+        - {$ref: '#/components/parameters/request_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision:
+                  type: string
+                  example: approved
+                  enum: [approved, rejected]
+      responses:
+        '200':
+          description: Approve or reject a card request
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CardRequest'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/cards/{card_id}:
+    get:
+      tags: ['Staff: cards']
+      summary: One card
+      operationId: getStaffCardsCardId
+      x-stage: 3
+      x-department: cards
+      parameters:
+        - {$ref: '#/components/parameters/card_id'}
+      responses:
+        '200':
+          description: One card
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Card'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/staff/cards/{card_id}/status:
+    post:
+      tags: ['Staff: cards']
+      summary: Change the status of a card
+      operationId: postStaffCardsCardIdStatus
+      x-stage: 3
+      x-department: cards, monitoring
+      parameters:
+        - {$ref: '#/components/parameters/card_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CardStatusChange'}
+      responses:
+        '200':
+          description: Change the status of a card
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Card'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/loan-applications:
+    get:
+      tags: ['Staff: loans']
+      summary: Queue of loan applications
+      operationId: getStaffLoanApplications
+      x-stage: 3
+      x-department: loans
+      parameters:
+        - name: status
+          in: query
+          schema: {$ref: '#/components/schemas/RequestStatus'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Queue of loan applications
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LoanApplicationPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/loan-applications/{loan_application_id}:
+    get:
+      tags: ['Staff: loans']
+      summary: One loan application
+      operationId: getStaffLoanApplicationsLoanApplicationId
+      x-stage: 3
+      x-department: loans
+      parameters:
+        - {$ref: '#/components/parameters/loan_application_id'}
+      responses:
+        '200':
+          description: One loan application
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LoanApplication'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/staff/loan-applications/{loan_application_id}/decision:
+    post:
+      tags: ['Staff: loans']
+      summary: Approve or reject a loan
+      operationId: postStaffLoanApplicationsLoanApplicationIdDecision
+      description: approved creates the loan and its installments and sends the money to the account.
+      x-stage: 3
+      x-department: loans
+      parameters:
+        - {$ref: '#/components/parameters/loan_application_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision:
+                  type: string
+                  example: approved
+                  enum: [approved, rejected]
+      responses:
+        '200':
+          description: Approve or reject a loan
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LoanApplication'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/loan-tariffs:
+    post:
+      tags: ['Staff: loans']
+      summary: Add a tariff
+      operationId: postStaffLoanTariffs
+      description: Existing tariffs are not changed, because active loans depend on them.
+      x-stage: 3
+      x-department: loans
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoanTariffCreate'}
+      responses:
+        '201':
+          description: Add a tariff
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LoanTariff'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/loans:
+    get:
+      tags: ['Staff: loans']
+      summary: Loans
+      operationId: getStaffLoans
+      x-stage: 3
+      x-department: loans
+      parameters:
+        - name: customer_id
+          in: query
+          schema:
+            type: string
+            example: '1024'
+        - name: status
+          in: query
+          schema: {$ref: '#/components/schemas/LoanStatus'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Loans
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LoanPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/loans/{loan_id}:
+    get:
+      tags: ['Staff: loans']
+      summary: One loan with the schedule
+      operationId: getStaffLoansLoanId
+      x-stage: 3
+      x-department: loans
+      parameters:
+        - {$ref: '#/components/parameters/loan_id'}
+      responses:
+        '200':
+          description: One loan with the schedule
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LoanDetails'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/staff/delinquency-cases:
+    get:
+      tags: ['Staff: loans']
+      summary: Overdue loans
+      operationId: getStaffDelinquencyCases
+      x-stage: 3
+      x-department: loans
+      parameters:
+        - name: stage
+          in: query
+          schema:
+            type: string
+            example: reminder
+            enum: [reminder, call, collections]
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Overdue loans
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DelinquencyCasePage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/delinquency-cases/{delinquency_id}:
+    patch:
+      tags: ['Staff: loans']
+      summary: Move a case to another stage
+      operationId: patchStaffDelinquencyCasesDelinquencyId
+      x-stage: 3
+      x-department: loans
+      parameters:
+        - {$ref: '#/components/parameters/delinquency_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stage]
+              properties:
+                stage:
+                  type: string
+                  example: reminder
+                  enum: [reminder, call, collections]
+      responses:
+        '200':
+          description: Move a case to another stage
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DelinquencyCase'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/exchange-rates:
+    get:
+      tags: ['Staff: treasury']
+      summary: All rates, including history and pending
+      operationId: getStaffExchangeRates
+      x-stage: 3
+      x-department: treasury
+      parameters:
+        - name: base
+          in: query
+          schema:
+            type: string
+            example: USD
+        - name: quote
+          in: query
+          schema:
+            type: string
+            example: UZS
+        - name: status
+          in: query
+          schema:
+            type: string
+            example: pending
+            enum: [pending, published, rejected]
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: All rates, including history and pending
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ExchangeRateForStaffPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/exchange-rates/refresh:
+    post:
+      tags: ['Staff: treasury']
+      summary: Load rates from the market feed
+      operationId: postStaffExchangeRatesRefresh
+      description: '503 feed_unavailable: enter a manual rate instead. The feed is simulated.'
+      x-stage: 3
+      x-department: treasury
+      responses:
+        '200':
+          description: Load rates from the market feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/ExchangeRateForStaff'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /api/staff/exchange-rates/override:
+    post:
+      tags: ['Staff: treasury']
+      summary: Enter a manual rate
+      operationId: postStaffExchangeRatesOverride
+      description: The rate stays pending until it is approved.
+      x-stage: 3
+      x-department: treasury
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RateOverrideCreate'}
+      responses:
+        '201':
+          description: Enter a manual rate
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ExchangeRateForStaff'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/exchange-rates/{rate_id}/decision:
+    post:
+      tags: ['Staff: treasury']
+      summary: Approve or reject a pending rate
+      operationId: postStaffExchangeRatesRateIdDecision
+      description: Only for the Chief Financial Officer.
+      x-stage: 3
+      x-department: treasury
+      parameters:
+        - {$ref: '#/components/parameters/rate_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision:
+                  type: string
+                  example: approved
+                  enum: [approved, rejected]
+      responses:
+        '200':
+          description: Approve or reject a pending rate
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ExchangeRateForStaff'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/spreads:
+    get:
+      tags: ['Staff: treasury']
+      summary: Spreads
+      operationId: getStaffSpreads
+      x-stage: 3
+      x-department: treasury
+      responses:
+        '200':
+          description: Spreads
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Spread'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: ['Staff: treasury']
+      summary: Set a new spread
+      operationId: postStaffSpreads
+      x-stage: 3
+      x-department: treasury
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SpreadCreate'}
+      responses:
+        '201':
+          description: Set a new spread
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Spread'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/departments:
+    get:
+      tags: ['Staff: administration']
+      summary: Departments
+      operationId: getStaffDepartments
+      x-stage: 1
+      x-department: any
+      responses:
+        '200':
+          description: Departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/DepartmentInfo'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/staff/employees:
+    get:
+      tags: ['Staff: administration']
+      summary: Employees
+      operationId: getStaffEmployees
+      x-stage: 1
+      x-department: admin
+      parameters:
+        - name: department
+          in: query
+          schema: {$ref: '#/components/schemas/Department'}
+        - {$ref: '#/components/parameters/limit'}
+        - {$ref: '#/components/parameters/offset'}
+      responses:
+        '200':
+          description: Employees
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EmployeePage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+    post:
+      tags: ['Staff: administration']
+      summary: Add an employee
+      operationId: postStaffEmployees
+      x-stage: 1
+      x-department: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EmployeeCreate'}
+      responses:
+        '201':
+          description: Add an employee
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Employee'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/employees/{employee_id}:
+    patch:
+      tags: ['Staff: administration']
+      summary: Change an employee
+      operationId: patchStaffEmployeesEmployeeId
+      x-stage: 1
+      x-department: admin
+      parameters:
+        - {$ref: '#/components/parameters/employee_id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EmployeeUpdate'}
+      responses:
+        '200':
+          description: Change an employee
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Employee'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/nl2sql:
+    post:
+      tags: ['Staff: administration']
+      summary: Ask a question about the data in plain English
+      operationId: postStaffNl2sql
+      description: Runs read-only queries. Always show the SQL next to the answer.
+      x-stage: 3
+      x-department: any
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question:
+                  type: string
+                  example: Which customers have a high risk rating?
+                  maxLength: 500
+      responses:
+        '200':
+          description: Ask a question about the data in plain English
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NlQueryResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/staff/simulator/card-payments:
+    post:
+      tags: ['Staff: administration']
+      summary: Simulate a card payment in a shop
+      operationId: postStaffSimulatorCardPayments
+      description: For demonstrations only, because Omon Bank has no real card network.
+      x-stage: 3
+      x-department: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [card_id, amount, shop, is_online]
+              properties:
+                card_id:
+                  type: string
+                  example: '410'
+                amount: {$ref: '#/components/schemas/Money'}
+                shop:
+                  type: string
+                  example: Korzinka
+                is_online:
+                  type: boolean
+                  example: false
+      responses:
+        '201':
+          description: Simulate a card payment in a shop
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TransactionForStaff'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session
+  parameters:
+    account_no:
+      name: account_no
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '20208000100010240001'
+    limit_type:
+      name: limit_type
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/LimitType'}
+    limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    offset:
+      name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: 'A new UUID for each payment. If the network fails, repeat the request with the same key: the
+        money will be sent only once.'
+      schema:
+        type: string
+        format: uuid
+    payment_id:
+      name: payment_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+    card_id:
+      name: card_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+    loan_id:
+      name: loan_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+    customer_id:
+      name: customer_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+    application_id:
+      name: application_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+    transaction_id:
+      name: transaction_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+    rule_id:
+      name: rule_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+    case_id:
+      name: case_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+    request_id:
+      name: request_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+    loan_application_id:
+      name: loan_application_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+    delinquency_id:
+      name: delinquency_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+    rate_id:
+      name: rate_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+    employee_id:
+      name: employee_id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: '1'
+  responses:
+    BadRequest:
+      description: The request is not valid JSON or a header is missing.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: bad_request
+            message: The request could not be read.
+    Unauthorized:
+      description: Nobody is signed in, or the session has ended.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: unauthorized
+            message: Please sign in.
+    Forbidden:
+      description: Signed in, but not allowed.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: forbidden
+            message: You do not have access to this section.
+    NotFound:
+      description: The record does not exist or belongs to someone else.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: not_found
+            message: Not found.
+    Conflict:
+      description: The action is not possible in the current state.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: insufficient_funds
+            message: Not enough money on the account.
+    ValidationFailed:
+      description: Some fields are wrong. See fields.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: validation_failed
+            message: Check the form.
+            fields:
+              amount: Must be greater than 0.
+    TooManyRequests:
+      description: Too many attempts.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: too_many_requests
+            message: Try again in a few minutes.
+    Unavailable:
+      description: An outside service does not answer.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: feed_unavailable
+            message: The rate feed is not available.
+  schemas:
+    Money:
+      type: integer
+      format: int64
+      description: Amount in the smallest unit of the currency. 1025 means 10.25.
+      example: 150000
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Stable code for the program. Do not compare message.
+          example: insufficient_funds
+        message:
+          type: string
+          description: Text that can be shown to the user.
+          example: Not enough money on the account.
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+          description: 'Only for 422: field name and what is wrong with it.'
+          example:
+            amount: Must be greater than 0.
+    CustomerType:
+      type: string
+      example: individual
+      enum: [individual, corporate]
+    CustomerStatus:
+      type: string
+      example: pending
+      enum: [pending, active, rejected, blocked]
+    RiskRating:
+      type: string
+      example: low
+      enum: [low, medium, high]
+    ApplicationStatus:
+      type: string
+      example: submitted
+      enum: [submitted, approved, rejected]
+    Department:
+      type: string
+      description: Decides which staff sections the employee can open.
+      example: onboarding
+      enum: [onboarding, compliance, core_banking, monitoring, cards, loans, payments, treasury, admin]
+    AccountType:
+      type: string
+      example: checking
+      enum: [checking, savings]
+    AccountStatus:
+      type: string
+      example: active
+      enum: [active, frozen, closed]
+    TransactionType:
+      type: string
+      example: inner
+      enum: [inner, outer, loan_payback, card_payment, loan_disbursement, deposit]
+    TransactionStatus:
+      type: string
+      description: 'held: stopped by Transaction Monitoring and waiting for an analyst.'
+      example: completed
+      enum: [pending, held, completed, failed, cancelled]
+    CardStatus:
+      type: string
+      description: A blocked card can never become active again. The customer requests a replacement.
+      example: active
+      enum: [inactive, active, frozen, blocked, expired]
+    CardType:
+      type: string
+      example: debit
+      enum: [debit, credit]
+    CardForm:
+      type: string
+      example: physical
+      enum: [physical, virtual]
+    RequestStatus:
+      type: string
+      example: pending
+      enum: [pending, approved, rejected]
+    LimitType:
+      type: string
+      description: For online and international, max_amount 0 switches such payments off.
+      example: daily
+      enum: [daily, monthly, online, international, atm]
+    LoanStatus:
+      type: string
+      example: active
+      enum: [active, overdue, closed]
+    InstallmentStatus:
+      type: string
+      example: upcoming
+      enum: [upcoming, partly_paid, paid, overdue]
+    AlertLevel:
+      type: string
+      example: high
+      enum: [low, medium, high]
+    Address:
+      type: object
+      required: [street, city, zip]
+      properties:
+        street:
+          type: string
+          example: Amir Temur 15
+        city:
+          type: string
+          example: Tashkent
+        zip:
+          type: string
+          example: '100000'
+    Session:
+      type: object
+      required: [kind, email, display_name, customer_id, customer_status, employee_id, department]
+      properties:
+        kind:
+          type: string
+          example: customer
+          enum: [customer, employee]
+        email:
+          type: string
+          example: aziz@example.com
+          format: email
+        display_name:
+          type: string
+          example: Aziz Karimov
+        customer_id:
+          type: string
+          description: Set only for customers.
+          example: '1024'
+          nullable: true
+        customer_status:
+          type: string
+          example: active
+          enum: [pending, active, rejected, blocked, null]
+          nullable: true
+        employee_id:
+          type: string
+          description: Set only for employees.
+          nullable: true
+          example: null
+        department:
+          type: string
+          description: Decides which staff sections the employee can open.
+          example: null
+          enum: [onboarding, compliance, core_banking, monitoring, cards, loans, payments, treasury, admin, null]
+          nullable: true
+    Customer:
+      type: object
+      required: [customer_id, type, email, phones, address, status]
+      properties:
+        customer_id:
+          type: string
+          example: '1024'
+        type: {$ref: '#/components/schemas/CustomerType'}
+        email:
+          type: string
+          example: aziz@example.com
+          format: email
+        phones:
+          type: array
+          items:
+            type: string
+            example: '+998901112233'
+        address: {$ref: '#/components/schemas/Address'}
+        status: {$ref: '#/components/schemas/CustomerStatus'}
+        first_name:
+          type: string
+          description: Individual only.
+          example: Aziz
+        last_name:
+          type: string
+          description: Individual only.
+          example: Karimov
+        birth_date:
+          type: string
+          example: '1998-04-12'
+          format: date
+        company_name:
+          type: string
+          description: Corporate only.
+          example: Omad LLC
+        registration_no:
+          type: string
+          description: Corporate only.
+          example: '305112233'
+        owners:
+          type: array
+          items:
+            type: string
+            example: Dilnoza Yusupova
+          description: Corporate only.
+    CustomerForStaff:
+      allOf:
+        - {$ref: '#/components/schemas/Customer'}
+        - type: object
+          required: [risk_rating]
+          properties:
+            risk_rating:
+              type: string
+              example: null
+              enum: [low, medium, high, null]
+              nullable: true
+    RegisterRequest:
+      type: object
+      required: [type, password, email, phones, address]
+      properties:
+        type: {$ref: '#/components/schemas/CustomerType'}
+        password:
+          type: string
+          example: correct-horse-battery
+          format: password
+          minLength: 10
+        email:
+          type: string
+          example: aziz@example.com
+          format: email
+        phones:
+          type: array
+          items:
+            type: string
+            example: '+998901112233'
+        address: {$ref: '#/components/schemas/Address'}
+        first_name:
+          type: string
+          description: Individual only.
+          example: Aziz
+        last_name:
+          type: string
+          description: Individual only.
+          example: Karimov
+        birth_date:
+          type: string
+          example: '1998-04-12'
+          format: date
+        company_name:
+          type: string
+          description: Corporate only.
+          example: Omad LLC
+        registration_no:
+          type: string
+          description: Corporate only.
+          example: '305112233'
+        owners:
+          type: array
+          items:
+            type: string
+            example: Dilnoza Yusupova
+          description: Corporate only.
+      description: For individual send first_name, last_name and birth_date. For corporate send company_name, registration_no
+        and owners.
+    IdentityDocument:
+      type: object
+      required: [document_no, type, expiry_date]
+      properties:
+        document_no:
+          type: string
+          example: AB1234567
+        type:
+          type: string
+          example: passport
+          enum: [passport, id_card, company_certificate]
+        expiry_date:
+          type: string
+          example: '2031-05-01'
+          format: date
+    RegistrationApplication:
+      type: object
+      required: [application_id, customer_id, channel, submitted_at, status]
+      properties:
+        application_id:
+          type: string
+          example: '501'
+        customer_id:
+          type: string
+          example: '1024'
+        channel:
+          type: string
+          example: web
+          enum: [web, mobile, branch]
+        submitted_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+        status: {$ref: '#/components/schemas/ApplicationStatus'}
+    VerificationRecord:
+      type: object
+      required: [verification_id, result, verified_at, employee_id]
+      properties:
+        verification_id:
+          type: string
+          example: '71'
+        result:
+          type: string
+          example: passed
+          enum: [passed, failed]
+        verified_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+        employee_id:
+          type: string
+          example: '12'
+    ComplianceCheck:
+      type: object
+      required: [check_id, type, result, checked_at, employee_id]
+      properties:
+        check_id:
+          type: string
+          example: '88'
+        type:
+          type: string
+          example: kyc
+          enum: [kyc, kyb]
+        result:
+          type: string
+          example: approved
+          enum: [approved, rejected]
+        checked_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+        employee_id:
+          type: string
+          example: '15'
+    Screening:
+      type: object
+      required: [list_id, list_name, result, screened_at, employee_id]
+      properties:
+        list_id:
+          type: string
+          example: '2'
+        list_name:
+          type: string
+          example: PEP list
+        result:
+          type: string
+          example: clear
+          enum: [clear, match]
+        screened_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+        employee_id:
+          type: string
+          example: '15'
+    ApplicationDetails:
+      type: object
+      required: [application, customer, documents, verifications, compliance_check, screenings]
+      properties:
+        application: {$ref: '#/components/schemas/RegistrationApplication'}
+        customer: {$ref: '#/components/schemas/CustomerForStaff'}
+        documents:
+          type: array
+          items: {$ref: '#/components/schemas/IdentityDocument'}
+        verifications:
+          type: array
+          items: {$ref: '#/components/schemas/VerificationRecord'}
+        compliance_check:
+          type: object
+          allOf:
+            - {$ref: '#/components/schemas/ComplianceCheck'}
+          nullable: true
+        screenings:
+          type: array
+          items: {$ref: '#/components/schemas/Screening'}
+    Account:
+      type: object
+      required: [account_no, currency_code, type, status, current_balance, hold_balance, available_balance, opened_at]
+      properties:
+        account_no:
+          type: string
+          example: '20208000100010240001'
+        currency_code:
+          type: string
+          description: ISO currency code
+          example: USD
+          pattern: ^[A-Z]{3}$
+        type: {$ref: '#/components/schemas/AccountType'}
+        status: {$ref: '#/components/schemas/AccountStatus'}
+        current_balance:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 50000
+        hold_balance:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 12000
+        available_balance:
+          type: integer
+          format: int64
+          description: current_balance minus hold_balance. Calculated by the server. In the smallest unit of the
+            currency.
+          example: 38000
+        opened_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+    AccountForStaff:
+      allOf:
+        - {$ref: '#/components/schemas/Account'}
+        - type: object
+          required: [customer_id]
+          properties:
+            customer_id:
+              type: string
+              example: '1024'
+    Transaction:
+      type: object
+      required: [transaction_id, type, amount, currency_code, direction, status, description, created_at, card_id,
+        payment_id]
+      properties:
+        transaction_id:
+          type: string
+          example: '9001'
+        type: {$ref: '#/components/schemas/TransactionType'}
+        amount: {$ref: '#/components/schemas/Money'}
+        currency_code:
+          type: string
+          description: ISO currency code
+          example: USD
+          pattern: ^[A-Z]{3}$
+        direction:
+          type: string
+          description: From the point of view of the account in the request.
+          example: out
+          enum: [in, out]
+        status: {$ref: '#/components/schemas/TransactionStatus'}
+        description:
+          type: string
+          example: Rent for January
+        created_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+        card_id:
+          type: string
+          nullable: true
+          example: null
+        payment_id:
+          type: string
+          example: '3001'
+          nullable: true
+    LedgerEntry:
+      type: object
+      required: [entry_no, account_no, side, amount]
+      properties:
+        entry_no:
+          type: integer
+          example: 1
+        account_no:
+          type: string
+          example: '20208000100010240001'
+        side:
+          type: string
+          example: debit
+          enum: [debit, credit]
+        amount: {$ref: '#/components/schemas/Money'}
+    TransactionForStaff:
+      type: object
+      required: [transaction_id, type, amount, currency_code, status, description, created_at, card_id, payment_id,
+        ledger_entries]
+      properties:
+        transaction_id:
+          type: string
+          example: '9001'
+        type: {$ref: '#/components/schemas/TransactionType'}
+        amount: {$ref: '#/components/schemas/Money'}
+        currency_code:
+          type: string
+          description: ISO currency code
+          example: USD
+          pattern: ^[A-Z]{3}$
+        status: {$ref: '#/components/schemas/TransactionStatus'}
+        description:
+          type: string
+          example: Rent for January
+        created_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+        card_id:
+          type: string
+          nullable: true
+          example: null
+        payment_id:
+          type: string
+          example: '3001'
+          nullable: true
+        ledger_entries:
+          type: array
+          items: {$ref: '#/components/schemas/LedgerEntry'}
+          description: Empty until the transaction is completed.
+    PaymentRequest:
+      type: object
+      required: [from_account_no, type, to_account_no, amount]
+      properties:
+        from_account_no:
+          type: string
+          example: '20208000100010240001'
+        type:
+          type: string
+          example: inner
+          enum: [inner, outer]
+        to_account_no:
+          type: string
+          description: 'Inner: an Omon Bank account. Outer: the account in the other bank.'
+          example: '20208000100010250001'
+        bank_name:
+          type: string
+          description: Required only for outer.
+          example: Example Bank
+        amount: {$ref: '#/components/schemas/Money'}
+        purpose:
+          type: string
+          example: Rent for January
+          maxLength: 200
+      description: amount is in the currency of from_account_no.
+    Payment:
+      type: object
+      required: [payment_id, from_account_no, type, to_account_no, amount, purpose, status, transaction_id, created_at]
+      properties:
+        payment_id:
+          type: string
+          description: instructionID in the ERD.
+          example: '3001'
+        from_account_no:
+          type: string
+          example: '20208000100010240001'
+        type:
+          type: string
+          example: inner
+          enum: [inner, outer]
+        to_account_no:
+          type: string
+          description: 'Inner: an Omon Bank account. Outer: the account in the other bank.'
+          example: '20208000100010250001'
+        bank_name:
+          type: string
+          description: Required only for outer.
+          example: Example Bank
+        amount: {$ref: '#/components/schemas/Money'}
+        purpose:
+          type: string
+          example: Rent for January
+          maxLength: 200
+        status: {$ref: '#/components/schemas/TransactionStatus'}
+        transaction_id:
+          type: string
+          example: '9001'
+          nullable: true
+        created_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+    PaymentQuote:
+      type: object
+      required: [amount, currency_code, receiver_amount, receiver_currency_code, rate]
+      properties:
+        amount: {$ref: '#/components/schemas/Money'}
+        currency_code:
+          type: string
+          description: ISO currency code
+          example: USD
+          pattern: ^[A-Z]{3}$
+        receiver_amount:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 1792500000
+        receiver_currency_code:
+          type: string
+          example: UZS
+        rate:
+          type: string
+          description: null when both accounts have the same currency.
+          example: '11950.0000'
+          nullable: true
+    CardLimit:
+      type: object
+      required: [limit_type, max_amount]
+      properties:
+        limit_type: {$ref: '#/components/schemas/LimitType'}
+        max_amount: {$ref: '#/components/schemas/Money'}
+    Card:
+      type: object
+      required: [card_id, account_no, masked_number, type, form, expiry_date, status, limits]
+      properties:
+        card_id:
+          type: string
+          example: '410'
+        account_no:
+          type: string
+          example: '20208000100010240001'
+        masked_number:
+          type: string
+          description: The full number is never sent.
+          example: '**** **** **** 4821'
+        type: {$ref: '#/components/schemas/CardType'}
+        form: {$ref: '#/components/schemas/CardForm'}
+        expiry_date:
+          type: string
+          example: '2029-12-31'
+          format: date
+        status: {$ref: '#/components/schemas/CardStatus'}
+        limits:
+          type: array
+          items: {$ref: '#/components/schemas/CardLimit'}
+    CardStatusRecord:
+      type: object
+      required: [changed_at, status, reason]
+      properties:
+        changed_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+        status: {$ref: '#/components/schemas/CardStatus'}
+        reason:
+          type: string
+          example: Lost card
+    CardStatusChange:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          example: freeze
+          enum: [activate, freeze, unfreeze, block]
+        reason:
+          type: string
+          description: Required for block.
+          example: Lost card
+    CardRequestCreate:
+      type: object
+      required: [type, account_no, card_type, form]
+      properties:
+        type:
+          type: string
+          example: new
+          enum: [new, replacement]
+        account_no:
+          type: string
+          example: '20208000100010240001'
+        card_type: {$ref: '#/components/schemas/CardType'}
+        form: {$ref: '#/components/schemas/CardForm'}
+        replaces_card_id:
+          type: string
+          description: Required for replacement.
+          example: '410'
+    CardRequest:
+      type: object
+      required: [request_id, customer_id, type, account_no, card_type, form, requested_at, status, card_id]
+      properties:
+        request_id:
+          type: string
+          example: '610'
+        customer_id:
+          type: string
+          example: '1024'
+        type:
+          type: string
+          example: new
+          enum: [new, replacement]
+        account_no:
+          type: string
+          example: '20208000100010240001'
+        card_type: {$ref: '#/components/schemas/CardType'}
+        form: {$ref: '#/components/schemas/CardForm'}
+        replaces_card_id:
+          type: string
+          description: Required for replacement.
+          example: '410'
+        requested_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+        status: {$ref: '#/components/schemas/RequestStatus'}
+        card_id:
+          type: string
+          description: The issued card, after approval.
+          nullable: true
+          example: null
+    LoanTariff:
+      type: object
+      required: [tariff_id, interest_rate, max_amount, currency_code, term, late_fee]
+      properties:
+        tariff_id:
+          type: string
+          example: '3'
+        interest_rate:
+          type: string
+          description: Percent per year.
+          example: '24.00'
+        max_amount:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 5000000
+        currency_code:
+          type: string
+          description: ISO currency code
+          example: USD
+          pattern: ^[A-Z]{3}$
+        term:
+          type: integer
+          description: Months.
+          example: 12
+        late_fee:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 500
+    LoanTariffCreate:
+      type: object
+      required: [interest_rate, max_amount, currency_code, term, late_fee]
+      properties:
+        interest_rate:
+          type: string
+          description: Percent per year.
+          example: '24.00'
+        max_amount:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 5000000
+        currency_code:
+          type: string
+          description: ISO currency code
+          example: USD
+          pattern: ^[A-Z]{3}$
+        term:
+          type: integer
+          description: Months.
+          example: 12
+        late_fee:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 500
+    LoanApplicationCreate:
+      type: object
+      required: [tariff_id, amount, account_no]
+      properties:
+        tariff_id:
+          type: string
+          example: '3'
+        amount: {$ref: '#/components/schemas/Money'}
+        account_no:
+          type: string
+          description: Where to send the money after approval.
+          example: '20208000100010240001'
+    LoanApplication:
+      type: object
+      required: [loan_application_id, customer_id, tariff_id, amount, account_no, status, submitted_at, decision_date,
+        loan_id]
+      properties:
+        loan_application_id:
+          type: string
+          description: loanAppID in the ERD.
+          example: '720'
+        customer_id:
+          type: string
+          example: '1024'
+        tariff_id:
+          type: string
+          example: '3'
+        amount: {$ref: '#/components/schemas/Money'}
+        account_no:
+          type: string
+          description: Where to send the money after approval.
+          example: '20208000100010240001'
+        status: {$ref: '#/components/schemas/RequestStatus'}
+        submitted_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+        decision_date:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+          nullable: true
+        loan_id:
+          type: string
+          description: Set after approval.
+          nullable: true
+          example: null
+    Loan:
+      type: object
+      required: [loan_id, loan_application_id, account_no, currency_code, principal, remaining_debt, start_date,
+        status]
+      properties:
+        loan_id:
+          type: string
+          example: '830'
+        loan_application_id:
+          type: string
+          example: '720'
+        account_no:
+          type: string
+          example: '20208000100010240001'
+        currency_code:
+          type: string
+          description: ISO currency code
+          example: USD
+          pattern: ^[A-Z]{3}$
+        principal:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 1200000
+        remaining_debt:
+          type: integer
+          format: int64
+          description: Calculated by the server. In the smallest unit of the currency.
+          example: 1100000
+        start_date:
+          type: string
+          example: '2026-12-26'
+          format: date
+        status: {$ref: '#/components/schemas/LoanStatus'}
+    Installment:
+      type: object
+      required: [installment_no, due_date, amount_due, amount_paid, status]
+      properties:
+        installment_no:
+          type: integer
+          example: 1
+        due_date:
+          type: string
+          example: '2027-01-26'
+          format: date
+        amount_due:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 113500
+        amount_paid:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 0
+        status: {$ref: '#/components/schemas/InstallmentStatus'}
+    LoanDetails:
+      allOf:
+        - {$ref: '#/components/schemas/Loan'}
+        - type: object
+          required: [installments]
+          properties:
+            installments:
+              type: array
+              items: {$ref: '#/components/schemas/Installment'}
+    LoanPaymentRequest:
+      type: object
+      required: [from_account_no, amount]
+      properties:
+        from_account_no:
+          type: string
+          example: '20208000100010240001'
+        amount: {$ref: '#/components/schemas/Money'}
+    LoanPaymentResult:
+      type: object
+      required: [transaction_id, late_fee_paid, interest_paid, principal_paid, remaining_debt]
+      properties:
+        transaction_id:
+          type: string
+          example: '9002'
+        late_fee_paid:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 500
+        interest_paid:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 2000
+        principal_paid:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 7500
+        remaining_debt:
+          type: integer
+          format: int64
+          description: In the smallest unit of the currency.
+          example: 1092500
+    DelinquencyCase:
+      type: object
+      required: [delinquency_id, loan_id, customer_id, opened_at, days_overdue, stage]
+      properties:
+        delinquency_id:
+          type: string
+          example: '55'
+        loan_id:
+          type: string
+          example: '830'
+        customer_id:
+          type: string
+          example: '1024'
+        opened_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+        days_overdue:
+          type: integer
+          description: Calculated by the server.
+          example: 12
+        stage:
+          type: string
+          example: reminder
+          enum: [reminder, call, collections]
+    MonitoringRule:
+      type: object
+      required: [rule_id, type, max_value]
+      properties:
+        rule_id:
+          type: string
+          example: '2'
+        type:
+          type: string
+          example: amount
+          enum: [amount, count]
+        max_value:
+          type: integer
+          description: 'amount: the largest allowed sum in the smallest unit of USD. count: the largest number of
+            operations in 10 minutes.'
+          example: 5
+          format: int64
+    MonitoringRuleCreate:
+      type: object
+      required: [type, max_value]
+      properties:
+        type:
+          type: string
+          example: amount
+          enum: [amount, count]
+        max_value:
+          type: integer
+          description: 'amount: the largest allowed sum in the smallest unit of USD. count: the largest number of
+            operations in 10 minutes.'
+          example: 5
+          format: int64
+    FraudAlert:
+      type: object
+      required: [alert_id, transaction_id, rule_id, case_id, alert_level, created_at]
+      properties:
+        alert_id:
+          type: string
+          example: '301'
+        transaction_id:
+          type: string
+          example: '9001'
+        rule_id:
+          type: string
+          example: '2'
+        case_id:
+          type: string
+          description: null when no investigation is open.
+          nullable: true
+          example: null
+        alert_level: {$ref: '#/components/schemas/AlertLevel'}
+        created_at:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+    InvestigationCase:
+      type: object
+      required: [case_id, employee_id, status, decision, alerts]
+      properties:
+        case_id:
+          type: string
+          example: '40'
+        employee_id:
+          type: string
+          example: '21'
+        status:
+          type: string
+          example: open
+          enum: [open, closed]
+        decision:
+          type: string
+          example: null
+          enum: [release, block, null]
+          nullable: true
+        alerts:
+          type: array
+          items: {$ref: '#/components/schemas/FraudAlert'}
+    Currency:
+      type: object
+      required: [currency_code, name]
+      properties:
+        currency_code:
+          type: string
+          description: ISO currency code
+          example: USD
+          pattern: ^[A-Z]{3}$
+        name:
+          type: string
+          example: US Dollar
+    ExchangeRate:
+      type: object
+      required: [base_currency, quote_currency, buy_rate, sell_rate, valid_from]
+      properties:
+        base_currency:
+          type: string
+          description: ISO currency code
+          example: USD
+          pattern: ^[A-Z]{3}$
+        quote_currency:
+          type: string
+          example: UZS
+        buy_rate:
+          type: string
+          description: The bank buys base_currency at this rate.
+          example: '11950.0000'
+        sell_rate:
+          type: string
+          description: The bank sells base_currency at this rate.
+          example: '12050.0000'
+        valid_from:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+    ExchangeRateForStaff:
+      allOf:
+        - {$ref: '#/components/schemas/ExchangeRate'}
+        - type: object
+          required: [rate_id, spread_id, is_override, status, approved_by]
+          properties:
+            rate_id:
+              type: string
+              example: '77'
+            spread_id:
+              type: string
+              example: '4'
+              nullable: true
+            is_override:
+              type: boolean
+              example: false
+            status:
+              type: string
+              description: 'pending: waiting for the Chief Financial Officer.'
+              example: pending
+              enum: [pending, published, rejected]
+            approved_by:
+              type: string
+              description: employee_id
+              nullable: true
+              example: null
+    RateOverrideCreate:
+      type: object
+      required: [base_currency, quote_currency, buy_rate, sell_rate]
+      properties:
+        base_currency:
+          type: string
+          description: ISO currency code
+          example: USD
+          pattern: ^[A-Z]{3}$
+        quote_currency:
+          type: string
+          example: UZS
+        buy_rate:
+          type: string
+          example: '11950.0000'
+        sell_rate:
+          type: string
+          example: '12050.0000'
+    Spread:
+      type: object
+      required: [spread_id, buy_spread, sell_spread, valid_from]
+      properties:
+        spread_id:
+          type: string
+          example: '4'
+        buy_spread:
+          type: string
+          description: Percent of the market rate.
+          example: '0.5000'
+        sell_spread:
+          type: string
+          description: Percent of the market rate.
+          example: '0.5000'
+        valid_from:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+    SpreadCreate:
+      type: object
+      required: [buy_spread, sell_spread, valid_from]
+      properties:
+        buy_spread:
+          type: string
+          description: Percent of the market rate.
+          example: '0.5000'
+        sell_spread:
+          type: string
+          description: Percent of the market rate.
+          example: '0.5000'
+        valid_from:
+          type: string
+          example: '2026-12-26T09:30:00Z'
+          format: date-time
+    Watchlist:
+      type: object
+      required: [list_id, name, type]
+      properties:
+        list_id:
+          type: string
+          example: '2'
+        name:
+          type: string
+          example: PEP list
+        type:
+          type: string
+          example: sanctions
+          enum: [sanctions, pep]
+    DepartmentInfo:
+      type: object
+      required: [department_id, name, locations]
+      properties:
+        department_id:
+          type: string
+          description: deptID in the ERD.
+          example: '1'
+        name:
+          type: string
+          example: Compliance
+        locations:
+          type: array
+          items:
+            type: string
+            example: Headquarters Compliance Office
+    Employee:
+      type: object
+      required: [employee_id, first_name, last_name, email, role, department, supervisor_id, hire_date]
+      properties:
+        employee_id:
+          type: string
+          example: '15'
+        first_name:
+          type: string
+          example: Malika
+        last_name:
+          type: string
+          example: Saidova
+        email:
+          type: string
+          example: malika@omonbank.example
+          format: email
+        role:
+          type: string
+          example: Compliance Officer
+        department: {$ref: '#/components/schemas/Department'}
+        supervisor_id:
+          type: string
+          nullable: true
+          example: null
+        hire_date:
+          type: string
+          example: '2026-09-01'
+          format: date
+    EmployeeCreate:
+      type: object
+      required: [first_name, last_name, email, role, department, hire_date, password]
+      properties:
+        first_name:
+          type: string
+          example: Malika
+        last_name:
+          type: string
+          example: Saidova
+        email:
+          type: string
+          example: malika@omonbank.example
+          format: email
+        role:
+          type: string
+          example: Compliance Officer
+        department: {$ref: '#/components/schemas/Department'}
+        supervisor_id:
+          type: string
+          nullable: true
+          example: null
+        hire_date:
+          type: string
+          example: '2026-09-01'
+          format: date
+        password:
+          type: string
+          example: first-login-password
+          format: password
+          minLength: 10
+    EmployeeUpdate:
+      type: object
+      properties:
+        first_name:
+          type: string
+          example: Malika
+        last_name:
+          type: string
+          example: Saidova
+        email:
+          type: string
+          example: malika@omonbank.example
+          format: email
+        role:
+          type: string
+          example: Compliance Officer
+        department: {$ref: '#/components/schemas/Department'}
+        supervisor_id:
+          type: string
+          nullable: true
+          example: null
+    NlQueryResult:
+      type: object
+      required: [sql, columns, rows]
+      properties:
+        sql:
+          type: string
+          example: SELECT customer_id FROM customer WHERE risk_rating = 'high'
+        columns:
+          type: array
+          items:
+            type: string
+            example: customer_id
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              description: string, number, boolean or null
+              example: '1024'
+    AccountForStaffPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/AccountForStaff'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    CardRequestPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/CardRequest'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    CustomerForStaffPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/CustomerForStaff'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    DelinquencyCasePage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/DelinquencyCase'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    EmployeePage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Employee'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    ExchangeRateForStaffPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/ExchangeRateForStaff'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    FraudAlertPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/FraudAlert'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    InvestigationCasePage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/InvestigationCase'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    LoanPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Loan'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    LoanApplicationPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/LoanApplication'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    PaymentPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Payment'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    RegistrationApplicationPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/RegistrationApplication'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    TransactionPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Transaction'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
+    TransactionForStaffPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/TransactionForStaff'}
+        total:
+          type: integer
+          description: Number of records without limit and offset.
+          example: 1
