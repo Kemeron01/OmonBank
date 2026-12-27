@@ -17,7 +17,8 @@ main() {
 
   git fetch --quiet origin "$branch"
   local wanted=${1:-${SSH_ORIGINAL_COMMAND:-$(git rev-parse "origin/$branch")}}
-  if [[ ! $wanted =~ ^[0-9a-f]{40}$ ]] || ! git merge-base --is-ancestor "$wanted" "origin/$branch"; then
+  # Номера коммитов в этом репозитории из 64 символов (SHA-256).
+  if [[ ! $wanted =~ ^[0-9a-f]{64}$ ]] || ! git merge-base --is-ancestor "$wanted" "origin/$branch"; then
     echo "Такого коммита нет в ветке $branch." >&2
     exit 1
   fi
