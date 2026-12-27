@@ -112,6 +112,9 @@ jobs:
     timeout-minutes: 15
     env:
       DOMAIN: http://localhost
+      # Порты 80 и 443 на машине GitHub бывают заняты.
+      HTTP_PORT: 8088
+      HTTPS_PORT: 8443
       MYSQL_ROOT_PASSWORD: only-for-this-check
       MYSQL_PASSWORD: only-for-this-check
       ADMIN_EMAIL: admin@omonbank.example
@@ -122,7 +125,7 @@ jobs:
           persist-credentials: false
       - run: shellcheck deployments/smoke.sh deployments/server/*.sh
       - run: docker compose -f deployments/compose.yaml up -d --build --wait --wait-timeout 300
-      - run: deployments/smoke.sh http://localhost
+      - run: deployments/smoke.sh http://localhost:8088
       - if: failure()
         run: docker compose -f deployments/compose.yaml logs --tail 100
 
