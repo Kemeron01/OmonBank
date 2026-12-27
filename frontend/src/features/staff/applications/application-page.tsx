@@ -1,6 +1,6 @@
-import { IconCheck, IconClockHour4, IconFileDescription, IconHistory, IconSearch, IconShieldCheck, IconUsersGroup, IconWorld, IconX } from '@tabler/icons-react'
+import { IconArrowRight, IconCheck, IconClockHour4, IconFileDescription, IconHistory, IconRefresh, IconSearch, IconShieldCheck, IconUsersGroup, IconWorld, IconX } from '@tabler/icons-react'
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { Page } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
 import { Card, Columns, Facts, Item, List } from '@/components/ui/card'
@@ -9,8 +9,10 @@ import { Note } from '@/components/ui/note'
 import { Loaded } from '@/components/ui/state'
 import { Status } from '@/components/ui/status'
 import { Avatar, Tile } from '@/components/ui/tile'
+import { ApplicationStage } from '@/features/staff/applications/application-stage'
 import { documentNames, nameOf } from '@/features/profile/customer'
 import { api } from '@/lib/api'
+import { useSession } from '@/lib/auth'
 import { cn } from '@/lib/cn'
 import { useAction, useApi } from '@/lib/data'
 import { formatDate, formatDateTime, formatDocument, formatPhone, formatRegistration, label, today } from '@/lib/format'
@@ -38,13 +40,13 @@ export function ApplicationPage({ part }: { part: 'onboarding' | 'compliance' })
   )
 }
 
-function CustomerData({ details: { application, customer, documents } }: { details: Details }) {
+function CustomerData({ details: { application, customer, documents, verifications } }: { details: Details }) {
   const person = customer.type === 'individual'
   return (
     <>
       <Card className="gap-2">
         <Item lead={<Avatar name={nameOf(customer)} large />} title={nameOf(customer)} text={`${person ? 'Individual' : 'Company'} • Customer No. ${customer.customer_id}`}>
-          <Status value={application.status} />
+          <ApplicationStage status={application.status} check={verifications.at(-1)?.result} />
         </Item>
         <div className="border-t pt-2">
           <Facts
@@ -78,18 +80,30 @@ function CustomerData({ details: { application, customer, documents } }: { detai
 }
 
 function DataCheck({ details: { application, verifications } }: { details: Details }) {
-  const save = useAction((result: 'passed' | 'failed') => api(`/staff/registration-applications/${application.application_id}/verifications`, { method: 'POST', body: { result } }), { success: 'The result is saved.' })
+  const isAdmin = useSession().data?.department === 'admin'
+  const [again, setAgain] = useState(false)
+  const last = verifications.at(-1)
+  const save = useAction((result: 'passed' | 'failed') => api(`/staff/registration-applications/${application.application_id}/verifications`, { method: 'POST', body: { result } }), {
+    success: (_, result) => (result === 'passed' ? 'The check is passed. Compliance decides next.' : 'The check is failed. Compliance decides next.'),
+    onDone: () => setAgain(false),
+  })
+  const ask = !last || again
   return (
     <>
-      {application.status === 'submitted' && (
-        <>
-          <Card title="Result of the check" icon={IconCheck}>
-            <p className="text-muted">Are the data complete, real and the same as in the document?</p>
-            <Button full disabled={save.isPending} busy={save.isPending && save.variables === 'passed'} onClick={() => save.mutate('passed')}><IconCheck />Passed</Button>
-            <Button full variant="outline" disabled={save.isPending} busy={save.isPending && save.variables === 'failed'} onClick={() => save.mutate('failed')}><IconX />Failed</Button>
-          </Card>
-          <Note title="Compliance decides next">They approve or reject the customer after your check.</Note>
-        </>
+      {application.status === 'submitted' && ask && (
+        <Card key="ask" title="Result of the check" icon={IconCheck}>
+          <p className="text-muted">Are the data complete, real and the same as in the document?</p>
+          <Button full disabled={save.isPending} busy={save.isPending && save.variables === 'passed'} onClick={() => save.mutate('passed')}><IconCheck />Passed</Button>
+          <Button full variant="outline" disabled={save.isPending} busy={save.isPending && save.variables === 'failed'} onClick={() => save.mutate('failed')}><IconX />Failed</Button>
+        </Card>
+      )}
+      {application.status === 'submitted' && !ask && (
+        <Card key="done" title="The check is done" icon={IconCheck} tone={last.result === 'passed' ? 'green' : 'red'} className="animate-in duration-200 ease-out fade-in-0">
+          <Facts rows={[['Result', <Status key="result" value={last.result} />], ['Checked', formatDateTime(last.verified_at)]]} />
+          <p className="text-muted">{last.result === 'passed' ? 'Compliance must approve the application now. Until then the customer sees “In review”.' : 'Compliance cannot approve this application. They reject it, and the customer can send a new one.'}</p>
+          {isAdmin && <Button asChild full><Link to={`/staff/compliance/${application.application_id}`}>Go to the compliance decision<IconArrowRight /></Link></Button>}
+          <Button full variant="outline" onClick={() => setAgain(true)}><IconRefresh />Change the result</Button>
+        </Card>
       )}
       <Card title="Check history" icon={IconHistory}>
         {verifications.length === 0 ? <p className="text-muted">No checks yet.</p> : (

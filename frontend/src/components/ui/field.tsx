@@ -2,6 +2,7 @@ import { IconCheck, IconChevronDown, type Icon } from '@tabler/icons-react'
 import { Select as RadixSelect, Switch as RadixSwitch } from 'radix-ui'
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { Tile } from '@/components/ui/tile'
+import { useProblem } from '@/components/ui/use-problem'
 import { cn } from '@/lib/cn'
 
 export const fieldBox = 'flex w-full min-w-0 items-center gap-3 rounded-xl border bg-white px-4 text-left transition-colors focus-within:border-blue hover:border-[#c6d0e0]'
@@ -46,8 +47,10 @@ function keepCursor(input: HTMLInputElement, text: string) {
   })
 }
 
-export function Field({ label, value, onChange, error, hint, icon: Icon, suffix, mask, ...input }: FieldProps) {
+export function Field({ label, value, onChange, error: refused, hint, icon: Icon, suffix, mask, ...input }: FieldProps) {
   const id = useId()
+  const { problem, onInvalid } = useProblem(value)
+  const error = problem ?? refused
   return (
     <FieldLabel id={id} text={label} error={error} hint={hint}>
       <div className={cn(fieldBox, 'h-[54px]', error && 'border-red', (input.disabled || input.readOnly) && 'bg-canvas')}>
@@ -55,6 +58,7 @@ export function Field({ label, value, onChange, error, hint, icon: Icon, suffix,
         <input
           id={id}
           value={value}
+          onInvalid={onInvalid}
           onChange={(event) => {
             const text = mask ? mask(event.target.value) : event.target.value
             if (mask) keepCursor(event.target, text)

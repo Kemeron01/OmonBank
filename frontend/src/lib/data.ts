@@ -3,12 +3,13 @@ import { useRef } from 'react'
 import { toast } from 'sonner'
 import { api, ApiError } from '@/lib/api'
 
-/** Loads data. The path is also the cache key. null means "do not load yet". */
-export function useApi<T>(path: string | null) {
+/** Loads data. The path is also the cache key. null means "do not load yet". "refresh" gives the time to the next loading. */
+export function useApi<T>(path: string | null, { refresh }: { refresh?: (data?: T) => number | false } = {}) {
   return useQuery<T, ApiError>({
     queryKey: [path],
     queryFn: () => api<T>(path!),
     enabled: path !== null,
+    refetchInterval: refresh && ((query) => refresh(query.state.data)),
   })
 }
 

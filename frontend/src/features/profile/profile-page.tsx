@@ -1,5 +1,6 @@
 import { IconArrowRight, IconEdit, IconFileDescription, IconFilePlus, IconPlus, IconSend, IconUser, IconUsersGroup } from '@tabler/icons-react'
-import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { DateField } from '@/components/ui/date-field'
 import { Page } from '@/components/layout/page'
@@ -24,9 +25,17 @@ export function ProfilePage() {
 
 function Profile({ customer }: { customer: Bank['Customer'] }) {
   const documents = useApi<Bank['IdentityDocument'][]>('/me/documents')
-  const applications = useApi<Bank['RegistrationApplication'][]>('/me/registration-applications')
+  const applications = useApi<Bank['RegistrationApplication'][]>('/me/registration-applications', { refresh: (list) => (list?.[0]?.status === 'submitted' ? 15_000 : false) })
   const last = applications.data?.[0]
   const waiting = last?.status === 'submitted'
+  // The decision came while the page was open: load the customer and the menu again.
+  const client = useQueryClient()
+  const wasWaiting = useRef(false)
+  useEffect(() => {
+    if (wasWaiting.current && !waiting) void client.invalidateQueries()
+    wasWaiting.current = waiting
+  }, [waiting, client])
+
   const canApply = customer.status === 'pending' || customer.status === 'rejected'
   const hasValid = documents.data?.some((document) => document.expiry_date > today()) ?? false
 
@@ -40,7 +49,7 @@ function Profile({ customer }: { customer: Bank['Customer'] }) {
           <>
             {waiting && (
               <Card title="What happens next" icon={IconArrowRight}>
-                <p className="text-muted">You can open an account as soon as the application is approved. Nothing else is needed from you now.</p>
+                <p className="text-muted">Onboarding checks your data, then Compliance makes the decision. This page updates by itself. Nothing else is needed from you now.</p>
               </Card>
             )}
             {canApply && !waiting && applications.data && (
@@ -104,7 +113,6 @@ function Profile({ customer }: { customer: Bank['Customer'] }) {
             <Facts rows={[['Application', `No. ${last.application_id}`], ['Sent', formatDateTime(last.submitted_at)], ['Channel', label(last.channel)], ['Status', <Status key="status" value={last.status} />]]} />
           </Card>
         )}
-        {waiting && <Note title="Two departments check your data">Onboarding checks your details and documents. Compliance makes the final decision.</Note>}
       </Columns>
     </>
   )
@@ -129,10 +137,11 @@ function AddDocument({ type }: { type: Bank['CustomerType'] }) {
 
   return (
     <Card title={type === 'individual' ? 'Add an identity document' : 'Add a company document'} icon={IconPlus}>
+      <p className="text-muted">Copy the data from your document.</p>
       <form className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); add.mutate() }}>
         <Pair>
           <SelectField label="Document type" value={kind} onChange={(value) => setKind(value as typeof kind)} choices={kinds.map((value) => ({ value, title: documentNames[value] }))} error={add.fields.type} />
-          <Field label="Document number" required placeholder="AB 1234567" mask={formatDocument} value={number} onChange={setNumber} error={add.fields.document_no} />
+          <Field label="Document number" required placeholder="AB 1234567" minLength={4} mask={formatDocument} value={number} onChange={setNumber} error={add.fields.document_no} />
         </Pair>
         <DateField label="Expiry date" required min={today()} value={expiry} onChange={setExpiry} error={add.fields.expiry_date} />
         <Button type="submit" variant="soft" className="self-start" busy={add.isPending}><IconFilePlus />Add document</Button>

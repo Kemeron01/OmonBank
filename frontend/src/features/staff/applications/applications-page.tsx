@@ -2,11 +2,12 @@ import { IconFileDescription } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Page } from '@/components/layout/page'
 import { Filter } from '@/components/ui/filter'
-import { Status } from '@/components/ui/status'
+import { ApplicationStage } from '@/features/staff/applications/application-stage'
 import { CustomerLead } from '@/features/staff/customers/customer-lead'
 import { useCustomer } from '@/features/staff/customers/use-customer'
 import { PagedList } from '@/features/staff/list'
 import { OpenLink } from '@/features/staff/open-link'
+import { useApi } from '@/lib/data'
 import { formatDateTime, label } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
@@ -26,12 +27,18 @@ export function ApplicationsPage({ part }: { part: 'onboarding' | 'compliance' }
           { title: 'Type', cell: (row) => <CustomerType id={row.customer_id} /> },
           { title: 'Channel', cell: (row) => label(row.channel) },
           { title: 'Sent', cell: (row) => formatDateTime(row.submitted_at) },
-          { title: 'Status', cell: (row) => <Status value={row.status} /> },
+          { title: 'Status', cell: (row) => <Stage row={row} /> },
           { title: '', right: true, cell: (row) => <OpenLink to={`/staff/${part}/${row.application_id}`} /> },
         ]}
       />
     </Page>
   )
+}
+
+/** The list has no results of checks, so an open application is loaded in full. */
+function Stage({ row }: { row: Bank['RegistrationApplication'] }) {
+  const details = useApi<Bank['ApplicationDetails']>(row.status === 'submitted' ? `/staff/registration-applications/${row.application_id}` : null)
+  return <ApplicationStage status={row.status} check={details.data?.verifications.at(-1)?.result} />
 }
 
 function CustomerType({ id }: { id: string }) {

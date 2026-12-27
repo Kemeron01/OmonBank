@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Calendar } from '@/components/ui/calendar'
 import { maskDate, toDate, toIso, toText } from '@/components/ui/date-text'
 import { fieldBox, FieldLabel } from '@/components/ui/field'
+import { useProblem } from '@/components/ui/use-problem'
 import { cn } from '@/lib/cn'
 import { formatDate, today } from '@/lib/format'
 
@@ -21,7 +22,7 @@ interface Props {
 }
 
 /** A date can be typed or chosen in the calendar. */
-export function DateField({ label, value, onChange, min, max, required, disabled, error, hint }: Props) {
+export function DateField({ label, value, onChange, min, max, required, disabled, error: refused, hint }: Props) {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const box = useRef<HTMLDivElement>(null)
@@ -31,8 +32,10 @@ export function DateField({ label, value, onChange, min, max, required, disabled
   const [active, setActive] = useState(false)
   const text = draft ?? (active || !value ? toText(value) : formatDate(value))
 
-  const problem = !text ? '' : !value ? 'Enter a date like 14/05/2001.' : min && value < min ? `Choose ${formatDate(min)} or later.` : max && value > max ? `Choose ${formatDate(max)} or earlier.` : ''
-  useEffect(() => input.current?.setCustomValidity(problem), [problem])
+  const wrong = !text ? '' : !value ? 'Enter a date like 14/05/2001.' : min && value < min ? `Choose ${formatDate(min)} or later.` : max && value > max ? `Choose ${formatDate(max)} or earlier.` : ''
+  useEffect(() => input.current?.setCustomValidity(wrong), [wrong])
+  const { problem, onInvalid } = useProblem(value || (draft ?? ''))
+  const error = problem ?? refused
 
   function choose(iso: string) {
     setDraft(null)
@@ -54,6 +57,7 @@ export function DateField({ label, value, onChange, min, max, required, disabled
               ref={input}
               id={id}
               value={text}
+              onInvalid={onInvalid}
               required={required}
               disabled={disabled}
               inputMode="numeric"
