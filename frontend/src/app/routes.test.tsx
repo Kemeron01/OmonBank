@@ -21,7 +21,7 @@ function renderAt(path: string) {
 test('unauthenticated user is redirected to login showing OmonBank', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 401 })))
   renderAt('/')
-  expect(await screen.findByText(/Modern, Modular Digital Banking/i)).toBeInTheDocument()
+  expect(await screen.findByText(/Private banking clarity/i)).toBeInTheDocument()
   vi.unstubAllGlobals()
 })
 

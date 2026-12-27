@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { useAuth } from '@/lib/useAuth'
+import { IconGlobe, IconShield, IconWallet } from '@/components/ui/Icons'
 import { parseApiError } from '@/lib/format'
+import { useAuth } from '@/lib/useAuth'
 
 export function LoginPage() {
   const { login, register } = useAuth()
@@ -11,11 +12,9 @@ export function LoginPage() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  // Login fields
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
-  // Register fields
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [birthDate, setBirthDate] = useState('2000-01-15')
@@ -33,7 +32,7 @@ export function LoginPage() {
     try {
       if (mode === 'login') {
         const s = await login(email, password)
-        navigate(s.kind === 'employee' ? '/staff' : '/')
+        navigate(s.kind === 'employee' ? '/' : '/')
       } else {
         const base: Record<string, unknown> = {
           type: custType,
@@ -72,22 +71,42 @@ export function LoginPage() {
     <div className="auth-page">
       <section className="auth-hero">
         <div>
-          <div className="brand" style={{ padding: 0 }}>
+          <div className="brand" style={{ color: '#ffffff' }}>
             <span className="brand-mark">O</span>
             <span>OmonBank</span>
           </div>
-          <h1>Modern, Modular Digital Banking</h1>
+          <h1>Private banking clarity, built for every day.</h1>
           <p>
-            Manage multi-currency accounts, instant transfers, virtual and physical cards, loans, KYC onboarding, and live FX rates from one secure platform.
+            Hold multi-currency accounts, move money with transparent FX quotes, manage cards and loans, and complete compliance verification in one calm workspace.
           </p>
-          <div className="auth-features">
-            <div className="auth-feature"><strong>Core Banking & Ledger</strong> — Double-entry bookkeeping with current, hold, and available balances.</div>
-            <div className="auth-feature"><strong>Real-Time Monitoring</strong> — Velocity limits, fraud alerts, and idempotent payment protection.</div>
-            <div className="auth-feature"><strong>Full Lifecycle</strong> — Onboarding, Compliance (KYC/KYB), Cards, Loans, Payments & Treasury.</div>
+
+          <div className="auth-pillars">
+            <div className="auth-pillar">
+              <IconWallet style={{ color: '#e6c687', flexShrink: 0, marginTop: 2 }} />
+              <div>
+                <strong>Double-entry ledger accuracy</strong>
+                Every deposit, transfer, card purchase, and loan repayment separates current, held, and available funds.
+              </div>
+            </div>
+            <div className="auth-pillar">
+              <IconShield style={{ color: '#e6c687', flexShrink: 0, marginTop: 2 }} />
+              <div>
+                <strong>Built-in compliance and fraud protection</strong>
+                KYC and KYB document verification, watchlist screening, and real-time velocity rules run continuously.
+              </div>
+            </div>
+            <div className="auth-pillar">
+              <IconGlobe style={{ color: '#e6c687', flexShrink: 0, marginTop: 2 }} />
+              <div>
+                <strong>Multi-currency treasury rates</strong>
+                Convert between USD, EUR, and UZS using official published bank rates and spreads.
+              </div>
+            </div>
           </div>
         </div>
-        <div style={{ color: '#94a3b8', fontSize: '0.84rem' }}>
-          Omon Bank · Connected live to Go backend (:8080)
+
+        <div style={{ color: '#9ab8b0', fontSize: '0.84rem' }}>
+          OmonBank Digital Platform
         </div>
       </section>
 
@@ -108,7 +127,7 @@ export function LoginPage() {
             {mode === 'register' && (
               <>
                 <div className="field">
-                  <label htmlFor="custType">Customer Type</label>
+                  <label htmlFor="custType">Account holder type</label>
                   <select id="custType" value={custType} onChange={(e) => setCustType(e.target.value as 'individual' | 'corporate')}>
                     <option value="individual">Individual</option>
                     <option value="corporate">Corporate</option>
@@ -128,7 +147,7 @@ export function LoginPage() {
                       </div>
                     </div>
                     <div className="field">
-                      <label htmlFor="birthDate">Birth date</label>
+                      <label htmlFor="birthDate">Date of birth</label>
                       <input id="birthDate" type="date" required value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
                     </div>
                   </>
@@ -139,7 +158,7 @@ export function LoginPage() {
                       <input id="companyName" required value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Omon Tech LLC" />
                     </div>
                     <div className="field">
-                      <label htmlFor="regNo">Registration No.</label>
+                      <label htmlFor="regNo">Registration number</label>
                       <input id="regNo" required value={registrationNo} onChange={(e) => setRegistrationNo(e.target.value)} placeholder="REG-9001" />
                     </div>
                   </div>
@@ -148,19 +167,21 @@ export function LoginPage() {
             )}
 
             <div className="field">
-              <label htmlFor="email">Email</label>
+              <label htmlFor="email">Email address</label>
               <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
             </div>
 
             <div className="field">
-              <label htmlFor="password">Password {mode === 'register' && <span className="text-muted">(min 10 chars)</span>}</label>
-              <input id="password" type="password" required minLength={mode === 'register' ? 10 : 1} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••••" />
+              <label htmlFor="password">
+                Password {mode === 'register' && <span className="text-muted">(at least 10 characters)</span>}
+              </label>
+              <input id="password" type="password" required minLength={mode === 'register' ? 10 : 1} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter password" />
             </div>
 
             {mode === 'register' && (
               <>
                 <div className="field">
-                  <label htmlFor="phone">Phone</label>
+                  <label htmlFor="phone">Phone number</label>
                   <input id="phone" required value={phone} onChange={(e) => setPhone(e.target.value)} />
                 </div>
                 <div className="field">
@@ -173,7 +194,7 @@ export function LoginPage() {
                     <input id="city" required value={city} onChange={(e) => setCity(e.target.value)} />
                   </div>
                   <div className="field">
-                    <label htmlFor="zip">ZIP</label>
+                    <label htmlFor="zip">Postal code</label>
                     <input id="zip" required value={zip} onChange={(e) => setZip(e.target.value)} />
                   </div>
                 </div>
@@ -181,17 +202,17 @@ export function LoginPage() {
             )}
 
             <button type="submit" className="btn btn-primary" disabled={submitting} style={{ marginTop: 4 }}>
-              {submitting ? 'Please wait...' : mode === 'login' ? 'Sign in' : 'Register & Sign in'}
+              {submitting ? 'Signing in...' : mode === 'login' ? 'Sign in' : 'Create account'}
             </button>
           </form>
 
           {mode === 'login' && (
-            <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border)', fontSize: '0.84rem' }}>
+            <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border)', fontSize: '0.84rem' }}>
               <div className="text-muted" style={{ marginBottom: 8 }}>
-                Demo staff admin account to approve onboarding, cards & loans:
+                Testing staff workflows? Use the seeded administrator account:
               </div>
               <button type="button" className="btn btn-secondary btn-sm" onClick={fillAdminDemo} style={{ width: '100%' }}>
-                Fill Admin Demo Credentials
+                Use administrator credentials
               </button>
             </div>
           )}

@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { BankCard } from '@/components/ui/BankCard'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { apiFetch } from '@/lib/api'
-import { formatDate, formatDateTime, formatMoney, parseApiError, toMinorUnits } from '@/lib/format'
+import { formatDateTime, formatMoney, parseApiError, toMinorUnits } from '@/lib/format'
 import type { Account, Card, CardLimit, CardRequest, CardStatusRecord } from '@/types/bank'
 
 const LIMIT_TYPES: CardLimit['limit_type'][] = ['daily', 'monthly', 'online', 'international', 'atm']
@@ -109,43 +110,32 @@ export function CardsPage() {
 
       {cards.length > 0 && (
         <div className="grid grid-3">
-          {cards.map((c) => {
-            const cls = `bank-card ${c.type === 'credit' ? 'credit' : ''} ${c.status === 'frozen' ? 'frozen' : ''} ${c.status === 'blocked' ? 'blocked' : ''}`
-            return (
-              <div key={c.card_id} onClick={() => setSelectedCardId(c.card_id)} style={{ cursor: 'pointer' }}>
-                <div className={cls} style={{ outline: activeCard?.card_id === c.card_id ? '3px solid #2563eb' : undefined }}>
-                  <div className="bank-card-row">
-                    <span style={{ textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>
-                      {c.type} · {c.form}
-                    </span>
-                    <StatusBadge status={c.status} />
-                  </div>
-                  <div className="bank-card-number">{c.masked_number}</div>
-                  <div className="bank-card-row">
-                    <span className="mono">{c.account_no}</span>
-                    <span>EXP {formatDate(c.expiry_date)}</span>
-                  </div>
-                </div>
-                <div className="row-actions" style={{ marginTop: 10 }}>
-                  {c.status !== 'active' && c.status !== 'blocked' && (
-                    <button type="button" className="btn btn-success btn-sm" onClick={() => statusMut.mutate({ cardId: c.card_id, action: c.status === 'frozen' ? 'unfreeze' : 'activate' })}>
-                      {c.status === 'frozen' ? 'Unfreeze' : 'Activate'}
-                    </button>
-                  )}
-                  {c.status === 'active' && (
-                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => statusMut.mutate({ cardId: c.card_id, action: 'freeze' })}>
-                      Freeze
-                    </button>
-                  )}
-                  {c.status !== 'blocked' && (
-                    <button type="button" className="btn btn-danger btn-sm" onClick={() => statusMut.mutate({ cardId: c.card_id, action: 'block' })}>
-                      Block
-                    </button>
-                  )}
-                </div>
+          {cards.map((c) => (
+            <div key={c.card_id}>
+              <BankCard
+                card={c}
+                selected={activeCard?.card_id === c.card_id}
+                onClick={() => setSelectedCardId(c.card_id)}
+              />
+              <div className="row-actions" style={{ marginTop: 10 }}>
+                {c.status !== 'active' && c.status !== 'blocked' && (
+                  <button type="button" className="btn btn-success btn-sm" onClick={() => statusMut.mutate({ cardId: c.card_id, action: c.status === 'frozen' ? 'unfreeze' : 'activate' })}>
+                    {c.status === 'frozen' ? 'Unfreeze' : 'Activate'}
+                  </button>
+                )}
+                {c.status === 'active' && (
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => statusMut.mutate({ cardId: c.card_id, action: 'freeze' })}>
+                    Freeze
+                  </button>
+                )}
+                {c.status !== 'blocked' && (
+                  <button type="button" className="btn btn-danger btn-sm" onClick={() => statusMut.mutate({ cardId: c.card_id, action: 'block' })}>
+                    Block
+                  </button>
+                )}
               </div>
-            )
-          })}
+            </div>
+          ))}
         </div>
       )}
 

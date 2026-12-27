@@ -113,6 +113,25 @@ export function ProfilePage() {
       {error && <div className="alert alert-error">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}
 
+      <div className="step-rail" aria-label="Onboarding progress">
+        <div className="step-item done">
+          <span className="step-num">1</span>
+          <span>Profile created</span>
+        </div>
+        <div className={`step-item${docs.length > 0 ? ' done' : ''}`}>
+          <span className="step-num">2</span>
+          <span>Add identity document</span>
+        </div>
+        <div className={`step-item${apps.length > 0 ? ' done' : ''}`}>
+          <span className="step-num">3</span>
+          <span>Submit for review</span>
+        </div>
+        <div className={`step-item${profile?.status === 'active' ? ' done' : ''}`}>
+          <span className="step-num">4</span>
+          <span>Compliance approved</span>
+        </div>
+      </div>
+
       <div className="grid grid-2">
         <section className="card">
           <div className="card-title">Contact Details</div>

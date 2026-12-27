@@ -1,5 +1,18 @@
+import type { ComponentType, SVGProps } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { StatusBadge } from '@/components/ui/StatusBadge'
+import {
+  IconActivity,
+  IconBuilding,
+  IconCard,
+  IconGlobe,
+  IconHome,
+  IconLoan,
+  IconLogOut,
+  IconShield,
+  IconTransfer,
+  IconUser,
+  IconWallet,
+} from '@/components/ui/Icons'
 import { useAuth } from '@/lib/useAuth'
 
 interface NavItem {
@@ -7,30 +20,38 @@ interface NavItem {
   label: string
   end?: boolean
   depts?: string[]
+  icon?: ComponentType<SVGProps<SVGSVGElement>>
 }
 
 const customerLinks: NavItem[] = [
-  { to: '/', label: 'Overview', end: true },
-  { to: '/accounts', label: 'Accounts & Ledger' },
-  { to: '/payments', label: 'Payments & Transfers' },
-  { to: '/cards', label: 'Cards' },
-  { to: '/loans', label: 'Loans' },
-  { to: '/rates', label: 'FX Rates' },
-  { to: '/profile', label: 'Profile & KYC' },
+  { to: '/', label: 'Overview', end: true, icon: IconHome },
+  { to: '/accounts', label: 'Accounts', icon: IconWallet },
+  { to: '/payments', label: 'Payments', icon: IconTransfer },
+  { to: '/cards', label: 'Cards', icon: IconCard },
+  { to: '/loans', label: 'Loans', icon: IconLoan },
+  { to: '/rates', label: 'FX Rates', icon: IconGlobe },
+  { to: '/profile', label: 'Profile', icon: IconUser },
 ]
 
-const staffLinks: NavItem[] = [
-  { to: '/', label: 'Staff Overview', end: true },
-  { to: '/staff/customers', label: 'Customers Directory' },
-  { to: '/staff/onboarding', label: 'Onboarding & Compliance', depts: ['onboarding', 'compliance'] },
-  { to: '/staff/core-banking', label: 'Core Banking & Ledger', depts: ['core_banking', 'monitoring', 'payments'] },
+const staffPrimaryLinks: NavItem[] = [
+  { to: '/', label: 'Overview', end: true, icon: IconHome },
+  { to: '/staff/customers', label: 'Customers', icon: IconUser },
+  { to: '/staff/onboarding', label: 'Compliance', depts: ['onboarding', 'compliance'], icon: IconShield },
+  { to: '/staff/core-banking', label: 'Core Banking', depts: ['core_banking', 'monitoring', 'payments'], icon: IconWallet },
+  { to: '/staff/monitoring', label: 'Monitoring', depts: ['monitoring'], icon: IconActivity },
+  { to: '/staff/admin', label: 'Departments', depts: ['admin'], icon: IconBuilding },
+]
+
+const staffDeptLinks: NavItem[] = [
+  { to: '/staff/onboarding', label: 'Onboarding & KYC', depts: ['onboarding', 'compliance'] },
+  { to: '/staff/core-banking', label: 'Accounts & Ledger', depts: ['core_banking', 'monitoring', 'payments'] },
   { to: '/staff/payments', label: 'Payments & Settlement', depts: ['payments'] },
-  { to: '/staff/monitoring', label: 'Fraud Monitoring', depts: ['monitoring'] },
+  { to: '/staff/monitoring', label: 'Fraud & Cases', depts: ['monitoring'] },
   { to: '/staff/cards', label: 'Cards Operations', depts: ['cards', 'monitoring'] },
   { to: '/staff/loans', label: 'Loans & Delinquency', depts: ['loans'] },
-  { to: '/staff/treasury', label: 'Treasury & FX Rates', depts: ['treasury'] },
-  { to: '/staff/admin', label: 'Departments & Staff', depts: ['admin'] },
-  { to: '/rates', label: 'Published FX Rates' },
+  { to: '/staff/treasury', label: 'Treasury & FX', depts: ['treasury'] },
+  { to: '/staff/admin', label: 'Staff & Admin', depts: ['admin'] },
+  { to: '/rates', label: 'Published FX' },
 ]
 
 export function Layout() {
@@ -38,10 +59,18 @@ export function Layout() {
   const navigate = useNavigate()
 
   const dept = session?.department ?? ''
-  const links =
+  const allow = (item: NavItem) => !item.depts || dept === 'admin' || item.depts.includes(dept)
+  const topLinks = session?.kind === 'employee' ? staffPrimaryLinks.filter(allow) : customerLinks
+  const subLinks = session?.kind === 'employee' ? staffDeptLinks.filter(allow) : []
+
+  const dotClass =
     session?.kind === 'employee'
-      ? staffLinks.filter((item) => !item.depts || dept === 'admin' || item.depts.includes(dept))
-      : customerLinks
+      ? 'status-dot'
+      : session?.customer_status === 'active'
+        ? 'status-dot'
+        : session?.customer_status === 'rejected' || session?.customer_status === 'blocked'
+          ? 'status-dot rejected'
+          : 'status-dot pending'
 
   async function handleLogout() {
     await logout()
@@ -49,42 +78,61 @@ export function Layout() {
   }
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <NavLink to="/" className="brand">
-          <span className="brand-mark">O</span>
-          <span>OmonBank</span>
-        </NavLink>
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="topbar-inner">
+          <NavLink to="/" className="brand">
+            <span className="brand-mark">O</span>
+            <span>OmonBank</span>
+          </NavLink>
 
-        <nav className="nav-group" aria-label="Main navigation">
-          <div className="nav-label">{session?.kind === 'employee' ? 'Bank Operations (8 Depts)' : 'Digital Banking'}</div>
-          {links.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
+          <nav className="topnav" aria-label="Primary navigation">
+            {topLinks.map((item) => {
+              const Icon = item.icon
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => `topnav-link${isActive ? ' active' : ''}`}
+                >
+                  {Icon && <Icon />}
+                  <span>{item.label}</span>
+                </NavLink>
+              )
+            })}
+          </nav>
 
-        {session && (
-          <div className="sidebar-footer">
-            <div className="user-chip">
-              <strong>{session.display_name}</strong>
-              <span>{session.email}</span>
-              <div style={{ marginTop: 6 }}>
-                <StatusBadge status={session.kind === 'employee' ? session.department ?? 'employee' : session.customer_status ?? 'pending'} />
+          {session && (
+            <div className="topbar-right">
+              <div className="user-pill" title={session.email}>
+                <span className={dotClass} />
+                <span>{session.display_name}</span>
               </div>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout} title="Sign out">
+                <IconLogOut width={15} height={15} />
+                <span>Sign out</span>
+              </button>
             </div>
-            <button type="button" className="btn btn-ghost-dark btn-sm" onClick={handleLogout}>
-              Sign out
-            </button>
-          </div>
-        )}
-      </aside>
+          )}
+        </div>
+      </header>
+
+      {subLinks.length > 0 && (
+        <div className="subbar">
+          <nav className="subbar-inner" aria-label="Bank departments">
+            {subLinks.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) => `subnav-link${isActive ? ' active' : ''}`}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+      )}
 
       <main className="main-area">
         <Outlet />
