@@ -1,0 +1,529 @@
+<mxfile host="app.diagrams.net" agent="Antigravity">
+  <diagram id="Omon_Bank_10_CRC_Cards" name="Omon Bank 10 CRC Cards">
+    <mxGraphModel dx="1300" dy="864" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1265" pageHeight="1477" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontStyle=1;fontColor=#000000;" value="Omon Bank crc diagram" vertex="1">
+          <mxGeometry height="45" width="1100" x="80" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_bg2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="35" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="40" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0" connectable="0" parent="1" style="group;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="45" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_frame" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="232" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_hdr" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#000000;" value="&lt;b&gt;Class: Customer&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_desc" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.5;fontColor=#222222;" value="Individual or corporate client (Customer Onboarding)." vertex="1">
+          <mxGeometry height="26" width="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_rlbl" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Responsibility:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_clbl" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Collaborator:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="175" x="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_r0" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Stores customer identity, type, contact details, and status" vertex="1">
+          <mxGeometry height="30" width="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_c0" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_r1" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Registers new individual or corporate profile" vertex="1">
+          <mxGeometry height="30" width="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_c1" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;OnboardingApplication&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_r2" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Updates personal or business contact information" vertex="1">
+          <mxGeometry height="30" width="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_c2" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_r3" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Submits identity documents for verification" vertex="1">
+          <mxGeometry height="30" width="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_c3" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;ComplianceCheck&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_r4" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Views linked bank accounts and current balances" vertex="1">
+          <mxGeometry height="30" width="385" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_0_c4" parent="crc_0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;BankAccount&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_bg2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="202" width="560" x="645" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="202" width="560" x="650" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1" connectable="0" parent="1" style="group;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="202" width="560" x="655" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_frame" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="202" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_hdr" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#000000;" value="&lt;b&gt;Class: OnboardingApplication&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_desc" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.5;fontColor=#222222;" value="Customer registration request (Customer Onboarding)." vertex="1">
+          <mxGeometry height="26" width="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_rlbl" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Responsibility:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_clbl" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Collaborator:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="175" x="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_r0" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Stores application ID, applicant type, date, and documents" vertex="1">
+          <mxGeometry height="30" width="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_c0" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_r1" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Validates completeness of submitted customer data" vertex="1">
+          <mxGeometry height="30" width="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_c1" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;Customer&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_r2" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Sends application for KYC/KYB and sanctions review" vertex="1">
+          <mxGeometry height="30" width="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_c2" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;ComplianceCheck&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_r3" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Activates customer profile after approval" vertex="1">
+          <mxGeometry height="30" width="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_1_c3" parent="crc_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;BankAccount&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_bg2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="35" y="365" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="40" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2" connectable="0" parent="1" style="group;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="45" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_frame" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="232" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_hdr" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#000000;" value="&lt;b&gt;Class: ComplianceCheck&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_desc" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.5;fontColor=#222222;" value="KYC/KYB, sanctions, PEP &amp; risk rating (Compliance)." vertex="1">
+          <mxGeometry height="26" width="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_rlbl" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Responsibility:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_clbl" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Collaborator:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="175" x="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_r0" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Stores KYC/KYB status, screening results, and risk rating" vertex="1">
+          <mxGeometry height="30" width="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_c0" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_r1" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Verifies individual (KYC) and corporate (KYB) documents" vertex="1">
+          <mxGeometry height="30" width="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_c1" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;OnboardingApplication&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_r2" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Screens applicant against sanctions and PEP watchlists" vertex="1">
+          <mxGeometry height="30" width="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_c2" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_r3" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Assigns Low, Medium, or High customer risk rating" vertex="1">
+          <mxGeometry height="30" width="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_c3" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_r4" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Approves or rejects onboarding application" vertex="1">
+          <mxGeometry height="30" width="385" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_2_c4" parent="crc_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;Customer&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_bg2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="645" y="365" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="650" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3" connectable="0" parent="1" style="group;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="655" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_frame" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="232" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_hdr" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#000000;" value="&lt;b&gt;Class: BankAccount&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_desc" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.5;fontColor=#222222;" value="Accounts &amp; multi-currency balances (Core Banking)." vertex="1">
+          <mxGeometry height="26" width="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_rlbl" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Responsibility:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_clbl" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Collaborator:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="175" x="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_r0" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Stores account no., currency, current, available, hold balances" vertex="1">
+          <mxGeometry height="30" width="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_c0" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_r1" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Creates new single or multi-currency bank accounts" vertex="1">
+          <mxGeometry height="30" width="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_c1" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;Customer&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_r2" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Records double-entry debit and credit postings" vertex="1">
+          <mxGeometry height="30" width="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_c2" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;LedgerEntry&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_r3" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Applies currency exchange rates for conversions" vertex="1">
+          <mxGeometry height="30" width="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_c3" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;CurrencyRate&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_r4" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Supplies balance checks for cards, loans, and payments" vertex="1">
+          <mxGeometry height="30" width="385" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_3_c4" parent="crc_3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;Payment&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_bg2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="202" width="560" x="35" y="645" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="202" width="560" x="40" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4" connectable="0" parent="1" style="group;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="202" width="560" x="45" y="655" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_frame" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="202" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_hdr" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#000000;" value="&lt;b&gt;Class: LedgerEntry&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_desc" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.5;fontColor=#222222;" value="Double-entry bookkeeping records (Core Banking / Ledger)." vertex="1">
+          <mxGeometry height="26" width="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_rlbl" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Responsibility:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_clbl" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Collaborator:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="175" x="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_r0" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Stores entry ID, type, debit, credit, and timestamp" vertex="1">
+          <mxGeometry height="30" width="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_c0" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_r1" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Records balanced debit and credit entries" vertex="1">
+          <mxGeometry height="30" width="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_c1" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;BankAccount&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_r2" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Verifies that total debits equal total credits" vertex="1">
+          <mxGeometry height="30" width="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_c2" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_r3" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Provides immutable transaction history for auditing" vertex="1">
+          <mxGeometry height="30" width="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_4_c3" parent="crc_4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_bg2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="202" width="560" x="645" y="645" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="202" width="560" x="650" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5" connectable="0" parent="1" style="group;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="202" width="560" x="655" y="655" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_frame" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="202" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_hdr" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#000000;" value="&lt;b&gt;Class: Card&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_desc" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.5;fontColor=#222222;" value="Physical &amp; virtual payment cards (Cards Operations)." vertex="1">
+          <mxGeometry height="26" width="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_rlbl" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Responsibility:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_clbl" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Collaborator:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="175" x="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_r0" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Stores card ID, type, masked number, expiry, limit, status" vertex="1">
+          <mxGeometry height="30" width="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_c0" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_r1" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Issues and links new debit or credit card to an account" vertex="1">
+          <mxGeometry height="30" width="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_c1" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;BankAccount&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_r2" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Activates, freezes, unfreezes, or blocks card" vertex="1">
+          <mxGeometry height="30" width="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_c2" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_r3" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Configures daily and online spending limits" vertex="1">
+          <mxGeometry height="30" width="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_5_c3" parent="crc_5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;FraudAlert&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_bg2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="35" y="895" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="40" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6" connectable="0" parent="1" style="group;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="45" y="905" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_frame" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="232" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_hdr" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#000000;" value="&lt;b&gt;Class: Loan&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_desc" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.5;fontColor=#222222;" value="Tariffs, requests, deadlines &amp; delinquency (Loans)." vertex="1">
+          <mxGeometry height="26" width="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_rlbl" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Responsibility:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_clbl" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Collaborator:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="175" x="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_r0" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Stores loan ID, tariff, principal, rate, deadline, status" vertex="1">
+          <mxGeometry height="30" width="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_c0" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_r1" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Regulates loan eligibility and approves/rejects funding" vertex="1">
+          <mxGeometry height="30" width="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_c1" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;Customer&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_r2" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Disburses approved loan amount to customer account" vertex="1">
+          <mxGeometry height="30" width="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_c2" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;BankAccount&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_r3" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Assigns payback deadlines and tracks repayments" vertex="1">
+          <mxGeometry height="30" width="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_c3" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;Payment&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_r4" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Flags overdue loans and escalates to collections" vertex="1">
+          <mxGeometry height="30" width="385" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_6_c4" parent="crc_6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_bg2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="645" y="895" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="650" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7" connectable="0" parent="1" style="group;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="655" y="905" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_frame" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="232" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_hdr" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#000000;" value="&lt;b&gt;Class: Payment&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_desc" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.5;fontColor=#222222;" value="Inner, outer &amp; payback transactions (Payments &amp; Settlement)." vertex="1">
+          <mxGeometry height="26" width="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_rlbl" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Responsibility:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_clbl" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Collaborator:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="175" x="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_r0" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Stores payment ID, type, amount, fee, status, timestamp" vertex="1">
+          <mxGeometry height="30" width="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_c0" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_r1" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Processes inner and outer transfers via ledger rules" vertex="1">
+          <mxGeometry height="30" width="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_c1" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;BankAccount&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_r2" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Sends active payment data for limit and fraud checks" vertex="1">
+          <mxGeometry height="30" width="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_c2" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;FraudAlert&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_r3" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Applies payback logic to fees, interest, and principal" vertex="1">
+          <mxGeometry height="30" width="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_c3" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;Loan&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_r4" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Runs daily settlement and reconciles statements" vertex="1">
+          <mxGeometry height="30" width="385" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_7_c4" parent="crc_7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;LedgerEntry&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_bg2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="202" width="560" x="35" y="1175" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="202" width="560" x="40" y="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8" connectable="0" parent="1" style="group;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="202" width="560" x="45" y="1185" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_frame" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="202" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_hdr" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#000000;" value="&lt;b&gt;Class: FraudAlert&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_desc" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.5;fontColor=#222222;" value="Limits, velocity &amp; fraud risk (Transaction Monitoring)." vertex="1">
+          <mxGeometry height="26" width="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_rlbl" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Responsibility:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_clbl" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Collaborator:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="175" x="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_r0" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Stores alert ID, rule, risk score, velocity count, status" vertex="1">
+          <mxGeometry height="30" width="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_c0" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_r1" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Checks transaction limits and velocity rules in real time" vertex="1">
+          <mxGeometry height="30" width="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_c1" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;Payment&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_r2" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Analyzes card and account behavior for anomalies" vertex="1">
+          <mxGeometry height="30" width="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_c2" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;Card&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_r3" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Flags suspicious transactions for manual review" vertex="1">
+          <mxGeometry height="30" width="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_8_c3" parent="crc_8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;BankAccount&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_bg2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="645" y="1175" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_bg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="650" y="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9" connectable="0" parent="1" style="group;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;" value="" vertex="1">
+          <mxGeometry height="232" width="560" x="655" y="1185" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_frame" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
+          <mxGeometry height="232" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_hdr" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#000000;" value="&lt;b&gt;Class: CurrencyRate&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_desc" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.5;fontColor=#222222;" value="Official FX rates &amp; spreads (Treasury)." vertex="1">
+          <mxGeometry height="26" width="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_rlbl" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Responsibility:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_clbl" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11;fontColor=#000000;" value="&lt;b&gt;Collaborator:&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="175" x="385" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_r0" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Stores currency pair, reference rate, spreads, date" vertex="1">
+          <mxGeometry height="30" width="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_c0" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_r1" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Fetches market reference rates or manual overrides" vertex="1">
+          <mxGeometry height="30" width="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_c1" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_r2" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Validates rate variance against allowed thresholds" vertex="1">
+          <mxGeometry height="30" width="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_c2" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_r3" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Publishes official rates for multi-currency accounts" vertex="1">
+          <mxGeometry height="30" width="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_c3" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="&lt;b&gt;BankAccount&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="172" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_r4" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="Archives historical currency rate logs for reporting" vertex="1">
+          <mxGeometry height="30" width="385" y="202" as="geometry" />
+        </mxCell>
+        <mxCell id="crc_9_c4" parent="crc_9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=0.8;align=left;verticalAlign=middle;spacingLeft=10;fontSize=10.2;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="175" x="385" y="202" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
