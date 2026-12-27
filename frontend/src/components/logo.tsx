@@ -1,11 +1,11 @@
 import { useId } from 'react'
 import { cn } from '@/lib/cn'
 
-/** The gate from the logo with every line. Smaller than 44px the lines run together. */
-function Gate({ className, line = 5 }: { className?: string; line?: number }) {
+/** The gate from the logo with every line. public/favicon.svg repeats it. */
+function Gate({ className }: { className?: string }) {
   const half = useId()
   return (
-    <svg viewBox="0 0 340 394" fill="none" stroke="currentColor" strokeWidth={line} className={className} aria-hidden>
+    <svg viewBox="0 0 340 394" fill="none" stroke="currentColor" strokeWidth={5} className={className} aria-hidden>
       <path d="M100 378H13.5V15.5H326.5V378H240L210.5 356.5H197.5V283C197.5 270 190 265 184.5 262L170 254L155.5 262C150 265 142.5 270 142.5 283V356.5H129.5Z" />
       <path d="M84.5 378V87.5H255.5V378" />
       {/* The gate is symmetric: this is the left half, the right one is its mirror. */}
@@ -21,16 +21,6 @@ function Gate({ className, line = 5 }: { className?: string; line?: number }) {
   )
 }
 
-/** The same gate for the bank card: only the frame, the arch and the door. */
-function SmallGate({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 26 30" fill="none" stroke="currentColor" strokeWidth={1.7} className={className} aria-hidden>
-      <path d="M10 28.5H1.5V1.5H24.5V28.5H16V21.5C16 20 15 19.3 13 18C11 19.3 10 20 10 21.5Z" />
-      <path d="M5.75 28.5V15.5C5.75 11 8.5 9.2 13 6.5C17.5 9.2 20.25 11 20.25 15.5V28.5" />
-    </svg>
-  )
-}
-
 interface Props {
   /** For dark backgrounds: gold lines without the green tile. */
   light?: boolean
@@ -39,7 +29,7 @@ interface Props {
 
 export function Logo({ light, size = 'normal' }: Props) {
   const small = size === 'small'
-  const gate = small ? <SmallGate className="h-6" /> : size === 'full' ? <Gate className="h-[84px]" /> : <Gate className="h-[46px]" line={6} />
+  const gate = <Gate className={small ? 'h-9' : size === 'full' ? 'h-[84px]' : 'h-[46px]'} />
   return (
     <span className={cn('inline-flex items-center font-serif leading-none font-medium', small ? 'gap-2 text-[17px]' : 'gap-2.5 text-2xl', size === 'full' && 'gap-5 text-[38px]', light ? 'text-gold' : 'text-brand')}>
       {light ? gate : <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-brand text-gold">{gate}</span>}
