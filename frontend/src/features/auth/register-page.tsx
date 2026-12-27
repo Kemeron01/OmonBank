@@ -100,7 +100,7 @@ export function RegisterPage() {
           <Field label="Email" type="email" autoComplete="username" icon={IconMail} {...bind('email')} />
           <Field label="Password" type="password" autoComplete="new-password" minLength={10} hint="At least 10 characters." icon={IconLock} {...bind('password')} />
         </Pair>
-        <Button type="submit" full disabled={busy}><IconArrowRight />{busy ? 'Creating…' : 'Create account'}</Button>
+        <Button type="submit" full busy={busy}><IconArrowRight />{busy ? 'Creating…' : 'Create account'}</Button>
       </form>
       <p className="border-t pt-5 text-center text-[14px] text-muted">
         Already have an account? <Link to="/login" className="font-semibold text-blue hover:text-blue-dark">Sign in</Link>

@@ -59,7 +59,7 @@ function RequestForm({ accounts }: { accounts: Bank['Account'][] }) {
         <SelectField label="Linked account" value={account} onChange={setAccount} choices={accounts.map(accountChoice)} error={send.fields.account_no} />
         <Actions>
           <Button variant="outline" onClick={() => void navigate('/cards')}><IconX />Cancel</Button>
-          <Button type="submit" disabled={send.isPending}><IconSend />Send request</Button>
+          <Button type="submit" busy={send.isPending}><IconSend />Send request</Button>
         </Actions>
       </form>
     </Card>

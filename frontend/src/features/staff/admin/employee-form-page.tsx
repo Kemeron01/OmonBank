@@ -82,7 +82,7 @@ function EmployeeForm({ employee, everybody }: { employee?: Bank['Employee']; ev
           {!employee && <Field label="First password" type="password" autoComplete="new-password" minLength={10} hint="At least 10 characters. Give it to the employee in person." icon={IconLock} {...bind('password')} />}
           <Actions>
             <Button variant="outline" onClick={() => void navigate('/staff/employees')}><IconX />Cancel</Button>
-            <Button type="submit" disabled={save.isPending}>{employee ? <IconCheck /> : <IconUserPlus />}{employee ? 'Save' : 'Create employee'}</Button>
+            <Button type="submit" busy={save.isPending}>{employee ? <IconCheck /> : <IconUserPlus />}{employee ? 'Save' : 'Create employee'}</Button>
           </Actions>
         </form>
       </Card>

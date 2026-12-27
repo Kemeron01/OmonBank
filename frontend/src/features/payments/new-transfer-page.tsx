@@ -70,7 +70,7 @@ function Transfer({ accounts }: { accounts: Bank['Account'][] }) {
     return (
       <Page title="Review transfer">
         <Steps names={steps} current={1} />
-        <Card className="mx-auto w-full max-w-[672px] gap-5 sm:p-8">
+        <Card className="mx-auto w-full max-w-[672px] animate-in gap-5 duration-300 ease-out fade-in-0 slide-in-from-right-4 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <BigAmount name="You are sending" value={formatAmount(amount, currency)} unit={currency} />
             <Button variant="link" onClick={() => setStep(0)}><IconArrowLeft />Edit details</Button>
@@ -90,7 +90,7 @@ function Transfer({ accounts }: { accounts: Bank['Account'][] }) {
           <Note kind="warning" title="Check the details carefully">{other ? 'The bank uses the rate at the moment of the transfer.' : 'The transfer is sent as soon as you confirm it.'}</Note>
           <div className="flex flex-wrap gap-3">
             <Button variant="outline" onClick={() => void navigate('/transfers')}><IconX />Cancel</Button>
-            <Button className="flex-1" disabled={send.isPending} onClick={() => send.submit({ from_account_no: from.account_no, type, to_account_no: toNo, amount, purpose: purpose.trim(), ...(inner ? {} : { bank_name: bankName.trim() }) })}>
+            <Button className="flex-1" busy={send.isPending} onClick={() => send.submit({ from_account_no: from.account_no, type, to_account_no: toNo, amount, purpose: purpose.trim(), ...(inner ? {} : { bank_name: bankName.trim() }) })}>
               <IconSend2 />{send.isPending ? 'Sending…' : `Confirm and send ${formatMoney(amount, currency)}`}
             </Button>
           </div>
@@ -127,7 +127,7 @@ function Transfer({ accounts }: { accounts: Bank['Account'][] }) {
           <form className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); review() }}>
             <SelectField label="From" value={from.account_no} onChange={setFromNo} choices={accounts.map(accountChoice)} />
             <Options label="Where to" value={type} onChange={setType} options={[{ value: 'inner', title: 'To an OmonBank account', text: 'Any currency', icon: IconWallet }, { value: 'outer', title: 'To another bank', text: 'Same currency only', icon: IconWorld }]} />
-            {!inner && <Field label="Bank name" required maxLength={100} icon={IconBuildingBank} value={bankName} onChange={setBankName} error={problems.bank_name} />}
+            {!inner && <div className="animate-in duration-200 ease-out fade-in-0 slide-in-from-top-1"><Field label="Bank name" required maxLength={100} icon={IconBuildingBank} value={bankName} onChange={setBankName} error={problems.bank_name} /></div>}
             <Field label="Account number" required inputMode={inner ? 'numeric' : 'text'} minLength={inner ? 20 : 8} maxLength={42} icon={IconWallet} value={to} onChange={setTo} error={problems.to_account_no ?? (quote.error && quote.error.status !== 422 && quote.error.status !== 404 ? quote.error.message : undefined)} />
             <Field label="Amount" required inputMode="decimal" placeholder="0.00" suffix={currency} value={amountText} onChange={setAmountText} error={problems.amount} />
             <Field label="Purpose" maxLength={200} icon={IconEdit} placeholder="Optional" value={purpose} onChange={setPurpose} error={problems.purpose} />

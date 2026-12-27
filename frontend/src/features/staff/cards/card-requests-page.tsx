@@ -38,8 +38,8 @@ export function CardRequestsPage() {
             cell: (row) =>
               row.status === 'pending' ? (
                 <span className="inline-flex gap-2">
-                  <Button size="sm" variant="outline" disabled={decide.isPending} onClick={() => decide.mutate({ id: row.request_id, decision: 'rejected' })}><IconX />Reject</Button>
-                  <Button size="sm" disabled={decide.isPending} onClick={() => decide.mutate({ id: row.request_id, decision: 'approved' })}><IconCheck />Approve</Button>
+                  <Button size="sm" variant="outline" disabled={decide.isPending} busy={decide.isPending && decide.variables.id === row.request_id && decide.variables.decision === 'rejected'} onClick={() => decide.mutate({ id: row.request_id, decision: 'rejected' })}><IconX />Reject</Button>
+                  <Button size="sm" disabled={decide.isPending} busy={decide.isPending && decide.variables.id === row.request_id && decide.variables.decision === 'approved'} onClick={() => decide.mutate({ id: row.request_id, decision: 'approved' })}><IconCheck />Approve</Button>
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-4"><Status value={row.status} />{row.card_id && <OpenLink to={`/staff/cards/${row.card_id}`} title="Card" />}</span>

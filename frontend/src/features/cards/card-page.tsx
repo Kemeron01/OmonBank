@@ -41,9 +41,9 @@ function CardDetails({ card, holder }: { card: Bank['Card']; holder: string }) {
           <Card>
             <BankCard card={card} holder={holder} className="max-w-none" />
             <Facts rows={[['Status', <Status key="status" value={card.status} />], ['Form', label(card.form)], ['Account', shortAccount(card.account_no)], ['Expires', formatDate(card.expiry_date).slice(3)]]} />
-            {card.status === 'inactive' && <Button full disabled={status.isPending} onClick={() => status.mutate({ action: 'activate' })}><IconCheck />Activate card</Button>}
-            {card.status === 'active' && <Button full variant="outline" disabled={status.isPending} onClick={() => status.mutate({ action: 'freeze' })}><IconSnowflake />Freeze card</Button>}
-            {card.status === 'frozen' && <Button full disabled={status.isPending} onClick={() => status.mutate({ action: 'unfreeze' })}><IconCheck />Unfreeze card</Button>}
+            {card.status === 'inactive' && <Button full busy={status.isPending} onClick={() => status.mutate({ action: 'activate' })}><IconCheck />Activate card</Button>}
+            {card.status === 'active' && <Button full variant="outline" busy={status.isPending} onClick={() => status.mutate({ action: 'freeze' })}><IconSnowflake />Freeze card</Button>}
+            {card.status === 'frozen' && <Button full busy={status.isPending} onClick={() => status.mutate({ action: 'unfreeze' })}><IconCheck />Unfreeze card</Button>}
             {alive ? <Button asChild full variant="outline"><Link to={`/cards/${card.card_id}/block`}><IconBan />Block card</Link></Button> : <Replacement card={card} />}
           </Card>
           <Card title="Status history" icon={IconHistory}>
@@ -74,7 +74,7 @@ function Replacement({ card }: { card: Bank['Card'] }) {
     () => api('/me/card-requests', { method: 'POST', body: { type: 'replacement', account_no: card.account_no, card_type: card.type, form: card.form, replaces_card_id: card.card_id } satisfies Bank['CardRequestCreate'] }),
     { success: 'The request for a new card is sent.' },
   )
-  return <Button full disabled={request.isPending || request.isSuccess} onClick={() => request.mutate()}><IconCreditCardRefund />Request a replacement</Button>
+  return <Button full disabled={request.isSuccess} busy={request.isPending} onClick={() => request.mutate()}><IconCreditCardRefund />Request a replacement</Button>
 }
 
 function Limits({ card, currency }: { card: Bank['Card']; currency: string }) {
@@ -103,9 +103,9 @@ function LimitRow({ cardId, type, max, currency }: { cardId: string; type: Bank[
   return (
     <Item title={title} text={on ? text : 'Switched off'}>
       {on && (
-        <form className="flex w-full items-end gap-2 sm:w-auto" onSubmit={(event) => { event.preventDefault(); if (changed) save.mutate(amount) }}>
+        <form className="flex w-full animate-in items-end gap-2 duration-200 ease-out fade-in-0 sm:w-auto" onSubmit={(event) => { event.preventDefault(); if (changed) save.mutate(amount) }}>
           <div className="min-w-0 flex-1 sm:w-[210px] [&_label]:sr-only"><Field label={`${title}, limit`} inputMode="decimal" placeholder="No limit" suffix={currency} value={value} onChange={setValue} error={save.fields.max_amount} /></div>
-          <Button type="submit" variant="soft" className="h-[54px] px-4" aria-label={`Save the limit: ${title}`} disabled={!changed || save.isPending}><IconCheck /></Button>
+          <Button type="submit" variant="soft" className="h-[54px] px-4" aria-label={`Save the limit: ${title}`} disabled={!changed} busy={save.isPending}><IconCheck /></Button>
         </form>
       )}
       {hasSwitch && (

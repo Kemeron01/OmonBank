@@ -14,7 +14,7 @@ function Label({ id, text, error, hint, children }: { id: string; text: string; 
       </label>
       {children}
       {error ? (
-        <p id={`${id}-text`} role="alert" className="text-[13px] leading-[18px] font-medium text-red">{error}</p>
+        <p id={`${id}-text`} role="alert" className="animate-in text-[13px] leading-[18px] font-medium text-red duration-200 ease-out fade-in-0 slide-in-from-top-1">{error}</p>
       ) : (
         hint && <p id={`${id}-text`} className="text-[13px] leading-[18px] text-muted">{hint}</p>
       )}
@@ -76,15 +76,15 @@ export function SelectField({ label, value, onChange, choices, placeholder = 'Ch
   return (
     <Label id={id} text={label} error={error} hint={hint}>
       <RadixSelect.Root value={value} onValueChange={onChange} disabled={choices.length === 0}>
-        <RadixSelect.Trigger id={id} aria-invalid={Boolean(error)} className={cn(box, chosen?.text ? 'min-h-[76px]' : 'h-[54px]', error && 'border-red', 'disabled:bg-canvas')}>
+        <RadixSelect.Trigger id={id} aria-invalid={Boolean(error)} className={cn('group', box, chosen?.text ? 'min-h-[76px]' : 'h-[54px]', error && 'border-red', 'disabled:bg-canvas')}>
           {chosen ? <ChoiceView choice={chosen} /> : <span className="flex-1 text-left text-base font-medium text-muted">{placeholder}</span>}
-          <IconChevronDown className="size-[18px] shrink-0 text-muted" aria-hidden />
+          <IconChevronDown className="size-[18px] shrink-0 text-muted transition-transform duration-150 ease-out group-data-[state=open]:rotate-180" aria-hidden />
         </RadixSelect.Trigger>
         <RadixSelect.Portal>
           <RadixSelect.Content
             position="popper"
             sideOffset={6}
-            className="z-50 max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width) overflow-hidden rounded-xl border bg-white p-1.5 shadow-dialog data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1"
+            className="z-50 max-h-(--radix-select-content-available-height) origin-(--radix-select-content-transform-origin) w-(--radix-select-trigger-width) overflow-hidden rounded-xl border bg-white p-1.5 shadow-dialog duration-150 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-1 data-[side=top]:slide-in-from-bottom-1"
           >
             <RadixSelect.Viewport>
               {choices.map((choice) => (
@@ -140,14 +140,14 @@ export function Options<T extends string>({ label, value, onChange, options }: O
               )}
             >
               <input type="radio" name={name} className="sr-only" checked={on} onChange={() => onChange(option.value)} />
-              <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl', on ? 'bg-white text-blue' : 'bg-canvas text-muted')}>
+              <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl transition-colors', on ? 'bg-white text-blue' : 'bg-canvas text-muted')}>
                 <option.icon className="size-5" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{option.title}</span>
                 {option.text && <span className="block text-[14px] leading-5 text-muted">{option.text}</span>}
               </span>
-              {on && <IconCheck className="size-[19px] shrink-0 text-blue" aria-hidden />}
+              {on && <IconCheck className="size-[19px] shrink-0 animate-in text-blue duration-150 ease-out fade-in-0 zoom-in-75" aria-hidden />}
             </label>
           )
         })}
@@ -159,7 +159,7 @@ export function Options<T extends string>({ label, value, onChange, options }: O
 export function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (on: boolean) => void }) {
   return (
     <RadixSwitch.Root aria-label={label} checked={checked} onCheckedChange={onChange} className="h-7 w-12 shrink-0 rounded-full bg-line p-[3px] transition-colors data-[state=checked]:bg-blue">
-      <RadixSwitch.Thumb className="block size-[22px] rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-5" />
+      <RadixSwitch.Thumb className="block size-[22px] rounded-full bg-white shadow-sm transition-transform duration-200 ease-out data-[state=checked]:translate-x-5" />
     </RadixSwitch.Root>
   )
 }

@@ -71,7 +71,7 @@ function CardRow({ card }: { card: Bank['Card'] }) {
   return (
     <Item lead={<Tile icon={IconCreditCard} tone={dead ? 'red' : 'blue'} />} title={cardName(card)} text={`${label(card.form)} • Account ${shortAccount(card.account_no)} • Expires ${formatDate(card.expiry_date).slice(3)}`}>
       <Status value={card.status} />
-      {card.status === 'inactive' && <Button size="sm" disabled={status.isPending} onClick={() => status.mutate({ action: 'activate' })}><IconCheck />Activate</Button>}
+      {card.status === 'inactive' && <Button size="sm" busy={status.isPending} onClick={() => status.mutate({ action: 'activate' })}><IconCheck />Activate</Button>}
       <Button asChild variant="link"><Link to={`/cards/${card.card_id}`}>Open</Link></Button>
     </Item>
   )

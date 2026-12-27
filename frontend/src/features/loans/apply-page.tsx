@@ -71,7 +71,7 @@ function ApplyForm({ tariffs }: { tariffs: Bank['LoanTariff'][] }) {
           <SelectField label="Send the money to" value={account?.account_no ?? ''} onChange={setAccountNo} choices={fitting.map(accountChoice)} placeholder={`Open an account in ${currency} first`} error={send.fields.account_no} />
           <Actions>
             <Button variant="outline" onClick={() => void navigate('/loans')}><IconX />Cancel</Button>
-            <Button type="submit" disabled={!account || !monthly || send.isPending}><IconSend />Send application</Button>
+            <Button type="submit" disabled={!account || !monthly} busy={send.isPending}><IconSend />Send application</Button>
           </Actions>
         </form>
       </Card>

@@ -16,7 +16,7 @@ export function Filter<T extends string>({ value, onChange, options }: Props<T>)
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'h-[38px] rounded-full border px-4 text-[14px] transition-colors',
+            'h-[38px] rounded-full border px-4 text-[14px] transition-[background-color,border-color,color,scale] duration-150 ease-out active:scale-[0.97]',
             option.value === value ? 'border-blue bg-blue-soft font-semibold text-blue' : 'bg-white font-medium text-body hover:bg-canvas',
           )}
         >

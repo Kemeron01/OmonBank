@@ -47,9 +47,9 @@ function CardView({ card }: { card: Bank['Card'] }) {
         <Card title="Change the status" icon={IconLock}>
           <Field label="Reason" maxLength={200} hint="Required for a block." value={reason} onChange={setReason} error={status.fields.reason} />
           <div className="flex flex-wrap gap-3">
-            {card.status === 'active' && <Button variant="outline" disabled={status.isPending} onClick={() => status.mutate({ action: 'freeze', reason: text })}><IconSnowflake />Freeze card</Button>}
-            {card.status === 'frozen' && <Button disabled={status.isPending} onClick={() => status.mutate({ action: 'unfreeze', reason: text })}><IconCheck />Unfreeze card</Button>}
-            <Button variant="outline" disabled={!text || status.isPending} onClick={() => setBlocking(true)}><IconBan />Block card</Button>
+            {card.status === 'active' && <Button variant="outline" busy={status.isPending} onClick={() => status.mutate({ action: 'freeze', reason: text })}><IconSnowflake />Freeze card</Button>}
+            {card.status === 'frozen' && <Button busy={status.isPending} onClick={() => status.mutate({ action: 'unfreeze', reason: text })}><IconCheck />Unfreeze card</Button>}
+            <Button variant="outline" disabled={!text} onClick={() => setBlocking(true)}><IconBan />Block card</Button>
           </div>
         </Card>
       )}

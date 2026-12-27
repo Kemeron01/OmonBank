@@ -61,7 +61,7 @@ function AddTariff() {
           <Field label="Term" type="number" min={1} max={360} suffix="mo." {...bind('term', 'term')} />
         </Pair>
         <Field label="Late fee" inputMode="decimal" placeholder="0.00" suffix={currency} {...bind('fee', 'late_fee')} />
-        <Button type="submit" full disabled={max === null || fee === null || add.isPending}><IconPlus />Add tariff</Button>
+        <Button type="submit" full disabled={max === null || fee === null} busy={add.isPending}><IconPlus />Add tariff</Button>
       </form>
     </Card>
   )

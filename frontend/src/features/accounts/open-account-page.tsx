@@ -54,7 +54,7 @@ export function OpenAccountPage() {
             </Loaded>
             <Actions>
               <Button variant="outline" onClick={() => void navigate('/accounts')}><IconX />Cancel</Button>
-              <Button type="submit" disabled={open.isPending}><IconCheck />Open account</Button>
+              <Button type="submit" busy={open.isPending}><IconCheck />Open account</Button>
             </Actions>
           </form>
         </Card>

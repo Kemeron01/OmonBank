@@ -59,7 +59,7 @@ function AddSpread() {
           <Field label="Sell" required inputMode="decimal" pattern="\d{1,2}(\.\d{1,4})?" suffix="%" value={sell} onChange={setSell} error={save.fields.sell_spread} />
         </Pair>
         <Field label="Valid from" type="datetime-local" hint="Leave it empty to start now." value={from} onChange={setFrom} error={save.fields.valid_from} />
-        <Button type="submit" full disabled={save.isPending}><IconCheck />Save spread</Button>
+        <Button type="submit" full busy={save.isPending}><IconCheck />Save spread</Button>
       </form>
     </Card>
   )

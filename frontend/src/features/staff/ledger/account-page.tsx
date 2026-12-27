@@ -82,7 +82,7 @@ function Deposit({ account }: { account: Account }) {
       <form className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); if (amount) deposit.mutate({ amount, description: description.trim() }) }}>
         <Field label="Amount" required inputMode="decimal" placeholder="0.00" suffix={account.currency_code} value={text} onChange={setText} error={deposit.fields.amount} />
         <Field label="Description" maxLength={200} value={description} onChange={setDescription} error={deposit.fields.description} />
-        <Button type="submit" full disabled={!amount || account.status !== 'active' || deposit.isPending}><IconArrowDownLeft />Deposit{amount ? ` ${formatMoney(amount, account.currency_code)}` : ''}</Button>
+        <Button type="submit" full disabled={!amount || account.status !== 'active'} busy={deposit.isPending}><IconArrowDownLeft />Deposit{amount ? ` ${formatMoney(amount, account.currency_code)}` : ''}</Button>
       </form>
     </Card>
   )
@@ -97,9 +97,9 @@ function AccountStatus({ account }: { account: Account }) {
     <Card title="Account status" icon={IconLock}>
       <p className="text-muted">A frozen account cannot send or receive money. Only an empty account can be closed.</p>
       {account.status === 'active'
-        ? <Button full variant="outline" disabled={change.isPending} onClick={() => change.mutate('frozen')}><IconLock />Freeze account</Button>
-        : <Button full disabled={change.isPending} onClick={() => change.mutate('active')}><IconCheck />Activate account</Button>}
-      <Button full variant="outline" disabled={!empty || change.isPending} onClick={() => setClosing(true)}><IconX />Close account</Button>
+        ? <Button full variant="outline" busy={change.isPending} onClick={() => change.mutate('frozen')}><IconLock />Freeze account</Button>
+        : <Button full busy={change.isPending} onClick={() => change.mutate('active')}><IconCheck />Activate account</Button>}
+      <Button full variant="outline" disabled={!empty} onClick={() => setClosing(true)}><IconX />Close account</Button>
       <Confirm open={closing} onClose={() => setClosing(false)} title="Close this account?" text="A closed account cannot be opened again." action="Close account" busy={change.isPending} onConfirm={() => change.mutate('closed')} />
     </Card>
   )

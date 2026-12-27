@@ -52,7 +52,7 @@ function ContactsForm({ customer }: { customer: Bank['Customer'] }) {
           </Pair>
           <Actions>
             <Button variant="outline" onClick={() => void navigate('/profile')}><IconX />Cancel</Button>
-            <Button type="submit" disabled={save.isPending}><IconCheck />Save</Button>
+            <Button type="submit" busy={save.isPending}><IconCheck />Save</Button>
           </Actions>
         </form>
       </Card>

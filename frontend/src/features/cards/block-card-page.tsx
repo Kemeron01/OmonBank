@@ -72,7 +72,7 @@ function BlockForm({ card, holder }: { card: Bank['Card']; holder: string }) {
           </div>
           <Actions>
             <Button variant="outline" onClick={() => void navigate(`/cards/${card.card_id}`)}><IconArrowLeft />Keep the card</Button>
-            <Button type="submit" disabled={block.isPending}><IconBan />Block card</Button>
+            <Button type="submit" busy={block.isPending}><IconBan />Block card</Button>
           </Actions>
         </form>
       </Card>

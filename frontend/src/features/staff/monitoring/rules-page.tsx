@@ -69,7 +69,7 @@ function ChangeRule({ rule, onDone }: { rule: Rule; onDone: () => void }) {
       <Field label="Maximum" required autoFocus inputMode="decimal" suffix={rule.type === 'amount' ? 'USD' : 'operations'} value={text} onChange={setText} error={save.fields.max_value} />
       <div className="flex justify-end gap-3">
         <Button variant="outline" onClick={onDone}>Cancel</Button>
-        <Button type="submit" disabled={!value || save.isPending}><IconCheck />Save</Button>
+        <Button type="submit" disabled={!value} busy={save.isPending}><IconCheck />Save</Button>
       </div>
     </form>
   )
@@ -85,7 +85,7 @@ function AddRule() {
       <form className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); if (value) add.mutate({ type, max_value: value }) }}>
         <SelectField label="Type" value={type} onChange={(next) => { setType(next as Rule['type']); setText('') }} choices={[{ value: 'amount', title: ruleNames.amount }, { value: 'count', title: ruleNames.count }]} />
         <Field label="Maximum" required inputMode="decimal" suffix={type === 'amount' ? 'USD' : 'operations'} value={text} onChange={setText} error={add.fields.max_value} />
-        <Button type="submit" full disabled={!value || add.isPending}><IconPlus />Add rule</Button>
+        <Button type="submit" full disabled={!value} busy={add.isPending}><IconPlus />Add rule</Button>
       </form>
     </Card>
   )

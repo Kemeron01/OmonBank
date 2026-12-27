@@ -74,7 +74,7 @@ function RepayForm({ loan, onPaid }: { loan: Bank['LoanDetails']; onPaid: (resul
           {mode === 'other' ? <Field label="Amount" required inputMode="decimal" placeholder="0.00" suffix={currency} value={text} onChange={setText} error={error} /> : error && <Note kind="error" title={error} />}
           <Actions>
             <Button variant="outline" onClick={() => void navigate(`/loans/${loan.loan_id}`)}><IconX />Cancel</Button>
-            <Button type="submit" disabled={!account || amount === 0 || Boolean(error && !pay.fields.amount) || pay.isPending}><IconSend2 />{pay.isPending ? 'Paying…' : `Repay ${formatMoney(amount, currency)}`}</Button>
+            <Button type="submit" disabled={!account || amount === 0 || Boolean(error && !pay.fields.amount)} busy={pay.isPending}><IconSend2 />{pay.isPending ? 'Paying…' : `Repay ${formatMoney(amount, currency)}`}</Button>
           </Actions>
         </form>
       </Card>
@@ -85,9 +85,9 @@ function RepayForm({ loan, onPaid }: { loan: Bank['LoanDetails']; onPaid: (resul
 function Receipt({ result, loan }: { result: Bank['LoanPaymentResult']; loan: Bank['Loan'] }) {
   const money = (value: number) => formatMoney(value, loan.currency_code)
   return (
-    <Card className="mx-auto w-full max-w-[600px] animate-in gap-5 duration-300 fade-in-0 slide-in-from-bottom-2 sm:p-8">
+    <Card className="mx-auto w-full max-w-[600px] animate-in gap-5 duration-300 ease-out fade-in-0 slide-in-from-bottom-2 sm:p-8">
       <div className="flex flex-col items-center gap-3 text-center">
-        <Tile icon={IconCheck} tone="green" size="lg" round />
+        <span className="animate-in delay-100 duration-300 ease-out fill-mode-backwards fade-in-0 zoom-in-75"><Tile icon={IconCheck} tone="green" size="lg" round /></span>
         <h2 className="text-[26px] leading-[34px] font-bold tracking-tight">The payment is received</h2>
         <p className="text-muted">Loan No. {loan.loan_id}</p>
       </div>

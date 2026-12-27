@@ -4,6 +4,7 @@ import {
   IconHourglass, IconLock, IconPhoneCall, IconRosetteDiscountCheck, IconSend, IconShieldCheck, IconShieldX, IconSnowflake, IconWorldUpload,
   type Icon,
 } from '@tabler/icons-react'
+import { useState } from 'react'
 import { tones, type Tone } from '@/components/ui/tones'
 import { cn } from '@/lib/cn'
 import { label } from '@/lib/format'
@@ -49,10 +50,12 @@ const statuses: Record<string, [Icon, Tone, string?]> = {
   block: [IconBan, 'red', 'Blocked'],
 }
 
+/** Moves only when the status changes, not when the page opens. */
 export function Status({ value, text }: { value: string; text?: string }) {
+  const [first] = useState(value)
   const [Icon, tone, name] = statuses[value] ?? [IconCircleOff, 'gray']
   return (
-    <span className={cn('inline-flex h-[26px] items-center gap-1.5 rounded-full pr-2.5 pl-2 text-[12px] font-semibold whitespace-nowrap', tones[tone])}>
+    <span key={value} className={cn('inline-flex h-[26px] items-center gap-1.5 rounded-full pr-2.5 pl-2 text-[12px] font-semibold whitespace-nowrap', tones[tone], value !== first && 'animate-in duration-200 ease-out fade-in-0 zoom-in-90')}>
       <Icon className="size-3.5" aria-hidden />
       {text ?? name ?? label(value)}
     </span>

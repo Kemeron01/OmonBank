@@ -57,7 +57,7 @@ function Calculator({ accounts }: { accounts: Bank['Account'][] }) {
 
   if (review && body && gets !== undefined) {
     return (
-      <Card title="You exchange" icon={IconArrowsExchange} className="gap-5">
+      <Card key="review" title="You exchange" icon={IconArrowsExchange} className="animate-in gap-5 duration-300 ease-out fade-in-0 slide-in-from-right-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl bg-canvas p-5"><BigAmount name="You pay" value={formatAmount(body.amount, from.currency_code)} unit={from.currency_code} /><div className="mt-1 text-[14px] text-muted">{accountName(from)}</div></div>
           <div className="rounded-xl bg-canvas p-5"><BigAmount name="You receive" value={formatAmount(gets, to.currency_code)} unit={to.currency_code} /><div className="mt-1 text-[14px] text-muted">{accountName(to)}</div></div>
@@ -72,7 +72,7 @@ function Calculator({ accounts }: { accounts: Bank['Account'][] }) {
         <Note kind="warning" title="The rate can change until you confirm">The bank uses the rate at the moment of the exchange.</Note>
         <div className="flex flex-wrap gap-3">
           <Button variant="outline" onClick={() => setReview(false)}><IconArrowLeft />Edit</Button>
-          <Button className="flex-1" disabled={send.isPending} onClick={() => send.submit({ ...body, type: 'inner', purpose: 'Currency exchange' })}>
+          <Button className="flex-1" busy={send.isPending} onClick={() => send.submit({ ...body, type: 'inner', purpose: 'Currency exchange' })}>
             <IconArrowsExchange />{send.isPending ? 'Exchanging…' : `Exchange ${formatMoney(body.amount, from.currency_code)}`}
           </Button>
         </div>
@@ -81,13 +81,13 @@ function Calculator({ accounts }: { accounts: Bank['Account'][] }) {
   }
 
   return (
-    <Card title="Currency calculator" icon={IconArrowsExchange}>
+    <Card key="edit" title="Currency calculator" icon={IconArrowsExchange} className="animate-in duration-200 ease-out fade-in-0">
       <form className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); if (gets !== undefined && !tooMuch) setReview(true) }}>
         <Field label="You pay" required inputMode="decimal" placeholder="0.00" suffix={from.currency_code} value={text} onChange={setText} error={error} />
         <SelectField label="From account" value={from.account_no} onChange={setFromNo} choices={accounts.map(accountChoice)} />
         <div className="flex items-center gap-4">
           <span className="h-px flex-1 bg-line" />
-          <button type="button" aria-label="Swap the accounts" onClick={() => { setFromNo(to.account_no); setToNo(from.account_no); setText(gets !== undefined ? formatAmount(gets, to.currency_code) : '') }} className="flex h-11 items-center gap-2 rounded-xl bg-blue-soft px-4 text-[14px] font-semibold text-blue transition-colors hover:bg-[#dbe5ff]">
+          <button type="button" aria-label="Swap the accounts" onClick={() => { setFromNo(to.account_no); setToNo(from.account_no); setText(gets !== undefined ? formatAmount(gets, to.currency_code) : '') }} className="flex h-11 items-center gap-2 rounded-xl bg-blue-soft px-4 text-[14px] font-semibold text-blue transition-[background-color,scale] duration-150 ease-out hover:bg-[#dbe5ff] active:scale-[0.97]">
             <IconArrowsExchange className="size-[18px]" aria-hidden />
             {quote.data ? <Rate quote={quote.data} /> : 'Swap'}
           </button>

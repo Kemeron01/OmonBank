@@ -39,10 +39,10 @@ export function AuthLayout({ kind, title, wide, children }: { kind: 'login' | 'r
         <div className="sticky top-0 flex h-dvh flex-col justify-between gap-8 p-14 xl:px-16">
           <Logo light size="full" />
           <div className="flex flex-col gap-8">
-            <h2 className="max-w-md text-[40px] leading-[50px] font-bold tracking-[-0.035em] text-balance">{about.title}</h2>
+            <h2 className="max-w-md animate-in text-[40px] leading-[50px] font-bold tracking-[-0.035em] text-balance duration-500 ease-out fade-in-0 slide-in-from-bottom-3">{about.title}</h2>
             <ul className="flex flex-col gap-5">
-              {about.list.map(([Icon, name, text]) => (
-                <li key={name} className="flex items-center gap-4">
+              {about.list.map(([Icon, name, text], index) => (
+                <li key={name} style={{ animationDelay: `${(index + 1) * 70}ms` }} className="flex animate-in items-center gap-4 duration-500 ease-out fill-mode-backwards fade-in-0 slide-in-from-bottom-3">
                   <span className="grid size-12 shrink-0 place-items-center rounded-[14px] border border-white/20 bg-white/15">
                     <Icon className="size-[22px]" aria-hidden />
                   </span>
@@ -53,7 +53,7 @@ export function AuthLayout({ kind, title, wide, children }: { kind: 'login' | 'r
                 </li>
               ))}
             </ul>
-            {kind === 'login' && <BankCard holder="Omon customer" className="max-w-[328px] border border-white/25 shadow-dialog max-[900px]:hidden [@media(max-height:820px)]:hidden" />}
+            {kind === 'login' && <BankCard holder="Omon customer" className="max-w-[328px] animate-in border delay-300 duration-500 ease-out fill-mode-backwards fade-in-0 slide-in-from-bottom-3 border-white/25 shadow-dialog max-[900px]:hidden [@media(max-height:820px)]:hidden" />}
           </div>
           <p className="flex items-center gap-2 text-[13px] text-white/85">
             <IconShieldCheck className="size-4" aria-hidden />
@@ -64,7 +64,7 @@ export function AuthLayout({ kind, title, wide, children }: { kind: 'login' | 'r
 
       <main className="flex flex-col items-center justify-center gap-6 px-4 py-10">
         <div className="lg:hidden"><Logo /></div>
-        <div className={cn('flex w-full flex-col gap-5 rounded-[20px] border bg-white p-6 shadow-[0_12px_36px_rgb(20_34_61/0.08)] sm:p-8', wide ? 'max-w-[640px]' : 'max-w-[520px]')}>
+        <div className={cn('flex w-full animate-in flex-col gap-5 rounded-[20px] border bg-white p-6 shadow-[0_12px_36px_rgb(20_34_61/0.08)] duration-300 ease-out fade-in-0 slide-in-from-bottom-2 sm:p-8', wide ? 'max-w-[640px]' : 'max-w-[520px]')}>
           <h1 className="text-[32px] leading-[42px] font-bold tracking-[-0.03em]">{title}</h1>
           {children}
         </div>

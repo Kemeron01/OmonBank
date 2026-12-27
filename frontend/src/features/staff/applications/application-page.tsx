@@ -85,8 +85,8 @@ function DataCheck({ details: { application, verifications } }: { details: Detai
         <>
           <Card title="Result of the check" icon={IconCheck}>
             <p className="text-muted">Are the data complete, real and the same as in the document?</p>
-            <Button full disabled={save.isPending} onClick={() => save.mutate('passed')}><IconCheck />Passed</Button>
-            <Button full variant="outline" disabled={save.isPending} onClick={() => save.mutate('failed')}><IconX />Failed</Button>
+            <Button full disabled={save.isPending} busy={save.isPending && save.variables === 'passed'} onClick={() => save.mutate('passed')}><IconCheck />Passed</Button>
+            <Button full variant="outline" disabled={save.isPending} busy={save.isPending && save.variables === 'failed'} onClick={() => save.mutate('failed')}><IconX />Failed</Button>
           </Card>
           <Note title="Compliance decides next">They approve or reject the customer after your check.</Note>
         </>
@@ -175,7 +175,7 @@ function Decision({ details }: { details: Details }) {
     <>
       <Card title="Decision" icon={IconCheck}>
         <p className="text-muted">Approval makes the customer active. The customer can then open an account.</p>
-        <Button full disabled={decide.isPending || steps.some(([, done]) => !done)} onClick={() => decide.mutate('approved')}><IconCheck />Approve</Button>
+        <Button full disabled={steps.some(([, done]) => !done)} busy={decide.isPending && decide.variables === 'approved'} onClick={() => decide.mutate('approved')}><IconCheck />Approve</Button>
         <Button full variant="outline" disabled={decide.isPending} onClick={() => setRejecting(true)}><IconX />Reject</Button>
       </Card>
       <Card title="Before approval" icon={IconCheck}>

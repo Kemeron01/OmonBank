@@ -39,7 +39,7 @@ export function OverduePage() {
             cell: (row) => {
               if (row.stage === 'collections') return null
               const next = row.stage === 'reminder' ? 'call' : 'collections'
-              return <Button size="sm" variant="outline" disabled={move.isPending} onClick={() => move.mutate({ id: row.delinquency_id, next })}>{next === 'call' ? <IconPhoneCall /> : <IconArrowRight />}{next === 'call' ? 'Move to call' : 'To collections'}</Button>
+              return <Button size="sm" variant="outline" disabled={move.isPending} busy={move.isPending && move.variables.id === row.delinquency_id} onClick={() => move.mutate({ id: row.delinquency_id, next })}>{next === 'call' ? <IconPhoneCall /> : <IconArrowRight />}{next === 'call' ? 'Move to call' : 'To collections'}</Button>
             },
           },
         ]}

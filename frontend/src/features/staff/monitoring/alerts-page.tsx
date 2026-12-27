@@ -30,7 +30,7 @@ export function AlertsPage() {
     <Page
       title="Fraud alerts"
       text="Operations that broke a monitoring rule."
-      actions={<Button disabled={chosen.length === 0 || open.isPending} onClick={() => open.mutate(chosen)}><IconPlus />Open a case{chosen.length > 0 && ` (${chosen.length})`}</Button>}
+      actions={<Button disabled={chosen.length === 0} busy={open.isPending} onClick={() => open.mutate(chosen)}><IconPlus />Open a case{chosen.length > 0 && ` (${chosen.length})`}</Button>}
     >
       <div className="grid gap-4 sm:grid-cols-3">
         <Count icon={IconBellRinging} tone="red" name="Without a case" path="/staff/fraud-alerts?has_case=false&limit=1" />

@@ -49,7 +49,7 @@ export function ManualRatePage() {
             </Pair>
             <Actions>
               <Button variant="outline" onClick={() => void navigate('/staff/rates')}><IconX />Cancel</Button>
-              <Button type="submit" disabled={!ready || send.isPending}><IconSend />Send for approval</Button>
+              <Button type="submit" disabled={!ready} busy={send.isPending}><IconSend />Send for approval</Button>
             </Actions>
           </form>
         </Card>

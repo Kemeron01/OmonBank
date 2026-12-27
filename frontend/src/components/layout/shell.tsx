@@ -29,8 +29,8 @@ export function Shell({ session }: { session: Session }) {
           </Dialog.Trigger>
         </header>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/45 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
-          <Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 w-[280px] bg-white shadow-dialog data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=open]:animate-in data-[state=open]:slide-in-from-left">
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/45 duration-300 ease-out data-[state=closed]:duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+          <Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 w-[280px] bg-white shadow-dialog duration-300 ease-drawer data-[state=closed]:duration-200 motion-reduce:data-[state=closed]:fade-out-0 motion-reduce:data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=open]:animate-in data-[state=open]:slide-in-from-left">
             <Dialog.Title className="sr-only">Menu</Dialog.Title>
             <Dialog.Close aria-label="Close the menu" className="absolute top-6 right-3 z-10 grid size-11 place-items-center rounded-xl hover:bg-canvas">
               <IconX />
@@ -50,7 +50,10 @@ export function Shell({ session }: { session: Session }) {
             ))}
           </nav>
         )}
-        <Suspense fallback={<Loading lines={5} />}><Outlet /></Suspense>
+        {/* The key starts the animation again on every page. */}
+        <div key={pathname} className="flex min-w-0 animate-in flex-col gap-6 duration-200 ease-out fade-in-0 slide-in-from-bottom-2">
+          <Suspense fallback={<Loading lines={5} />}><Outlet /></Suspense>
+        </div>
       </main>
     </div>
   )

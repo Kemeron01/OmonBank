@@ -39,9 +39,9 @@ function Receipt({ payment }: { payment: Bank['Payment'] }) {
   const cancel = useAction(() => api(`/me/payments/${payment.payment_id}/cancel`, { method: 'POST' }), { success: 'The transfer is cancelled.', onDone: () => setAsking(false) })
 
   return (
-    <Card className="mx-auto w-full max-w-[640px] animate-in gap-5 duration-300 fade-in-0 slide-in-from-bottom-2 sm:p-8">
+    <Card className="mx-auto w-full max-w-[640px] animate-in gap-5 duration-300 ease-out fade-in-0 slide-in-from-bottom-2 sm:p-8">
       <div className="flex flex-col items-center gap-3 text-center">
-        <Tile icon={icon} tone={tone} size="lg" round />
+        <span key={payment.status} className="animate-in delay-100 duration-300 ease-out fill-mode-backwards fade-in-0 zoom-in-75"><Tile icon={icon} tone={tone} size="lg" round /></span>
         <h2 className="text-[26px] leading-[34px] font-bold tracking-tight">{title}</h2>
         <p className="text-muted">{text}</p>
       </div>

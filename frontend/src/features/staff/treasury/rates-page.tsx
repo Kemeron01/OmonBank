@@ -37,7 +37,7 @@ export function RatesPage() {
       actions={
         <>
           <Button asChild variant="outline"><Link to="/staff/rates/new"><IconEdit />Enter a manual rate</Link></Button>
-          <Button disabled={refresh.isPending} onClick={() => refresh.mutate()}><IconRefresh />Load market rates</Button>
+          <Button busy={refresh.isPending} onClick={() => refresh.mutate()}><IconRefresh />Load market rates</Button>
         </>
       }
     >
@@ -54,8 +54,8 @@ export function RatesPage() {
                 right: true,
                 cell: (row) => (
                   <span className="inline-flex gap-2">
-                    <Button size="sm" variant="outline" disabled={decide.isPending} onClick={() => decide.mutate({ id: row.rate_id, decision: 'rejected' })}><IconX />Reject</Button>
-                    <Button size="sm" disabled={decide.isPending} onClick={() => decide.mutate({ id: row.rate_id, decision: 'approved' })}><IconCheck />Approve</Button>
+                    <Button size="sm" variant="outline" disabled={decide.isPending} busy={decide.isPending && decide.variables.id === row.rate_id && decide.variables.decision === 'rejected'} onClick={() => decide.mutate({ id: row.rate_id, decision: 'rejected' })}><IconX />Reject</Button>
+                    <Button size="sm" disabled={decide.isPending} busy={decide.isPending && decide.variables.id === row.rate_id && decide.variables.decision === 'approved'} onClick={() => decide.mutate({ id: row.rate_id, decision: 'approved' })}><IconCheck />Approve</Button>
                   </span>
                 ),
               },

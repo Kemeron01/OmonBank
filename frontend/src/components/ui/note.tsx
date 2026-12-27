@@ -20,7 +20,7 @@ export function Note({ kind = 'info', title, icon, children }: Props) {
   const { icon: standard, box, text } = kinds[kind]
   const Icon = icon ?? standard
   return (
-    <div role={kind === 'error' ? 'alert' : undefined} className={cn('flex gap-3 rounded-xl p-4', box)}>
+    <div role={kind === 'error' ? 'alert' : undefined} className={cn('flex animate-in gap-3 rounded-xl p-4 duration-200 ease-out fade-in-0 slide-in-from-top-1', box)}>
       <Icon className={cn('size-5 shrink-0', text)} aria-hidden />
       <div className="min-w-0 text-[14px] leading-5">
         <div className={cn('font-semibold', text)}>{title}</div>

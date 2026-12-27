@@ -36,7 +36,7 @@ export function LoginPage() {
       <form className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); void signIn() }}>
         <Field label="Email" type="email" autoComplete="username" required autoFocus icon={IconMail} value={email} onChange={setEmail} />
         <Field label="Password" type="password" autoComplete="current-password" required icon={IconLock} value={password} onChange={setPassword} />
-        <Button type="submit" full disabled={busy}><IconArrowRight />{busy ? 'Signing in…' : 'Sign in'}</Button>
+        <Button type="submit" full busy={busy}><IconArrowRight />{busy ? 'Signing in…' : 'Sign in'}</Button>
       </form>
       <p className="border-t pt-5 text-center text-[14px] text-muted">
         New to OmonBank? <Link to="/register" className="font-semibold text-blue hover:text-blue-dark">Create an account</Link>

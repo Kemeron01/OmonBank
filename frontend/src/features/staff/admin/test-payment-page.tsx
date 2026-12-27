@@ -40,12 +40,12 @@ export function TestPaymentPage() {
             <Field label="Shop" required maxLength={100} icon={IconBasket} value={shop} onChange={setShop} error={pay.fields.shop} />
             <Field label="Amount" required inputMode="decimal" placeholder="0.00" hint="In the currency of the account." value={text} onChange={setText} error={pay.fields.amount} />
             <Options label="Where" value={place} onChange={setPlace} options={[{ value: 'shop', title: 'In a shop', text: 'Daily and monthly limits', icon: IconBasket }, { value: 'online', title: 'Online', text: 'Also the online limit', icon: IconWorld }]} />
-            <Button type="submit" disabled={!amount || pay.isPending}><IconCheck />Pay</Button>
+            <Button type="submit" disabled={!amount} busy={pay.isPending}><IconCheck />Pay</Button>
           </form>
         </Card>
         {pay.error && Object.keys(pay.error.fields).length === 0 && <Note kind="error" title="Refused">{pay.error.status === 404 ? 'There is no such card.' : pay.error.message}</Note>}
         {pay.data && (
-          <Card title="Result" icon={IconCheck} tone="green">
+          <Card key={pay.data.transaction_id} title="Result" icon={IconCheck} tone="green" className="animate-in duration-300 ease-out fade-in-0 slide-in-from-bottom-2">
             <Facts rows={[['Amount', formatMoney(pay.data.amount, pay.data.currency_code)], ['Shop', pay.data.description], ['Status', <Status key="status" value={pay.data.status} />], ['Transaction', <OpenLink key="open" to={`/staff/transactions/${pay.data.transaction_id}`} title={`No. ${pay.data.transaction_id}`} />]]} />
           </Card>
         )}

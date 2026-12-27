@@ -48,7 +48,7 @@ function LoanView({ loan }: { loan: Bank['LoanDetails'] }) {
             <Status value={loan.status} />
           </div>
           <div role="progressbar" aria-label="Payments made" aria-valuenow={paid} aria-valuemin={0} aria-valuemax={total} className="h-2 overflow-hidden rounded-full bg-line">
-            <div className="h-full rounded-full bg-blue transition-[width] duration-500" style={{ width: `${(paid / total) * 100}%` }} />
+            <div className="h-full animate-in rounded-full bg-blue transition-transform duration-500 ease-out slide-in-from-left-full" style={{ transform: `translateX(${(paid / total) * 100 - 100}%)` }} />
           </div>
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {facts.map(([name, value]) => <div key={name}><dt className="text-[13px] text-muted">{name}</dt><dd className="font-semibold">{value}</dd></div>)}

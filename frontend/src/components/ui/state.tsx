@@ -1,10 +1,11 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import { IconCloudOff, IconError404, IconInbox, IconLock, type Icon } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Tile } from '@/components/ui/tile'
 import type { Tone } from '@/components/ui/tones'
 import type { ApiError } from '@/lib/api'
+import { cn } from '@/lib/cn'
 
 interface EmptyProps {
   icon?: Icon
@@ -16,7 +17,7 @@ interface EmptyProps {
 
 export function Empty({ icon = IconInbox, tone = 'blue', title, text, children }: EmptyProps) {
   return (
-    <div className="flex flex-col items-center gap-4 px-4 py-12 text-center">
+    <div className="flex animate-in flex-col items-center gap-4 px-4 py-12 text-center duration-200 ease-out fade-in-0 zoom-in-95">
       <Tile icon={icon} tone={tone} size="lg" />
       <div>
         <div className="text-xl font-bold tracking-tight">{title}</div>
@@ -53,9 +54,12 @@ interface LoadedProps<T> {
   children: (data: T) => ReactNode
 }
 
-/** Shows a skeleton, an error or the data. */
+/** Shows a skeleton, an error or the data. Data that is already in memory appears without an animation. */
 export function Loaded<T>({ query, lines, children }: LoadedProps<T>) {
-  if (query.data !== undefined) return children(query.data)
+  const [ready] = useState(query.data !== undefined)
+  if (query.data !== undefined) {
+    return <div className={cn('flex min-w-0 flex-col gap-[inherit]', !ready && 'animate-in duration-200 ease-out fade-in-0')}>{children(query.data)}</div>
+  }
   if (query.error) return <Failure error={query.error} retry={() => void query.refetch()} />
   return <Loading lines={lines} />
 }

@@ -45,7 +45,7 @@ function Profile({ customer }: { customer: Bank['Customer'] }) {
             {canApply && !waiting && applications.data && (
               <Card title="Next step" icon={IconArrowRight}>
                 <p className="text-muted">Add at least one valid document, then send your data to the bank for checking.</p>
-                <Button full disabled={!hasValid || apply.isPending} onClick={() => apply.mutate()}><IconSend />{last ? 'Send a new application' : 'Send for checking'}</Button>
+                <Button full disabled={!hasValid} busy={apply.isPending} onClick={() => apply.mutate()}><IconSend />{last ? 'Send a new application' : 'Send for checking'}</Button>
               </Card>
             )}
             <Card title="Contacts" icon={IconUser}>
@@ -134,7 +134,7 @@ function AddDocument({ type }: { type: Bank['CustomerType'] }) {
           <Field label="Document number" required placeholder="AB1234567" value={number} onChange={setNumber} error={add.fields.document_no} />
         </Pair>
         <Field label="Expiry date" type="date" required min={today()} value={expiry} onChange={setExpiry} error={add.fields.expiry_date} />
-        <Button type="submit" variant="soft" className="self-start" disabled={add.isPending}><IconFilePlus />Add document</Button>
+        <Button type="submit" variant="soft" className="self-start" busy={add.isPending}><IconFilePlus />Add document</Button>
       </form>
     </Card>
   )
