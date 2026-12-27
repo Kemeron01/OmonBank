@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/lora';
+
+/* The colors come from the Figma file, sheet "OmonBank / UI components". */
+@theme {
+  --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+  --font-serif: 'Lora Variable', Georgia, serif;
+
+  /* Only for the logo. */
+  --color-brand: #0d2b26;
+  --color-gold: #d3ae68;
+
+  --color-ink: #14223d;
+  --color-body: #233352;
+  --color-muted: #61708a;
+  --color-line: #e1e7f0;
+  --color-canvas: #f5f7fc;
+
+  --color-blue: #2857da;
+  --color-blue-dark: #1f47b8;
+  --color-blue-soft: #eaf0ff;
+  --color-green: #087a55;
+  --color-green-soft: #e2f7ee;
+  --color-amber: #9b5a08;
+  --color-amber-soft: #fff1d7;
+  --color-red: #ac3267;
+  --color-red-soft: #fae6f0;
+  --color-violet: #6e45b1;
+  --color-violet-soft: #f2ebff;
+
+  /* Strong curves: motion starts at once and ends softly. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --shadow-card: 0 4px 16px rgb(20 34 61 / 0.05);
+  --shadow-dialog: 0 16px 48px rgb(13 31 82 / 0.25);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+    /* "duration-200" of an animation must not turn on transitions of every property. */
+    transition-property: none;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 22px;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+}
+
+/* Less motion: things still fade in, but nothing moves or grows. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
