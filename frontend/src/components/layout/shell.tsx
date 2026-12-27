@@ -1,9 +1,10 @@
 import { IconLogout, IconMenu2, IconX } from '@tabler/icons-react'
 import { Dialog } from 'radix-ui'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Logo } from '@/components/brand'
 import { isCurrent, menuFor, tabsFor } from '@/components/layout/menu'
+import { Loading } from '@/components/ui/state'
 import { Avatar } from '@/components/ui/tile'
 import { useSignOut, type Session } from '@/lib/auth'
 import { cn } from '@/lib/cn'
@@ -49,7 +50,7 @@ export function Shell({ session }: { session: Session }) {
             ))}
           </nav>
         )}
-        <Outlet />
+        <Suspense fallback={<Loading lines={5} />}><Outlet /></Suspense>
       </main>
     </div>
   )
