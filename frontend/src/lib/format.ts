@@ -1,68 +1,69 @@
-import { ApiError } from '@/lib/api'
+const number = (digits: number) => new Intl.NumberFormat('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+const whole = number(0)
+const cents = number(2)
 
-/** Format integer minor units (e.g. 1025 -> "10.25 USD"). */
-export function formatMoney(minorUnits: number, currencyCode = ''): string {
-  const value = (minorUnits / 100).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-  return currencyCode ? `${value} ${currencyCode}` : value
+/** 1025 -> "10.25". Round sums in UZS have no fraction, as in the design. */
+export function formatAmount(minor: number, currency: string) {
+  return currency === 'UZS' && minor % 100 === 0 ? whole.format(minor / 100) : cents.format(minor / 100)
 }
 
-/** Convert decimal string (e.g. "25.50") to integer minor units (2550). */
-export function toMinorUnits(input: string): number {
-  const num = Number.parseFloat(input.replaceAll(',', '').trim())
-  if (Number.isNaN(num) || num <= 0) return 0
-  return Math.round(num * 100)
+export function formatMoney(minor: number, currency: string) {
+  return `${formatAmount(minor, currency)} ${currency}`
 }
 
-export function formatDate(iso?: string): string {
-  if (!iso) return '—'
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
+/** "1,250.5" -> 125050. Returns null if the text is not a sum. */
+export function parseMoney(text: string): number | null {
+  const clean = text.replace(/[\s,]/g, '')
+  if (!/^\d{1,13}(\.\d{1,2})?$/.test(clean)) return null
+  const [units, fraction = ''] = clean.split('.')
+  return Number(units) * 100 + Number(fraction.padEnd(2, '0'))
 }
 
-export function formatDateTime(iso?: string): string {
-  if (!iso) return '—'
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+/** "12050.0000" -> "12,050.00" */
+export function formatRate(rate: string) {
+  return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(Number(rate))
 }
 
-export function parseApiError(err: unknown): string {
-  if (err instanceof ApiError) {
-    try {
-      const data = JSON.parse(err.body) as { message?: string; code?: string; fields?: Record<string, string> }
-      if (data.fields && Object.keys(data.fields).length > 0) {
-        const first = Object.entries(data.fields)
-          .map(([k, v]) => `${k}: ${v}`)
-          .join(' · ')
-        return `${data.message ?? 'Validation failed.'} (${first})`
-      }
-      return data.message ?? data.code ?? `Request failed (${err.status})`
-    } catch {
-      return err.body || `Request failed (${err.status})`
-    }
-  }
-  return err instanceof Error ? err.message : 'Something went wrong.'
+/** "24.0000" -> "24%" */
+export function formatPercent(value: string) {
+  return `${Number(value)}%`
 }
 
-export function statusTone(status: string): 'green' | 'amber' | 'red' | 'blue' | 'gray' {
-  const s = status.toLowerCase()
-  if (['active', 'completed', 'approved', 'paid', 'matched', 'published', 'clear', 'low', 'released'].includes(s)) return 'green'
-  if (['pending', 'held', 'under_review', 'in_progress', 'medium', 'grace_period', 'submitted', 'frozen'].includes(s)) return 'amber'
-  if (['rejected', 'failed', 'blocked', 'closed', 'overdue', 'delinquent', 'high', 'cancelled', 'canceled'].includes(s)) return 'red'
-  if (['new', 'virtual', 'physical', 'debit', 'credit'].includes(s)) return 'blue'
-  return 'gray'
+// "2026-12-26" is a calendar day, so it must not move with the time zone.
+function toDate(value: string) {
+  return value.length === 10 ? new Date(`${value}T00:00:00`) : new Date(value)
+}
+
+const parts = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', options)
+const day = parts({ day: '2-digit', month: 'short', year: 'numeric' })
+const time = parts({ hour: '2-digit', minute: '2-digit' })
+
+export function formatDate(value: string) {
+  return day.format(toDate(value))
+}
+
+export function formatDateTime(value: string) {
+  return `${formatDate(value)}, ${time.format(toDate(value))}`
+}
+
+/** Today in the time zone of the user, as "2026-12-26". */
+export function today() {
+  return new Date().toLocaleDateString('sv')
+}
+
+/** "20208000100000014821" -> "•• 4821" */
+export function shortAccount(no: string) {
+  return `•• ${no.slice(-4)}`
+}
+
+/** "core_banking" -> "Core banking" */
+export function label(code: string) {
+  const text = code.replaceAll('_', ' ')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+export function initials(name: string) {
+  const words = name.split(/\s+/).filter((word) => /^\p{L}/u.test(word))
+  const letters = words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '?').slice(0, 2)
+  return letters.toUpperCase()
 }

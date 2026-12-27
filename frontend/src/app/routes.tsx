@@ -1,64 +1,56 @@
-import { Navigate, Route, Routes } from 'react-router'
-import { Layout } from '@/components/layout/Layout'
-import { useAuth } from '@/lib/useAuth'
-import { AccountsPage } from '@/pages/AccountsPage'
-import { CardsPage } from '@/pages/CardsPage'
-import { DashboardPage } from '@/pages/DashboardPage'
-import { LoansPage } from '@/pages/LoansPage'
-import { LoginPage } from '@/pages/LoginPage'
-import { NotFoundPage } from '@/pages/NotFoundPage'
-import { PaymentsPage } from '@/pages/PaymentsPage'
-import { ProfilePage } from '@/pages/ProfilePage'
-import { RatesPage } from '@/pages/RatesPage'
-import { StaffAdminPage } from '@/pages/staff/StaffAdminPage'
-import { StaffCardsPage } from '@/pages/staff/StaffCardsPage'
-import { StaffCoreBankingPage } from '@/pages/staff/StaffCoreBankingPage'
-import { StaffCustomersPage } from '@/pages/staff/StaffCustomersPage'
-import { StaffLoansPage } from '@/pages/staff/StaffLoansPage'
-import { StaffMonitoringPage } from '@/pages/staff/StaffMonitoringPage'
-import { StaffOnboardingPage } from '@/pages/staff/StaffOnboardingPage'
-import { StaffPaymentsPage } from '@/pages/staff/StaffPaymentsPage'
-import { StaffTreasuryPage } from '@/pages/staff/StaffTreasuryPage'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { NotFoundPage } from '@/app/not-found-page'
+import { Logo } from '@/components/brand'
+import { homeOf } from '@/components/layout/menu'
+import { Shell } from '@/components/layout/shell'
+import { Failure } from '@/components/ui/state'
+import { LoginPage } from '@/features/auth/login-page'
+import { RegisterPage } from '@/features/auth/register-page'
+import { ContactsPage } from '@/features/profile/contacts-page'
+import { ProfilePage } from '@/features/profile/profile-page'
+import { useSession } from '@/lib/auth'
 
-function Protected() {
-  const { session, loading } = useAuth()
-  if (loading) {
+export function AppRoutes() {
+  const { data: session, error, refetch } = useSession()
+  const location = useLocation()
+
+  if (session === undefined) {
     return (
-      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: '#64748b' }}>
-        Loading OmonBank...
+      <div className="grid min-h-dvh place-content-center justify-items-center gap-4">
+        <Logo />
+        {error ? <Failure error={error} retry={() => void refetch()} /> : <span role="status" className="text-muted">Loading…</span>}
       </div>
     )
   }
-  if (!session) return <Navigate to="/login" replace />
-  return <Layout />
-}
 
-export function AppRoutes() {
-  const { session } = useAuth()
+  if (session === null) {
+    return (
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="*" element={<Navigate to="/login" replace state={{ from: location.pathname }} />} />
+      </Routes>
+    )
+  }
+
+  const home = homeOf(session)
+  // After sign-in go back to the page that was asked for.
+  const from: unknown = location.state?.from
+  const next = typeof from === 'string' && from !== '/' ? from : home
+
   return (
     <Routes>
-      <Route path="/login" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
-      <Route element={<Protected />}>
-        <Route index element={<DashboardPage />} />
-        <Route path="/accounts" element={<AccountsPage />} />
-        <Route path="/payments" element={<PaymentsPage />} />
-        <Route path="/cards" element={<CardsPage />} />
-        <Route path="/loans" element={<LoansPage />} />
-        <Route path="/rates" element={<RatesPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-
-        {/* Full 8-Department Staff Portal */}
-        <Route path="/staff" element={<Navigate to="/staff/onboarding" replace />} />
-        <Route path="/staff/customers" element={<StaffCustomersPage />} />
-        <Route path="/staff/onboarding" element={<StaffOnboardingPage />} />
-        <Route path="/staff/core-banking" element={<StaffCoreBankingPage />} />
-        <Route path="/staff/payments" element={<StaffPaymentsPage />} />
-        <Route path="/staff/monitoring" element={<StaffMonitoringPage />} />
-        <Route path="/staff/cards" element={<StaffCardsPage />} />
-        <Route path="/staff/loans" element={<StaffLoansPage />} />
-        <Route path="/staff/treasury" element={<StaffTreasuryPage />} />
-        <Route path="/staff/admin" element={<StaffAdminPage />} />
-
+      <Route path="/login" element={<Navigate to={next} replace />} />
+      <Route path="/register" element={<Navigate to="/profile" replace />} />
+      <Route element={<Shell session={session} />}>
+        {session.kind === 'customer' ? (
+          <>
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/contacts" element={<ContactsPage />} />
+          </>
+        ) : (
+          <Route index element={<Navigate to={home} replace />} />
+        )}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
