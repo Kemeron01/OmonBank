@@ -20,7 +20,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     headers.set('Content-Type', 'application/json')
   }
 
-  const response = await fetch(`${BASE_URL}${path}`, { ...init, headers })
+  const response = await fetch(`${BASE_URL}${path}`, {
+    credentials: 'include',
+    ...init,
+    headers,
+  })
   const text = await response.text()
   if (!response.ok) throw new ApiError(response.status, text)
 
