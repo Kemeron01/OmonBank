@@ -17,7 +17,7 @@ interface Props<T> {
 /** A table on a computer. On a phone every row becomes a block with names of the columns. */
 export function Table<T>({ columns, rows, rowKey }: Props<T>) {
   return (
-    <div className="-my-1 min-w-0 md:overflow-x-auto">
+    <div className="-my-1 min-w-0 md:overflow-x-auto md:overscroll-x-none">
       <table className="block w-full border-collapse md:table">
         <thead className="hidden md:table-header-group">
           <tr className="border-b">

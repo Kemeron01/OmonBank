@@ -13,7 +13,7 @@ import { Tile } from '@/components/ui/tile'
 import { ruleNames, ruleText, useRules } from '@/features/staff/monitoring/rule'
 import { api } from '@/lib/api'
 import { useAction } from '@/lib/data'
-import { formatAmount, parseMoney } from '@/lib/format'
+import { formatAmount, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 type Rule = Bank['MonitoringRule']
@@ -66,7 +66,7 @@ function ChangeRule({ rule, onDone }: { rule: Rule; onDone: () => void }) {
   const save = useAction((max_value: number) => api(`/staff/monitoring-rules/${rule.rule_id}`, { method: 'PATCH', body: { max_value } }), { success: 'The rule is changed.', onDone })
   return (
     <form className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); if (value) save.mutate(value) }}>
-      <Field label="Maximum" required autoFocus inputMode="decimal" suffix={rule.type === 'amount' ? 'USD' : 'operations'} value={text} onChange={setText} error={save.fields.max_value} />
+      <Field label="Maximum" required autoFocus inputMode="decimal" mask={maskAmount} suffix={rule.type === 'amount' ? 'USD' : 'operations'} value={text} onChange={setText} error={save.fields.max_value} />
       <div className="flex justify-end gap-3">
         <Button variant="outline" onClick={onDone}>Cancel</Button>
         <Button type="submit" disabled={!value} busy={save.isPending}><IconCheck />Save</Button>
@@ -84,7 +84,7 @@ function AddRule() {
     <Card title="Add a rule" icon={IconPlus}>
       <form className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); if (value) add.mutate({ type, max_value: value }) }}>
         <SelectField label="Type" value={type} onChange={(next) => { setType(next as Rule['type']); setText('') }} choices={[{ value: 'amount', title: ruleNames.amount }, { value: 'count', title: ruleNames.count }]} />
-        <Field label="Maximum" required inputMode="decimal" suffix={type === 'amount' ? 'USD' : 'operations'} value={text} onChange={setText} error={add.fields.max_value} />
+        <Field label="Maximum" required inputMode="decimal" mask={maskAmount} suffix={type === 'amount' ? 'USD' : 'operations'} value={text} onChange={setText} error={add.fields.max_value} />
         <Button type="submit" full disabled={!value} busy={add.isPending}><IconPlus />Add rule</Button>
       </form>
     </Card>

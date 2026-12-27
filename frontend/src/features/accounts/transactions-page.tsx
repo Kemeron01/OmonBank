@@ -1,10 +1,11 @@
 import { IconArrowUpRight, IconHistory } from '@tabler/icons-react'
 import { Link, useSearchParams } from 'react-router'
+import { DateField } from '@/components/ui/date-field'
 import { Page } from '@/components/layout/page'
 import { PAGE_SIZE, Pager } from '@/components/pager'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Field, SelectField } from '@/components/ui/field'
+import { SelectField } from '@/components/ui/field'
 import { Filter } from '@/components/ui/filter'
 import { Empty, Loaded } from '@/components/ui/state'
 import { accountChoice, useAccounts } from '@/features/accounts/account'
@@ -39,8 +40,8 @@ export function TransactionsPage() {
             <>
               <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_200px_200px]">
                 <SelectField label="Account" value={no!} onChange={(account) => set({ account })} choices={list.map(accountChoice)} />
-                <Field label="From" type="date" value={get('from')} max={get('to') || undefined} onChange={(from) => set({ from })} />
-                <Field label="To" type="date" value={get('to')} min={get('from') || undefined} onChange={(to) => set({ to })} />
+                <DateField label="From" value={get('from')} max={get('to') || undefined} onChange={(from) => set({ from })} />
+                <DateField label="To" value={get('to')} min={get('from') || undefined} onChange={(to) => set({ to })} />
               </div>
               <Filter value={get('type')} onChange={(type) => set({ type })} options={[{ value: '', title: 'All' }, ...transactionTypes]} />
               <Card>

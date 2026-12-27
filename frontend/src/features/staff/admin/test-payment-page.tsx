@@ -10,7 +10,7 @@ import { Tile } from '@/components/ui/tile'
 import { OpenLink } from '@/features/staff/open-link'
 import { api } from '@/lib/api'
 import { useAction } from '@/lib/data'
-import { formatMoney, parseMoney } from '@/lib/format'
+import { formatMoney, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function TestPaymentPage() {
@@ -38,7 +38,7 @@ export function TestPaymentPage() {
           <form className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); if (amount) pay.mutate() }}>
             <Field label="Card No." required inputMode="numeric" pattern="\d+" icon={IconCreditCard} hint="The number of the card in the bank, see an approved card request." value={card} onChange={setCard} error={pay.fields.card_id} />
             <Field label="Shop" required maxLength={100} icon={IconBasket} value={shop} onChange={setShop} error={pay.fields.shop} />
-            <Field label="Amount" required inputMode="decimal" placeholder="0.00" hint="In the currency of the account." value={text} onChange={setText} error={pay.fields.amount} />
+            <Field label="Amount" required inputMode="decimal" mask={maskAmount} placeholder="0.00" hint="In the currency of the account." value={text} onChange={setText} error={pay.fields.amount} />
             <Options label="Where" value={place} onChange={setPlace} options={[{ value: 'shop', title: 'In a shop', text: 'Daily and monthly limits', icon: IconBasket }, { value: 'online', title: 'Online', text: 'Also the online limit', icon: IconWorld }]} />
             <Button type="submit" disabled={!amount} busy={pay.isPending}><IconCheck />Pay</Button>
           </form>

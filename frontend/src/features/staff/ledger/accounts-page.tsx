@@ -6,7 +6,7 @@ import { Status } from '@/components/ui/status'
 import { CustomerLead } from '@/features/staff/customers/customer-lead'
 import { PagedList } from '@/features/staff/list'
 import { OpenLink } from '@/features/staff/open-link'
-import { formatMoney, label } from '@/lib/format'
+import { formatAccount, formatMoney, label } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function StaffAccountsPage() {
@@ -21,7 +21,7 @@ export function StaffAccountsPage() {
         empty="There are no accounts with this status."
         rowKey={(row) => row.account_no}
         columns={[
-          { title: 'Customer', cell: (row) => <CustomerLead id={row.customer_id} text={row.account_no} /> },
+          { title: 'Customer', cell: (row) => <CustomerLead id={row.customer_id} text={formatAccount(row.account_no)} /> },
           { title: 'Type', cell: (row) => label(row.type) },
           { title: 'Available', right: true, cell: (row) => formatMoney(row.available_balance, row.currency_code) },
           { title: 'On hold', right: true, cell: (row) => formatMoney(row.hold_balance, row.currency_code) },

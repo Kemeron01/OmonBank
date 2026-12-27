@@ -1,7 +1,8 @@
-import { IconArrowRight, IconBuildingSkyscraper, IconCalendarEvent, IconDeviceMobile, IconFileDescription, IconLock, IconMail, IconMapPin, IconUser, IconUserPlus, IconX } from '@tabler/icons-react'
+import { IconArrowRight, IconBuildingSkyscraper, IconDeviceMobile, IconFileDescription, IconLock, IconMail, IconMapPin, IconUser, IconUserPlus, IconX } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { DateField } from '@/components/ui/date-field'
 import { Button } from '@/components/ui/button'
 import { Field, Pair } from '@/components/ui/field'
 import { Note } from '@/components/ui/note'
@@ -9,7 +10,7 @@ import { AuthLayout } from '@/features/auth/auth-layout'
 import { api, ApiError } from '@/lib/api'
 import { sessionKey, type Session } from '@/lib/auth'
 import { cn } from '@/lib/cn'
-import { today } from '@/lib/format'
+import { formatPhone, formatRegistration, plainPhone, today } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 const empty = { first_name: '', last_name: '', birth_date: '', company_name: '', registration_no: '', street: '', city: '', zip: '', phone: '', email: '', password: '' }
@@ -38,9 +39,9 @@ export function RegisterPage() {
       type,
       email: email.trim(),
       password,
-      phones: [phone.trim()],
+      phones: [plainPhone(phone)],
       address: { street, city, zip },
-      ...(type === 'individual' ? { first_name, last_name, birth_date } : { company_name, registration_no, owners: owners.filter((owner) => owner.trim()) }),
+      ...(type === 'individual' ? { first_name, last_name, birth_date } : { company_name, registration_no: registration_no.replace(/^[\d\s]+$/, (digits) => digits.replace(/\s/g, '')), owners: owners.filter((owner) => owner.trim()) }),
     }
     try {
       client.setQueryData(sessionKey, await api<Session>('/auth/register', { method: 'POST', body }))
@@ -67,13 +68,13 @@ export function RegisterPage() {
               <Field label="First name" autoComplete="given-name" icon={IconUser} {...bind('first_name')} />
               <Field label="Last name" autoComplete="family-name" icon={IconUser} {...bind('last_name')} />
             </Pair>
-            <Field label="Birth date" type="date" max={today()} autoComplete="bday" icon={IconCalendarEvent} {...bind('birth_date')} />
+            <DateField label="Birth date" max={today()} {...bind('birth_date')} />
           </>
         ) : (
           <>
             <Pair>
               <Field label="Company name" autoComplete="organization" icon={IconBuildingSkyscraper} {...bind('company_name')} />
-              <Field label="Registration number" icon={IconFileDescription} {...bind('registration_no')} />
+              <Field label="Registration number" placeholder="305 418 227" mask={formatRegistration} icon={IconFileDescription} {...bind('registration_no')} />
             </Pair>
             <Pair>
               {owners.map((owner, index) => (
@@ -96,7 +97,7 @@ export function RegisterPage() {
           <Field label="Street" autoComplete="address-line1" icon={IconMapPin} {...bind('street', 'address.street')} />
           <Field label="City" autoComplete="address-level2" icon={IconBuildingSkyscraper} {...bind('city', 'address.city')} />
           <Field label="ZIP code" autoComplete="postal-code" icon={IconMapPin} {...bind('zip', 'address.zip')} />
-          <Field label="Phone" type="tel" autoComplete="tel" placeholder="+998901234567" icon={IconDeviceMobile} {...bind('phone', 'phones')} />
+          <Field label="Phone" type="tel" autoComplete="tel" placeholder="+998 90 123 45 67" mask={formatPhone} icon={IconDeviceMobile} {...bind('phone', 'phones')} />
           <Field label="Email" type="email" autoComplete="username" icon={IconMail} {...bind('email')} />
           <Field label="Password" type="password" autoComplete="new-password" minLength={10} hint="At least 10 characters." icon={IconLock} {...bind('password')} />
         </Pair>

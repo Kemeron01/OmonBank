@@ -1,6 +1,7 @@
-import { IconCalendarEvent, IconCheck, IconId, IconLock, IconMail, IconUser, IconUserPlus, IconX } from '@tabler/icons-react'
+import { IconCheck, IconId, IconLock, IconMail, IconUser, IconUserPlus, IconX } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { DateField } from '@/components/ui/date-field'
 import { Page } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
 import { Card, Columns } from '@/components/ui/card'
@@ -74,7 +75,7 @@ function EmployeeForm({ employee, everybody }: { employee?: Bank['Employee']; ev
             <Field label="First name" icon={IconUser} {...bind('first_name')} />
             <Field label="Last name" icon={IconUser} {...bind('last_name')} />
             <Field label="Role" icon={IconId} placeholder="Loan Officer" {...bind('role')} />
-            <Field label="Hire date" type="date" icon={IconCalendarEvent} disabled={Boolean(employee)} {...bind('hire_date')} />
+            <DateField label="Hire date" disabled={Boolean(employee)} {...bind('hire_date')} />
             <SelectField label="Department" value={department} onChange={(value) => setDepartment(value as Bank['Department'])} choices={departmentChoices} error={save.fields.department} />
             <SelectField label="Supervisor" value={supervisor} onChange={setSupervisor} error={save.fields.supervisor_id} choices={[{ value: NOBODY, title: 'Not set' }, ...everybody.filter((item) => item !== employee).map((item) => ({ value: item.employee_id, title: employeeName(item) }))]} />
           </Pair>

@@ -9,7 +9,7 @@ import { Table } from '@/components/ui/table'
 import { entriesWithCurrency } from '@/features/staff/ledger/entries'
 import { transactionLook } from '@/features/accounts/transaction-look'
 import { useApi } from '@/lib/data'
-import { formatDateTime, formatMoney } from '@/lib/format'
+import { formatAccount, formatDateTime, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function StaffTransactionPage() {
@@ -47,7 +47,7 @@ function Ledger({ data }: { data: Bank['TransactionForStaff'] }) {
             rows={entries}
             rowKey={(row) => row.entry_no}
             columns={[
-              { title: 'Account', cell: (row) => <span className="text-[15px] font-semibold text-ink tabular-nums"><span className="mr-4 inline-block w-3 font-medium text-muted">{row.entry_no}</span>{row.account_no}</span> },
+              { title: 'Account', cell: (row) => <span className="text-[15px] font-semibold text-ink tabular-nums"><span className="mr-4 inline-block w-3 font-medium text-muted">{row.entry_no}</span>{formatAccount(row.account_no)}</span> },
               { title: 'Debit', right: true, cell: (row) => (row.side === 'debit' ? formatMoney(row.amount, row.currency) : null) },
               { title: 'Credit', right: true, cell: (row) => (row.side === 'credit' ? formatMoney(row.amount, row.currency) : null) },
             ]}

@@ -11,7 +11,7 @@ import { useCustomer } from '@/features/staff/customers/use-customer'
 import { PagedList } from '@/features/staff/list'
 import { OpenLink } from '@/features/staff/open-link'
 import type { Session } from '@/lib/auth'
-import { formatDate, formatMoney, label } from '@/lib/format'
+import { formatAccount, formatDate, formatMoney, formatPhone, formatRegistration, label } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function CustomerPage({ session }: { session: Session }) {
@@ -24,9 +24,9 @@ export function CustomerPage({ session }: { session: Session }) {
         {(data) => (
           <Columns side={<Note title="Every department sees its own part">Core Banking sees accounts. Loans sees loans. The personal data is the same for everybody.</Note>}>
             <Card className="gap-2">
-              <Item lead={<Avatar name={nameOf(data)} large />} title={nameOf(data)} text={data.type === 'individual' ? `Individual • Born ${formatDate(data.birth_date!)}` : `Company • Registration number ${data.registration_no}`}><Status value={data.status} /></Item>
+              <Item lead={<Avatar name={nameOf(data)} large />} title={nameOf(data)} text={data.type === 'individual' ? `Individual • Born ${formatDate(data.birth_date!)}` : `Company • Registration number ${formatRegistration(data.registration_no!)}`}><Status value={data.status} /></Item>
               <div className="border-t pt-2">
-                <Facts rows={[['Email', data.email], ['Phone', data.phones.join(', ')], ['Address', `${data.address.street}, ${data.address.city}, ${data.address.zip}`], ['Risk rating', data.risk_rating ? <Status key="risk" value={data.risk_rating} /> : 'Not set']]} />
+                <Facts rows={[['Email', data.email], ['Phone', data.phones.map(formatPhone).join(', ')], ['Address', `${data.address.street}, ${data.address.city}, ${data.address.zip}`], ['Risk rating', data.risk_rating ? <Status key="risk" value={data.risk_rating} /> : 'Not set']]} />
               </div>
             </Card>
             {data.owners && data.owners.length > 0 && <Card title="Owners" icon={IconUsersGroup}><List>{data.owners.map((owner) => <Item key={owner} lead={<Avatar name={owner} />} title={owner} text="Owner" />)}</List></Card>}
@@ -39,7 +39,7 @@ export function CustomerPage({ session }: { session: Session }) {
                 empty="The customer has no accounts."
                 rowKey={(row) => row.account_no}
                 columns={[
-                  { title: 'Account', cell: (row) => <span className="font-semibold text-ink tabular-nums">{row.account_no}</span> },
+                  { title: 'Account', cell: (row) => <span className="font-semibold text-ink tabular-nums">{formatAccount(row.account_no)}</span> },
                   { title: 'Type', cell: (row) => label(row.type) },
                   { title: 'Available', right: true, cell: (row) => formatMoney(row.available_balance, row.currency_code) },
                   { title: 'Status', cell: (row) => <Status value={row.status} /> },

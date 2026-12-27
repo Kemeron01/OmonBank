@@ -16,7 +16,7 @@ import { RatesCard } from '@/features/payments/rates-card'
 import { firstSteps } from '@/features/profile/customer'
 import type { Session } from '@/lib/auth'
 import { useApi } from '@/lib/data'
-import { formatAmount, formatDate, formatMoney, label, parseMoney, shortAccount } from '@/lib/format'
+import { formatAccount, formatAmount, formatDate, formatMoney, label, maskAmount, parseMoney, shortAccount } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 function greeting() {
@@ -150,8 +150,8 @@ function QuickTransfer({ currency }: { currency: string }) {
           void navigate(`/transfers/new?${new URLSearchParams({ to: to.replace(/\s/g, ''), amount })}`)
         }}
       >
-        <Field label="To account" required minLength={20} inputMode="numeric" icon={IconWallet} value={to} onChange={setTo} />
-        <Field label="Amount" required inputMode="decimal" placeholder="0.00" suffix={currency} value={amount} onChange={(value) => { setAmount(value); setWrong(false) }} error={wrong ? 'Enter a sum, for example 1,250.50.' : undefined} />
+        <Field label="To account" required minLength={24} maxLength={24} placeholder="2020 8000 …" mask={formatAccount} inputMode="numeric" icon={IconWallet} value={to} onChange={setTo} />
+        <Field label="Amount" required inputMode="decimal" mask={maskAmount} placeholder="0.00" suffix={currency} value={amount} onChange={(value) => { setAmount(value); setWrong(false) }} error={wrong ? 'Enter a sum, for example 1,250.50.' : undefined} />
         <Button type="submit" full><IconSend2 />Continue</Button>
       </form>
     </Card>

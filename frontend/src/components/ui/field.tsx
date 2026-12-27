@@ -4,9 +4,9 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 import { Tile } from '@/components/ui/tile'
 import { cn } from '@/lib/cn'
 
-const box = 'flex w-full min-w-0 items-center gap-3 rounded-xl border bg-white px-4 text-left transition-colors focus-within:border-blue hover:border-[#c6d0e0]'
+export const fieldBox = 'flex w-full min-w-0 items-center gap-3 rounded-xl border bg-white px-4 text-left transition-colors focus-within:border-blue hover:border-[#c6d0e0]'
 
-function Label({ id, text, error, hint, children }: { id: string; text: string; error?: string; hint?: string; children: ReactNode }) {
+export function FieldLabel({ id, text, error, hint, children }: { id: string; text: string; error?: string; hint?: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <label htmlFor={id} className="text-[14px] leading-5 font-semibold text-body">
@@ -30,18 +30,36 @@ interface FieldProps extends Omit<ComponentProps<'input'>, 'onChange' | 'value'>
   hint?: string
   icon?: Icon
   suffix?: string
+  /** Adds spaces or commas while the person types. */
+  mask?: (text: string) => string
 }
 
-export function Field({ label, value, onChange, error, hint, icon: Icon, suffix, ...input }: FieldProps) {
+const isSign = /[\p{L}\d+.]/u
+
+/** Keeps the cursor after the same letter or digit when the mask adds a space. */
+function keepCursor(input: HTMLInputElement, text: string) {
+  const signs = [...input.value.slice(0, input.selectionStart ?? 0)].filter((sign) => isSign.test(sign)).length
+  let place = 0
+  for (let seen = 0; seen < signs && place < text.length; place++) if (isSign.test(text[place])) seen++
+  requestAnimationFrame(() => {
+    if (document.activeElement === input) input.setSelectionRange(place, place)
+  })
+}
+
+export function Field({ label, value, onChange, error, hint, icon: Icon, suffix, mask, ...input }: FieldProps) {
   const id = useId()
   return (
-    <Label id={id} text={label} error={error} hint={hint}>
-      <div className={cn(box, 'h-[54px]', error && 'border-red', (input.disabled || input.readOnly) && 'bg-canvas')}>
+    <FieldLabel id={id} text={label} error={error} hint={hint}>
+      <div className={cn(fieldBox, 'h-[54px]', error && 'border-red', (input.disabled || input.readOnly) && 'bg-canvas')}>
         {Icon && <Icon className="size-5 shrink-0 text-muted" aria-hidden />}
         <input
           id={id}
           value={value}
-          onChange={(event) => onChange?.(event.target.value)}
+          onChange={(event) => {
+            const text = mask ? mask(event.target.value) : event.target.value
+            if (mask) keepCursor(event.target, text)
+            onChange?.(text)
+          }}
           aria-invalid={Boolean(error)}
           aria-describedby={error || hint ? `${id}-text` : undefined}
           className="h-full w-full min-w-0 bg-transparent text-base font-semibold outline-none placeholder:font-medium placeholder:text-muted/70 disabled:text-muted"
@@ -49,7 +67,7 @@ export function Field({ label, value, onChange, error, hint, icon: Icon, suffix,
         />
         {suffix && <span className="shrink-0 text-[14px] font-medium text-muted">{suffix}</span>}
       </div>
-    </Label>
+    </FieldLabel>
   )
 }
 
@@ -74,9 +92,9 @@ export function SelectField({ label, value, onChange, choices, placeholder = 'Ch
   const id = useId()
   const chosen = choices.find((choice) => choice.value === value)
   return (
-    <Label id={id} text={label} error={error} hint={hint}>
+    <FieldLabel id={id} text={label} error={error} hint={hint}>
       <RadixSelect.Root value={value} onValueChange={onChange} disabled={choices.length === 0}>
-        <RadixSelect.Trigger id={id} aria-invalid={Boolean(error)} className={cn('group', box, chosen?.text ? 'min-h-[76px]' : 'h-[54px]', error && 'border-red', 'disabled:bg-canvas')}>
+        <RadixSelect.Trigger id={id} aria-invalid={Boolean(error)} className={cn('group', fieldBox, chosen?.text ? 'min-h-[76px]' : 'h-[54px]', error && 'border-red', 'disabled:bg-canvas')}>
           {chosen ? <ChoiceView choice={chosen} /> : <span className="flex-1 text-left text-base font-medium text-muted">{placeholder}</span>}
           <IconChevronDown className="size-[18px] shrink-0 text-muted transition-transform duration-150 ease-out group-data-[state=open]:rotate-180" aria-hidden />
         </RadixSelect.Trigger>
@@ -89,7 +107,7 @@ export function SelectField({ label, value, onChange, choices, placeholder = 'Ch
             <RadixSelect.Viewport>
               {choices.map((choice) => (
                 <RadixSelect.Item key={choice.value} value={choice.value} textValue={choice.title} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 outline-none data-[highlighted]:bg-canvas">
-                  <ChoiceView choice={choice} />
+                  <ChoiceView choice={choice} inList />
                   <RadixSelect.ItemIndicator>
                     <IconCheck className="size-[18px] text-blue" />
                   </RadixSelect.ItemIndicator>
@@ -99,16 +117,19 @@ export function SelectField({ label, value, onChange, choices, placeholder = 'Ch
           </RadixSelect.Content>
         </RadixSelect.Portal>
       </RadixSelect.Root>
-    </Label>
+    </FieldLabel>
   )
 }
 
-function ChoiceView({ choice }: { choice: Choice }) {
+function ChoiceView({ choice, inList }: { choice: Choice; inList?: boolean }) {
   return (
     <span className="flex min-w-0 flex-1 items-center gap-3">
       {choice.icon && <Tile icon={choice.icon} />}
       <span className="min-w-0">
-        <span className="block truncate font-semibold">{choice.title}</span>
+        <span className="block truncate font-semibold">
+          {/* Without ItemText Radix does not know the choice and resets the value inside a form. */}
+          {inList ? <RadixSelect.ItemText>{choice.title}</RadixSelect.ItemText> : choice.title}
+        </span>
         {choice.text && <span className="block truncate text-[14px] leading-5 text-muted">{choice.text}</span>}
       </span>
     </span>

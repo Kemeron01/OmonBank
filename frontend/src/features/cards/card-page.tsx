@@ -14,7 +14,7 @@ import { cardName, limitNames, limitOrder, useCardStatus } from '@/features/card
 import { api } from '@/lib/api'
 import type { Session } from '@/lib/auth'
 import { useAction, useApi } from '@/lib/data'
-import { formatAmount, formatDate, formatDateTime, label, parseMoney, shortAccount } from '@/lib/format'
+import { formatAmount, formatDate, formatDateTime, label, maskAmount, parseMoney, shortAccount } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function CardPage({ session }: { session: Session }) {
@@ -104,7 +104,7 @@ function LimitRow({ cardId, type, max, currency }: { cardId: string; type: Bank[
     <Item title={title} text={on ? text : 'Switched off'}>
       {on && (
         <form className="flex w-full animate-in items-end gap-2 duration-200 ease-out fade-in-0 sm:w-auto" onSubmit={(event) => { event.preventDefault(); if (changed) save.mutate(amount) }}>
-          <div className="min-w-0 flex-1 sm:w-[210px] [&_label]:sr-only"><Field label={`${title}, limit`} inputMode="decimal" placeholder="No limit" suffix={currency} value={value} onChange={setValue} error={save.fields.max_amount} /></div>
+          <div className="min-w-0 flex-1 sm:w-[210px] [&_label]:sr-only"><Field label={`${title}, limit`} inputMode="decimal" mask={maskAmount} placeholder="No limit" suffix={currency} value={value} onChange={setValue} error={save.fields.max_amount} /></div>
           <Button type="submit" variant="soft" className="h-[54px] px-4" aria-label={`Save the limit: ${title}`} disabled={!changed} busy={save.isPending}><IconCheck /></Button>
         </form>
       )}

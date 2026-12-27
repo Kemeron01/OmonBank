@@ -76,7 +76,7 @@ function Menu({ session, onChoose }: { session: Session; onChoose?: () => void }
   )
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto px-5 py-8">
+    <div className="flex h-full flex-col overflow-y-auto overscroll-none px-5 py-8">
       <div>
         <Logo />
         {isStaff && <div className="mt-1 text-[11px] leading-4 font-bold tracking-[0.11em] text-[#1f4b8f] uppercase">Staff workspace</div>}

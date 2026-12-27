@@ -1,5 +1,6 @@
 import { IconSearch, IconUsersGroup } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
+import { formatPhone } from '@/lib/format'
 import { Page } from '@/components/layout/page'
 import { Field } from '@/components/ui/field'
 import { Filter } from '@/components/ui/filter'
@@ -35,7 +36,7 @@ export function CustomersPage() {
         columns={[
           { title: 'Customer', cell: (row) => <Lead icon={<Avatar name={nameOf(row)} />} title={nameOf(row)} text={row.email} /> },
           { title: 'Type', cell: (row) => (row.type === 'corporate' ? 'Company' : 'Individual') },
-          { title: 'Phone', cell: (row) => row.phones[0] },
+          { title: 'Phone', cell: (row) => row.phones[0] && <span className="whitespace-nowrap">{formatPhone(row.phones[0])}</span> },
           { title: 'Risk', cell: (row) => (row.risk_rating ? <Status value={row.risk_rating} /> : 'Not set') },
           { title: 'Status', cell: (row) => <Status value={row.status} /> },
           { title: '', right: true, cell: (row) => <OpenLink to={`/staff/customers/${row.customer_id}`} /> },

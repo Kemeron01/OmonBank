@@ -13,7 +13,7 @@ import type { Tone } from '@/components/ui/tones'
 import { accountName, useAccounts } from '@/features/accounts/account'
 import { api } from '@/lib/api'
 import { useAction, useApi } from '@/lib/data'
-import { formatDateTime, formatMoney } from '@/lib/format'
+import { formatAccount, formatDateTime, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 const results: Record<Bank['TransactionStatus'], [Icon, Tone, title: string, text: string]> = {
@@ -49,9 +49,9 @@ function Receipt({ payment }: { payment: Bank['Payment'] }) {
         <Facts
           rows={[
             ['Amount', formatMoney(payment.amount, from?.currency_code ?? '')],
-            ['To', <span key="to" className="tabular-nums">{payment.to_account_no}</span>],
+            ['To', <span key="to" className="tabular-nums">{formatAccount(payment.to_account_no)}</span>],
             ...(payment.bank_name ? [['Bank', payment.bank_name] as [string, string]] : []),
-            ['From', from ? accountName(from) : payment.from_account_no],
+            ['From', from ? accountName(from) : formatAccount(payment.from_account_no)],
             ...(payment.purpose ? [['Purpose', payment.purpose] as [string, string]] : []),
             ['Date', formatDateTime(payment.created_at)],
             ['Payment', `No. ${payment.payment_id}`],

@@ -12,7 +12,7 @@ import { accountChoice, useAccounts } from '@/features/accounts/account'
 import { nextPayment } from '@/features/loans/loan'
 import { api } from '@/lib/api'
 import { useAction, useApi, useOnceKey } from '@/lib/data'
-import { formatAmount, formatMoney, parseMoney } from '@/lib/format'
+import { formatAmount, formatMoney, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function RepayPage() {
@@ -71,7 +71,7 @@ function RepayForm({ loan, onPaid }: { loan: Bank['LoanDetails']; onPaid: (resul
         <form className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); if (account && amount > 0 && !error) pay.mutate({ from_account_no: account.account_no, amount }) }}>
           <SelectField label="Pay from" value={account?.account_no ?? ''} onChange={setAccountNo} choices={fitting.map(accountChoice)} placeholder={`You have no active account in ${currency}`} error={pay.fields.from_account_no} />
           <Options label="How much" value={mode} onChange={setMode} options={[{ value: 'next', title: next.overdue ? 'Overdue payment' : 'Next payment', text: formatMoney(next.amount, currency), icon: IconHistory }, { value: 'other', title: 'Another amount', text: 'Any sum up to the full debt', icon: IconEdit }]} />
-          {mode === 'other' ? <Field label="Amount" required inputMode="decimal" placeholder="0.00" suffix={currency} value={text} onChange={setText} error={error} /> : error && <Note kind="error" title={error} />}
+          {mode === 'other' ? <Field label="Amount" required inputMode="decimal" mask={maskAmount} placeholder="0.00" suffix={currency} value={text} onChange={setText} error={error} /> : error && <Note kind="error" title={error} />}
           <Actions>
             <Button variant="outline" onClick={() => void navigate(`/loans/${loan.loan_id}`)}><IconX />Cancel</Button>
             <Button type="submit" disabled={!account || amount === 0 || Boolean(error && !pay.fields.amount)} busy={pay.isPending}><IconSend2 />{pay.isPending ? 'Paying…' : `Repay ${formatMoney(amount, currency)}`}</Button>

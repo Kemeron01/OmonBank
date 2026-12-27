@@ -1,6 +1,7 @@
 import { IconBuildingSkyscraper, IconCheck, IconDeviceMobile, IconEdit, IconMail, IconMapPin, IconPlus, IconX } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { plainPhone, formatPhone } from '@/lib/format'
 import { Page } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
 import { Card, Columns } from '@/components/ui/card'
@@ -19,11 +20,11 @@ export function ContactsPage() {
 function ContactsForm({ customer }: { customer: Bank['Customer'] }) {
   const navigate = useNavigate()
   const [email, setEmail] = useState(customer.email)
-  const [phones, setPhones] = useState(customer.phones)
+  const [phones, setPhones] = useState(customer.phones.map(formatPhone))
   const [address, setAddress] = useState(customer.address)
 
   const save = useAction(
-    () => api('/me/profile', { method: 'PATCH', body: { email: email.trim(), phones: phones.map((phone) => phone.trim()).filter(Boolean), address } }),
+    () => api('/me/profile', { method: 'PATCH', body: { email: email.trim(), phones: phones.map(plainPhone).filter(Boolean), address } }),
     { success: 'Your contacts are saved.', onDone: () => void navigate('/profile') },
   )
 
@@ -41,7 +42,7 @@ function ContactsForm({ customer }: { customer: Bank['Customer'] }) {
           <Field label="Email" type="email" required autoComplete="email" icon={IconMail} value={email} onChange={setEmail} error={save.fields.email} />
           <Pair>
             {phones.map((phone, index) => (
-              <Field key={index} label={index === 0 ? 'Phone' : `Phone ${index + 1}`} type="tel" required={index === 0} icon={IconDeviceMobile} value={phone} error={index === 0 ? save.fields.phones : undefined} onChange={(value) => setPhones(phones.map((old, place) => (place === index ? value : old)))} />
+              <Field key={index} label={index === 0 ? 'Phone' : `Phone ${index + 1}`} type="tel" mask={formatPhone} required={index === 0} icon={IconDeviceMobile} value={phone} error={index === 0 ? save.fields.phones : undefined} onChange={(value) => setPhones(phones.map((old, place) => (place === index ? value : old)))} />
             ))}
           </Pair>
           {phones.length < 5 && <Button variant="soft" size="sm" className="self-start" onClick={() => setPhones([...phones, ''])}><IconPlus />Add a phone</Button>}

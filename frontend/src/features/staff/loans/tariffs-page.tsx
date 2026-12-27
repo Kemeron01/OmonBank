@@ -11,7 +11,7 @@ import { CurrencyMark } from '@/features/payments/rates-card'
 import { useTariffs } from '@/features/loans/loan'
 import { api } from '@/lib/api'
 import { useAction, useApi } from '@/lib/data'
-import { formatMoney, formatPercent, parseMoney } from '@/lib/format'
+import { formatMoney, formatPercent, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function TariffsPage() {
@@ -55,12 +55,12 @@ function AddTariff() {
     <Card title="Add a tariff" icon={IconPlus}>
       <form className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); if (max !== null && fee !== null) add.mutate({ currency_code: currency, interest_rate: form.interest.trim(), max_amount: max, term: Number(form.term), late_fee: fee }) }}>
         <SelectField label="Currency" value={currency} onChange={setCurrency} choices={(currencies.data ?? []).map((item) => ({ value: item.currency_code, title: `${item.currency_code}, ${item.name}` }))} />
-        <Field label="Maximum amount" inputMode="decimal" placeholder="0.00" suffix={currency} {...bind('max', 'max_amount')} />
+        <Field label="Maximum amount" inputMode="decimal" mask={maskAmount} placeholder="0.00" suffix={currency} {...bind('max', 'max_amount')} />
         <Pair>
           <Field label="Interest" inputMode="decimal" pattern="\d{1,3}(\.\d{1,4})?" suffix="%" {...bind('interest', 'interest_rate')} />
           <Field label="Term" type="number" min={1} max={360} suffix="mo." {...bind('term', 'term')} />
         </Pair>
-        <Field label="Late fee" inputMode="decimal" placeholder="0.00" suffix={currency} {...bind('fee', 'late_fee')} />
+        <Field label="Late fee" inputMode="decimal" mask={maskAmount} placeholder="0.00" suffix={currency} {...bind('fee', 'late_fee')} />
         <Button type="submit" full disabled={max === null || fee === null} busy={add.isPending}><IconPlus />Add tariff</Button>
       </form>
     </Card>

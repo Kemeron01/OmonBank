@@ -11,7 +11,7 @@ import { PagedList } from '@/features/staff/list'
 import { OpenLink } from '@/features/staff/open-link'
 import { api } from '@/lib/api'
 import { useAction } from '@/lib/data'
-import { formatDateTime, label } from '@/lib/format'
+import { formatAccount, formatDateTime, label } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function CardRequestsPage() {
@@ -30,7 +30,7 @@ export function CardRequestsPage() {
         rowKey={(row) => row.request_id}
         columns={[
           { title: 'Request', cell: (row) => <Lead icon={<Tile icon={IconCreditCard} />} title={`${label(row.card_type)}, ${row.form}`} text={row.replaces_card_id ? `Replacement for the card No. ${row.replaces_card_id}` : 'New card'} /> },
-          { title: 'Customer', cell: (row) => <CustomerLead id={row.customer_id} text={row.account_no} /> },
+          { title: 'Customer', cell: (row) => <CustomerLead id={row.customer_id} text={formatAccount(row.account_no)} /> },
           { title: 'Sent', cell: (row) => formatDateTime(row.requested_at) },
           {
             title: '',
