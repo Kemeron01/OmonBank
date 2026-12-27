@@ -38,7 +38,10 @@ export function BankCard({
       }
     >
       <div className="bank-card-row">
-        <span className="bank-card-brand">OmonBank</span>
+        <span className="bank-card-brand-wrap">
+          <img src="/omonbank-mark.png" alt="" className="bank-card-mark" />
+          <span className="bank-card-brand">OmonBank</span>
+        </span>
         <StatusBadge status={card.status} />
       </div>
 

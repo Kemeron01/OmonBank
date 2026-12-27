@@ -31,13 +31,16 @@ function StaffOverview() {
 
   return (
     <div className="stack">
-      <div className="page-header">
-        <div>
-          <h1>OmonBank Operations</h1>
-          <p>Signed in as {session?.display_name}. Select a department below to begin reviewing queues.</p>
+      <section className="editorial-banner">
+        <img src="/omonbank-architecture.jpg" alt="OmonBank Private Banking interior" />
+        <div className="editorial-banner-content">
+          <div>
+            <h1>OmonBank Operations</h1>
+            <p>Signed in as {session?.display_name}. Select a department below to review queues and ledger records.</p>
+          </div>
+          <Link to="/staff/onboarding" className="btn btn-primary">Review onboarding queue</Link>
         </div>
-        <Link to="/staff/onboarding" className="btn btn-primary">Review onboarding queue</Link>
-      </div>
+      </section>
 
       <div className="grid grid-3">
         {modules.map((m) => (
@@ -204,8 +207,14 @@ function CustomerDashboard() {
               <Link to="/cards" className="btn btn-secondary btn-sm">All cards</Link>
             </div>
             {cards.length === 0 ? (
-              <div className="empty-state">
-                No issued cards yet. Request a virtual or physical card from the Cards page.
+              <div className="stack" style={{ gap: 12 }}>
+                <img src="/omonbank-card-hero.jpg" alt="OmonBank Private Banking card" className="card-promo-img" />
+                <div className="text-muted" style={{ fontSize: '0.88rem' }}>
+                  No issued cards yet. Request a virtual or physical debit or credit card linked to your account.
+                </div>
+                <Link to="/cards" className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-start' }}>
+                  Request a card
+                </Link>
               </div>
             ) : (
               <BankCard card={cards[0]} />

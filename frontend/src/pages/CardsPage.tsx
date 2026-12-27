@@ -98,12 +98,15 @@ export function CardsPage() {
 
   return (
     <div className="stack">
-      <div className="page-header">
-        <div>
-          <h1>Cards Operations</h1>
-          <p>View virtual & physical cards, manage status, set spending limits, and request new cards.</p>
+      <section className="editorial-banner" style={{ minHeight: 165 }}>
+        <img src="/omonbank-card-hero.jpg" alt="OmonBank Private Banking card" />
+        <div className="editorial-banner-content">
+          <div>
+            <h1>Cards Operations</h1>
+            <p>Issue virtual and physical cards, control card security states, and manage spending limits.</p>
+          </div>
         </div>
-      </div>
+      </section>
 
       {error && <div className="alert alert-error">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}

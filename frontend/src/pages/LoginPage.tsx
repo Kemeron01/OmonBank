@@ -71,14 +71,19 @@ export function LoginPage() {
     <div className="auth-page">
       <section className="auth-hero">
         <div>
-          <div className="brand" style={{ color: '#ffffff' }}>
-            <span className="brand-mark">O</span>
-            <span>OmonBank</span>
+          <div className="auth-brand-lockup">
+            <img src="/omonbank-logo.jpg" alt="OmonBank Private Banking" className="auth-logo-full" />
           </div>
           <h1>Private banking clarity, built for every day.</h1>
           <p>
             Hold multi-currency accounts, move money with transparent FX quotes, manage cards and loans, and complete compliance verification in one calm workspace.
           </p>
+
+          <img
+            src="/omonbank-card-hero.jpg"
+            alt="OmonBank Private Banking metallic card"
+            className="auth-showcase-img"
+          />
 
           <div className="auth-pillars">
             <div className="auth-pillar">

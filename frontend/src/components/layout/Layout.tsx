@@ -82,7 +82,7 @@ export function Layout() {
       <header className="topbar">
         <div className="topbar-inner">
           <NavLink to="/" className="brand">
-            <span className="brand-mark">O</span>
+            <img src="/omonbank-mark.png" alt="OmonBank" className="brand-logo-img" />
             <span>OmonBank</span>
           </NavLink>
 
