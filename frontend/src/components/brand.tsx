@@ -1,17 +1,3 @@
-import { cn } from '@/lib/cn'
-
-export function Logo({ light, small }: { light?: boolean; small?: boolean }) {
-  return (
-    <span className={cn('inline-flex items-center gap-2 font-extrabold tracking-[-0.045em]', small ? 'text-[17px]' : 'text-2xl', light ? 'text-white' : 'text-ink')}>
-      <svg viewBox="0 0 36 36" fill="none" className={small ? 'size-6' : 'size-9'} aria-hidden>
-        {light && <circle cx="18" cy="18" r="17" fill="white" />}
-        <circle cx="18" cy="18" r={light ? 8.5 : 12.4} stroke="#1f4b8f" strokeWidth={light ? 8 : 6} />
-      </svg>
-      OmonBank
-    </span>
-  )
-}
-
 const COUNT = 58
 const rings = Array.from({ length: COUNT + 1 }, (_, index) => {
   const part = index / COUNT

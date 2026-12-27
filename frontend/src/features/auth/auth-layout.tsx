@@ -1,7 +1,8 @@
 import { IconArrowsExchange, IconCheck, IconCreditCard, IconFileDescription, IconShieldCheck, IconUser, type Icon } from '@tabler/icons-react'
 import { useEffect, type ReactNode } from 'react'
 import { BankCard } from '@/components/bank-card'
-import { brandGradient, Logo, Rings } from '@/components/brand'
+import { brandGradient, Rings } from '@/components/brand'
+import { Logo } from '@/components/logo'
 import { cn } from '@/lib/cn'
 
 type Point = [Icon, title: string, text: string]
@@ -36,7 +37,7 @@ export function AuthLayout({ kind, title, wide, children }: { kind: 'login' | 'r
       <aside className={cn('relative hidden overflow-hidden text-white lg:block', brandGradient)}>
         <Rings className="absolute inset-y-0 left-0 h-full w-[180%] opacity-40" />
         <div className="sticky top-0 flex h-dvh flex-col justify-between gap-8 p-14 xl:px-16">
-          <Logo light />
+          <Logo light size="full" />
           <div className="flex flex-col gap-8">
             <h2 className="max-w-md text-[40px] leading-[50px] font-bold tracking-[-0.035em] text-balance">{about.title}</h2>
             <ul className="flex flex-col gap-5">

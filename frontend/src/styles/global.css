@@ -1,10 +1,16 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/lora';
 
 /* The colors come from the Figma file, sheet "OmonBank / UI components". */
 @theme {
   --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+  --font-serif: 'Lora Variable', Georgia, serif;
+
+  /* Only for the logo. */
+  --color-brand: #0d2b26;
+  --color-gold: #d3ae68;
 
   --color-ink: #14223d;
   --color-body: #233352;

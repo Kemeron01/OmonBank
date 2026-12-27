@@ -1,7 +1,7 @@
 import { lazy } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { NotFoundPage } from '@/app/not-found-page'
-import { Logo } from '@/components/brand'
+import { Logo } from '@/components/logo'
 import { homeOf } from '@/components/layout/menu'
 import { Shell } from '@/components/layout/shell'
 import { Failure } from '@/components/ui/state'

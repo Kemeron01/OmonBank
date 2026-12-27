@@ -1,4 +1,5 @@
-import { brandGradient, Logo, Rings } from '@/components/brand'
+import { brandGradient, Rings } from '@/components/brand'
+import { Logo } from '@/components/logo'
 import { cn } from '@/lib/cn'
 import type { Bank } from '@/types/bank'
 
@@ -16,7 +17,7 @@ export function BankCard({ card, holder, className }: Props) {
       <Rings className="absolute inset-0 size-full" />
       <div className="relative flex h-full flex-col justify-between">
         <div className="flex items-center justify-between">
-          <Logo light small />
+          <Logo light size="small" />
           <span className="text-[11px] font-bold tracking-[0.11em] uppercase">{card?.type ?? 'debit'}</span>
         </div>
         <div className="space-y-3">
