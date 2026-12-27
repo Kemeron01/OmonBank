@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Деплой из staging нельзя обрывать на середине.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/staging' }}
 
 jobs:
   # В main можно сливать только ветку staging этого же репозитория.
@@ -103,9 +104,31 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # Собирает образы для сервера и проверяет, что сайт в них запускается.
+  images:
+    needs: detect
+    if: needs.detect.outputs.backend == 'true' && needs.detect.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DOMAIN: http://localhost
+      MYSQL_ROOT_PASSWORD: only-for-this-check
+      MYSQL_PASSWORD: only-for-this-check
+      ADMIN_EMAIL: admin@omonbank.example
+      ADMIN_PASSWORD: only-for-this-check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: shellcheck deployments/smoke.sh deployments/server/*.sh
+      - run: docker compose -f deployments/compose.yaml up -d --build --wait --wait-timeout 300
+      - run: deployments/smoke.sh http://localhost
+      - if: failure()
+        run: docker compose -f deployments/compose.yaml logs --tail 100
+
   # Единственная проверка, которую нужно сделать обязательной в правилах GitHub.
   ci-ok:
-    needs: [source-branch, detect, backend, frontend]
+    needs: [source-branch, detect, backend, frontend, images]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -118,3 +141,28 @@ jobs:
             echo "::error::Есть непройденные проверки"
             exit 1
           fi
+
+  # После зелёных проверок ставит staging на сервер. Пока в настройках GitHub
+  # нет переменной DEPLOY_DOMAIN, эта часть пропускается.
+  deploy:
+    needs: ci-ok
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging' && vars.DEPLOY_DOMAIN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOMAIN: ${{ vars.DEPLOY_DOMAIN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Update the server
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 "deploy@$DOMAIN" "$GITHUB_SHA"
+      - run: deployments/smoke.sh "https://$DOMAIN"
