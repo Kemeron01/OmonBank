@@ -55,10 +55,6 @@ export function AuthLayout({ kind, title, wide, children }: { kind: 'login' | 'r
             </ul>
             {kind === 'login' && <BankCard holder="Omon customer" className="max-w-[328px] animate-in border delay-300 duration-500 ease-out fill-mode-backwards fade-in-0 slide-in-from-bottom-3 border-white/25 shadow-dialog max-[900px]:hidden [@media(max-height:820px)]:hidden" />}
           </div>
-          <p className="flex items-center gap-2 text-[13px] text-white/85">
-            <IconShieldCheck className="size-4" aria-hidden />
-            Student project. This is not a real bank.
-          </p>
         </div>
       </aside>
 
@@ -68,7 +64,6 @@ export function AuthLayout({ kind, title, wide, children }: { kind: 'login' | 'r
           <h1 className="text-[32px] leading-[42px] font-bold tracking-[-0.03em]">{title}</h1>
           {children}
         </div>
-        <p className="text-[13px] text-muted lg:hidden">Student project. This is not a real bank.</p>
       </main>
     </div>
   )

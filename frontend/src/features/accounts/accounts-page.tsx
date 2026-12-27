@@ -8,7 +8,7 @@ import { Status } from '@/components/ui/status'
 import { Tile } from '@/components/ui/tile'
 import { currencyLook, useAccounts } from '@/features/accounts/account'
 import { cn } from '@/lib/cn'
-import { formatAmount, formatMoney, label, shortAccount } from '@/lib/format'
+import { formatAccount, formatAmount, formatMoney, label, shortAccount } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function AccountsPage() {
@@ -48,7 +48,7 @@ function AccountCard({ account }: { account: Bank['Account'] }) {
         <Tile {...currencyLook(currency)} />
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">{label(account.type)} account</h2>
-          <div className="text-[13px] leading-[18px] text-muted" title={no}>{currency} {shortAccount(no)}</div>
+          <div className="text-[13px] leading-[18px] text-muted" title={formatAccount(no)}>{currency} {shortAccount(no)}</div>
         </div>
         <Status value={account.status} />
       </div>
@@ -69,7 +69,7 @@ function AccountCard({ account }: { account: Bank['Account'] }) {
         </div>
       </dl>
       <div className="text-[13px] text-muted">
-        Account number <span className="font-semibold text-body tabular-nums select-all">{no}</span>
+        Account number <span className="font-semibold text-body tabular-nums select-all">{formatAccount(no)}</span>
       </div>
       <div className="mt-auto grid grid-cols-2 gap-2.5 border-t pt-4 sm:grid-cols-3">
         {account.status === 'active' && (

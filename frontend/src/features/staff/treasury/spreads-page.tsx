@@ -1,5 +1,6 @@
 import { IconCheck, IconPercentage, IconPlus } from '@tabler/icons-react'
 import { useState } from 'react'
+import { DateField } from '@/components/ui/date-field'
 import { Page } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
 import { Card, Columns } from '@/components/ui/card'
@@ -11,7 +12,7 @@ import { Table } from '@/components/ui/table'
 import { spreadStates } from '@/features/staff/treasury/spread'
 import { api } from '@/lib/api'
 import { useAction, useApi } from '@/lib/data'
-import { formatDateTime, formatPercent } from '@/lib/format'
+import { formatDateTime, formatPercent, today } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function SpreadsPage() {
@@ -43,13 +44,16 @@ export function SpreadsPage() {
   )
 }
 
+const maskTime = (text: string) => text.replace(/\D/g, '').slice(0, 4).replace(/^(\d{2})(?=\d)/, '$1:')
+
 function AddSpread() {
   const [buy, setBuy] = useState('')
   const [sell, setSell] = useState('')
   const [from, setFrom] = useState('')
+  const [time, setTime] = useState('')
   const save = useAction(
-    () => api('/staff/spreads', { method: 'POST', body: { buy_spread: buy.trim(), sell_spread: sell.trim(), valid_from: (from ? new Date(from) : new Date()).toISOString().replace(/\.\d+Z$/, 'Z') } satisfies Bank['SpreadCreate'] }),
-    { success: 'The spread is saved.', onDone: () => { setBuy(''); setSell(''); setFrom('') } },
+    () => api('/staff/spreads', { method: 'POST', body: { buy_spread: buy.trim(), sell_spread: sell.trim(), valid_from: (from ? new Date(`${from}T${time || '00:00'}`) : new Date()).toISOString().replace(/\.\d+Z$/, 'Z') } satisfies Bank['SpreadCreate'] }),
+    { success: 'The spread is saved.', onDone: () => { setBuy(''); setSell(''); setFrom(''); setTime('') } },
   )
   return (
     <Card title="New spread" icon={IconPlus}>
@@ -58,7 +62,10 @@ function AddSpread() {
           <Field label="Buy" required inputMode="decimal" pattern="\d{1,2}(\.\d{1,4})?" suffix="%" value={buy} onChange={setBuy} error={save.fields.buy_spread} />
           <Field label="Sell" required inputMode="decimal" pattern="\d{1,2}(\.\d{1,4})?" suffix="%" value={sell} onChange={setSell} error={save.fields.sell_spread} />
         </Pair>
-        <Field label="Valid from" type="datetime-local" hint="Leave it empty to start now." value={from} onChange={setFrom} error={save.fields.valid_from} />
+        <Pair>
+          <DateField label="Valid from" min={today()} hint="Leave it empty to start now." value={from} onChange={setFrom} error={save.fields.valid_from} />
+          <Field label="Time" disabled={!from} inputMode="numeric" placeholder="00:00" pattern="([01]\d|2[0-3]):[0-5]\d" mask={maskTime} value={time} onChange={setTime} />
+        </Pair>
         <Button type="submit" full busy={save.isPending}><IconCheck />Save spread</Button>
       </form>
     </Card>

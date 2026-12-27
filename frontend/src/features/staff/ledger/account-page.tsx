@@ -14,7 +14,7 @@ import { PagedList } from '@/features/staff/list'
 import { OpenLink } from '@/features/staff/open-link'
 import { api, ApiError } from '@/lib/api'
 import { useAction, useApi, useOnceKey } from '@/lib/data'
-import { formatAmount, formatDate, formatMoney, label, parseMoney } from '@/lib/format'
+import { formatAccount, formatAmount, formatDate, formatMoney, label, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank, Page as PageOf } from '@/types/bank'
 
 type Account = Bank['AccountForStaff']
@@ -24,7 +24,7 @@ export function StaffAccountPage() {
   // The API has no request for one account, so take it from the accounts of the customer.
   const accounts = useApi<PageOf<Account>>(`/staff/accounts?customer_id=${customer}&limit=100`)
   return (
-    <Page title="Account" text={no} back="/staff/accounts">
+    <Page title="Account" text={formatAccount(no!)} back="/staff/accounts">
       <Loaded query={accounts} lines={6}>
         {(page) => {
           const account = page.items.find((item) => item.account_no === no)
@@ -80,7 +80,7 @@ function Deposit({ account }: { account: Account }) {
   return (
     <Card title="Put money on the account" icon={IconPlus}>
       <form className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); if (amount) deposit.mutate({ amount, description: description.trim() }) }}>
-        <Field label="Amount" required inputMode="decimal" placeholder="0.00" suffix={account.currency_code} value={text} onChange={setText} error={deposit.fields.amount} />
+        <Field label="Amount" required inputMode="decimal" mask={maskAmount} placeholder="0.00" suffix={account.currency_code} value={text} onChange={setText} error={deposit.fields.amount} />
         <Field label="Description" maxLength={200} value={description} onChange={setDescription} error={deposit.fields.description} />
         <Button type="submit" full disabled={!amount || account.status !== 'active'} busy={deposit.isPending}><IconArrowDownLeft />Deposit{amount ? ` ${formatMoney(amount, account.currency_code)}` : ''}</Button>
       </form>

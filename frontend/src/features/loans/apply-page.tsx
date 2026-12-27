@@ -12,7 +12,7 @@ import { monthlyPayment, useTariffs } from '@/features/loans/loan'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { useAction } from '@/lib/data'
-import { formatAmount, formatMoney, formatPercent, parseMoney } from '@/lib/format'
+import { formatAmount, formatMoney, formatPercent, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function ApplyPage() {
@@ -67,7 +67,7 @@ function ApplyForm({ tariffs }: { tariffs: Bank['LoanTariff'][] }) {
       </Card>
       <Card title="Your request" icon={IconEdit}>
         <form className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); if (amount && account && monthly) send.mutate({ tariff_id: tariff.tariff_id, account_no: account.account_no, amount }) }}>
-          <Field label="Amount" required inputMode="decimal" placeholder="0.00" suffix={currency} value={text} onChange={setText} error={error} />
+          <Field label="Amount" required inputMode="decimal" mask={maskAmount} placeholder="0.00" suffix={currency} value={text} onChange={setText} error={error} />
           <SelectField label="Send the money to" value={account?.account_no ?? ''} onChange={setAccountNo} choices={fitting.map(accountChoice)} placeholder={`Open an account in ${currency} first`} error={send.fields.account_no} />
           <Actions>
             <Button variant="outline" onClick={() => void navigate('/loans')}><IconX />Cancel</Button>

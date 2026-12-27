@@ -8,7 +8,7 @@ import { Schedule } from '@/features/loans/schedule'
 import { LoanCustomer } from '@/features/staff/loans/staff-loans-page'
 import { OpenLink } from '@/features/staff/open-link'
 import { useApi } from '@/lib/data'
-import { formatDate, formatMoney } from '@/lib/format'
+import { formatAccount, formatDate, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function StaffLoanPage() {
@@ -27,7 +27,7 @@ export function StaffLoanPage() {
                     ['Borrowed', formatMoney(data.principal, data.currency_code)],
                     ['Remaining debt', formatMoney(data.remaining_debt, data.currency_code)],
                     ['Started', formatDate(data.start_date)],
-                    ['Account', data.account_no],
+                    ['Account', formatAccount(data.account_no)],
                     ['Application', <OpenLink key="application" to={`/staff/loan-applications/${data.loan_application_id}`} title={`No. ${data.loan_application_id}`} />],
                     ['Status', <Status key="status" value={data.status} />],
                   ]}

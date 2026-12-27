@@ -44,6 +44,11 @@
     /* "duration-200" of an animation must not turn on transitions of every property. */
     transition-property: none;
   }
+  /* The page stays still when somebody pulls it past the end. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
   body {
     background: var(--color-canvas);
     color: var(--color-ink);

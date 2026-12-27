@@ -12,7 +12,7 @@ import { Loaded } from '@/components/ui/state'
 import { Status } from '@/components/ui/status'
 import { limitNames, limitOrder, useCardStatus } from '@/features/cards/card'
 import { useApi } from '@/lib/data'
-import { formatAmount, formatDate, label } from '@/lib/format'
+import { formatAccount, formatAmount, formatDate, label } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function StaffCardPage() {
@@ -33,7 +33,7 @@ function CardView({ card }: { card: Bank['Card'] }) {
         <>
           <Card>
             <BankCard card={card} className="max-w-none" />
-            <Facts rows={[['Status', <Status key="status" value={card.status} />], ['Form', label(card.form)], ['Type', label(card.type)], ['Account', card.account_no], ['Expires', formatDate(card.expiry_date).slice(3)]]} />
+            <Facts rows={[['Status', <Status key="status" value={card.status} />], ['Form', label(card.form)], ['Type', label(card.type)], ['Account', formatAccount(card.account_no)], ['Expires', formatDate(card.expiry_date).slice(3)]]} />
           </Card>
           <Note kind="warning" title="A blocked card stays blocked">A customer cannot unfreeze a card that the bank froze.</Note>
         </>

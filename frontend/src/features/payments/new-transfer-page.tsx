@@ -11,7 +11,7 @@ import { Steps } from '@/components/ui/steps'
 import { Tile } from '@/components/ui/tile'
 import { accountChoice, accountName, useAccounts } from '@/features/accounts/account'
 import { useQuote, useSendPayment } from '@/features/payments/payment'
-import { formatAmount, formatMoney, formatRate, parseMoney } from '@/lib/format'
+import { formatAccount, formatAmount, formatMoney, formatRate, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 const steps = ['Transfer details', 'Review', 'Receipt']
@@ -42,7 +42,7 @@ function Transfer({ accounts }: { accounts: Bank['Account'][] }) {
   const [step, setStep] = useState(0)
   const [fromNo, setFromNo] = useState(params.get('from') ?? '')
   const [type, setType] = useState<Bank['PaymentRequest']['type']>('inner')
-  const [to, setTo] = useState(params.get('to') ?? '')
+  const [to, setTo] = useState(formatAccount(params.get('to') ?? ''))
   const [bankName, setBankName] = useState('')
   const [amountText, setAmountText] = useState(params.get('amount') ?? '')
   const [purpose, setPurpose] = useState('')
@@ -76,7 +76,7 @@ function Transfer({ accounts }: { accounts: Bank['Account'][] }) {
             <Button variant="link" onClick={() => setStep(0)}><IconArrowLeft />Edit details</Button>
           </div>
           <div className="rounded-xl bg-canvas px-4">
-            <Item lead={<Tile icon={inner ? IconWallet : IconWorld} tone="violet" round />} title={<span className="tabular-nums">{toNo}</span>} text={inner ? 'Inside OmonBank' : bankName} />
+            <Item lead={<Tile icon={inner ? IconWallet : IconWorld} tone="violet" round />} title={<span className="tabular-nums">{formatAccount(toNo)}</span>} text={inner ? 'Inside OmonBank' : bankName} />
           </div>
           <Facts
             rows={[
@@ -128,8 +128,8 @@ function Transfer({ accounts }: { accounts: Bank['Account'][] }) {
             <SelectField label="From" value={from.account_no} onChange={setFromNo} choices={accounts.map(accountChoice)} />
             <Options label="Where to" value={type} onChange={setType} options={[{ value: 'inner', title: 'To an OmonBank account', text: 'Any currency', icon: IconWallet }, { value: 'outer', title: 'To another bank', text: 'Same currency only', icon: IconWorld }]} />
             {!inner && <div className="animate-in duration-200 ease-out fade-in-0 slide-in-from-top-1"><Field label="Bank name" required maxLength={100} icon={IconBuildingBank} value={bankName} onChange={setBankName} error={problems.bank_name} /></div>}
-            <Field label="Account number" required inputMode={inner ? 'numeric' : 'text'} minLength={inner ? 20 : 8} maxLength={42} icon={IconWallet} value={to} onChange={setTo} error={problems.to_account_no ?? (quote.error && quote.error.status !== 422 && quote.error.status !== 404 ? quote.error.message : undefined)} />
-            <Field label="Amount" required inputMode="decimal" placeholder="0.00" suffix={currency} value={amountText} onChange={setAmountText} error={problems.amount} />
+            <Field label="Account number" required inputMode={inner ? 'numeric' : 'text'} minLength={inner ? 24 : 9} maxLength={inner ? 24 : 42} placeholder={inner ? '2020 8000 …' : undefined} mask={formatAccount} icon={IconWallet} value={to} onChange={setTo} error={problems.to_account_no ?? (quote.error && quote.error.status !== 422 && quote.error.status !== 404 ? quote.error.message : undefined)} />
+            <Field label="Amount" required inputMode="decimal" mask={maskAmount} placeholder="0.00" suffix={currency} value={amountText} onChange={setAmountText} error={problems.amount} />
             <Field label="Purpose" maxLength={200} icon={IconEdit} placeholder="Optional" value={purpose} onChange={setPurpose} error={problems.purpose} />
             <Actions>
               <Button variant="outline" onClick={() => void navigate('/transfers')}><IconX />Cancel</Button>

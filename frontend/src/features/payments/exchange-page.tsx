@@ -10,7 +10,7 @@ import { Empty, Loaded } from '@/components/ui/state'
 import { accountChoice, accountName, useAccounts } from '@/features/accounts/account'
 import { useQuote, useSendPayment } from '@/features/payments/payment'
 import { RatesCard } from '@/features/payments/rates-card'
-import { formatAmount, formatMoney, formatRate, parseMoney } from '@/lib/format'
+import { formatAmount, formatMoney, formatRate, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 /** An exchange is a transfer between two own accounts in different currencies. */
@@ -83,7 +83,7 @@ function Calculator({ accounts }: { accounts: Bank['Account'][] }) {
   return (
     <Card key="edit" title="Currency calculator" icon={IconArrowsExchange} className="animate-in duration-200 ease-out fade-in-0">
       <form className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); if (gets !== undefined && !tooMuch) setReview(true) }}>
-        <Field label="You pay" required inputMode="decimal" placeholder="0.00" suffix={from.currency_code} value={text} onChange={setText} error={error} />
+        <Field label="You pay" required inputMode="decimal" mask={maskAmount} placeholder="0.00" suffix={from.currency_code} value={text} onChange={setText} error={error} />
         <SelectField label="From account" value={from.account_no} onChange={setFromNo} choices={accounts.map(accountChoice)} />
         <div className="flex items-center gap-4">
           <span className="h-px flex-1 bg-line" />

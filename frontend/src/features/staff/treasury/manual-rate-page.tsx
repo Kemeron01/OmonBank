@@ -8,7 +8,7 @@ import { Actions, Field, Pair, SelectField } from '@/components/ui/field'
 import { Note } from '@/components/ui/note'
 import { api } from '@/lib/api'
 import { useAction, useApi } from '@/lib/data'
-import { formatRate } from '@/lib/format'
+import { formatRate, maskAmount } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 const LOCAL = 'UZS'
@@ -44,8 +44,8 @@ export function ManualRatePage() {
           <form className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); if (ready) send.mutate({ base_currency: currency, quote_currency: LOCAL, buy_rate: clean(buy), sell_rate: clean(sell) }) }}>
             <SelectField label="Currency" value={currency} onChange={setCurrency} choices={(currencies.data ?? []).filter((item) => item.currency_code !== LOCAL).map((item) => ({ value: item.currency_code, title: `${item.currency_code}, ${item.name}` }))} />
             <Pair>
-              <Field label="Bank buys" required inputMode="decimal" suffix={LOCAL} value={buy} onChange={setBuy} error={send.fields.buy_rate} />
-              <Field label="Bank sells" required inputMode="decimal" suffix={LOCAL} value={sell} onChange={setSell} error={send.fields.sell_rate} />
+              <Field label="Bank buys" required inputMode="decimal" mask={maskAmount} suffix={LOCAL} value={buy} onChange={setBuy} error={send.fields.buy_rate} />
+              <Field label="Bank sells" required inputMode="decimal" mask={maskAmount} suffix={LOCAL} value={sell} onChange={setSell} error={send.fields.sell_rate} />
             </Pair>
             <Actions>
               <Button variant="outline" onClick={() => void navigate('/staff/rates')}><IconX />Cancel</Button>

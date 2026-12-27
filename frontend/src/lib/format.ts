@@ -52,6 +52,49 @@ export function today() {
   return new Date().toLocaleDateString('sv')
 }
 
+const inFours = (text: string) => text.replace(/(.{4})(?=.)/g, '$1 ')
+
+/** "20208000100000014821" -> "2020 8000 1000 0001 4821" */
+export function formatAccount(no: string) {
+  return inFours(no.replace(/[^\p{L}\d]/gu, '').toUpperCase())
+}
+
+/** "+998901234567" -> "+998 90 123 45 67", numbers of other countries go in groups of three. */
+export function formatPhone(phone: string) {
+  const digits = phone.replace(/\D/g, '').slice(0, 15)
+  const inGroups = (text: string, sizes: number[]) => {
+    let start = 0
+    return [...sizes.map((size) => text.slice(start, (start += size))), text.slice(start)].filter(Boolean).join(' ')
+  }
+  if (digits.startsWith('998')) return `+${inGroups(digits, [3, 2, 3, 2, 2])}`
+  if (phone.trimStart().startsWith('+')) return `+${inGroups(digits, [3, 3, 3, 3])}`
+  return inGroups(digits, [2, 3, 2, 2])
+}
+
+/** "+998 90 123 45 67" -> "+998901234567". Nine digits without a code are a number in Uzbekistan. */
+export function plainPhone(phone: string) {
+  const digits = phone.replace(/\D/g, '')
+  if (!digits) return ''
+  return `+${digits.length === 9 && !phone.includes('+') ? '998' : ''}${digits}`
+}
+
+/** "AB1234567" -> "AB 1234567" */
+export function formatDocument(no: string) {
+  return no.toUpperCase().replace(/[^A-Z0-9-]/g, '').replace(/^([A-Z]+)(?=\d)/, '$1 ')
+}
+
+/** "305418227" -> "305 418 227" */
+export function formatRegistration(no: string) {
+  const text = no.replace(/\s/g, '')
+  return /^\d+$/.test(text) ? text.replace(/(.{3})(?=.)/g, '$1 ') : no
+}
+
+/** Adds commas while a sum is typed: "1250000.5" -> "1,250,000.5" */
+export function maskAmount(text: string) {
+  const [units, ...rest] = text.replace(/[^\d.]/g, '').split('.')
+  return units.replace(/\B(?=(\d{3})+$)/g, ',') + (rest.length ? `.${rest.join('')}` : '')
+}
+
 /** "20208000100000014821" -> "•• 4821" */
 export function shortAccount(no: string) {
   return `•• ${no.slice(-4)}`

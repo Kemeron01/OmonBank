@@ -8,7 +8,7 @@ import { Tile } from '@/components/ui/tile'
 import { PagedList } from '@/features/staff/list'
 import { OpenLink } from '@/features/staff/open-link'
 import { useApi } from '@/lib/data'
-import { formatDateTime, formatMoney } from '@/lib/format'
+import { formatAccount, formatDateTime, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function StaffPaymentsPage() {
@@ -24,7 +24,7 @@ export function StaffPaymentsPage() {
         rowKey={(row) => row.payment_id}
         columns={[
           { title: 'Payment', cell: (row) => <Lead icon={<Tile icon={row.type === 'outer' ? IconWorld : IconArrowUpRight} tone={row.type === 'outer' ? 'blue' : 'violet'} />} title={row.purpose || row.bank_name || 'Transfer'} text={`${row.bank_name ?? 'Inside OmonBank'} • No. ${row.payment_id}`} /> },
-          { title: 'From and to', cell: (row) => <span className="block tabular-nums"><span className="block">{row.from_account_no}</span><span className="block text-muted">{row.to_account_no}</span></span> },
+          { title: 'From and to', cell: (row) => <span className="block tabular-nums"><span className="block">{formatAccount(row.from_account_no)}</span><span className="block text-muted">{formatAccount(row.to_account_no)}</span></span> },
           { title: 'Date', cell: (row) => formatDateTime(row.created_at) },
           { title: 'Status', cell: (row) => <Status value={row.status} /> },
           { title: 'Amount', right: true, cell: (row) => <PaymentAmount payment={row} /> },

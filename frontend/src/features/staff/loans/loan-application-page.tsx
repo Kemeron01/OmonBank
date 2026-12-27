@@ -15,7 +15,7 @@ import { useCustomer } from '@/features/staff/customers/use-customer'
 import { OpenLink } from '@/features/staff/open-link'
 import { api } from '@/lib/api'
 import { useAction, useApi } from '@/lib/data'
-import { formatDateTime, formatMoney } from '@/lib/format'
+import { formatAccount, formatDateTime, formatMoney } from '@/lib/format'
 import type { Bank, Page as PageOf } from '@/types/bank'
 
 export function LoanApplicationPage() {
@@ -64,7 +64,7 @@ function Decision({ application }: { application: Bank['LoanApplication'] }) {
               ['Amount', formatMoney(application.amount, currency)],
               ['Tariff', tariffText(tariff)],
               ...(tariff ? [['Monthly payment', formatMoney(monthlyPayment(application.amount, tariff), currency)] as [string, string]] : []),
-              ['Send the money to', application.account_no],
+              ['Send the money to', formatAccount(application.account_no)],
               ['Sent', formatDateTime(application.submitted_at)],
               ...(application.decision_date ? [['Decided', formatDateTime(application.decision_date)] as [string, string]] : []),
               ...(application.loan_id ? [['Loan', <OpenLink key="loan" to={`/staff/loans/${application.loan_id}`} title={`No. ${application.loan_id}`} />] as [string, ReactNode]] : []),

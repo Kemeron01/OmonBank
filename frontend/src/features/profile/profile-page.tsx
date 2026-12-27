@@ -1,6 +1,7 @@
 import { IconArrowRight, IconEdit, IconFileDescription, IconFilePlus, IconPlus, IconSend, IconUser, IconUsersGroup } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { DateField } from '@/components/ui/date-field'
 import { Page } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
 import { Card, Columns, Facts, Item, List } from '@/components/ui/card'
@@ -13,7 +14,7 @@ import { Avatar, Tile } from '@/components/ui/tile'
 import { documentNames, firstSteps, nameOf } from '@/features/profile/customer'
 import { api } from '@/lib/api'
 import { useAction, useApi } from '@/lib/data'
-import { formatDate, formatDateTime, label, today } from '@/lib/format'
+import { formatDate, formatDateTime, formatDocument, formatPhone, formatRegistration, label, today } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 export function ProfilePage() {
@@ -49,7 +50,7 @@ function Profile({ customer }: { customer: Bank['Customer'] }) {
               </Card>
             )}
             <Card title="Contacts" icon={IconUser}>
-              <Facts rows={[['Email', customer.email], ['Phone', customer.phones.join(', ')], ['Address', `${customer.address.street}, ${customer.address.city}, ${customer.address.zip}`]]} />
+              <Facts rows={[['Email', customer.email], ['Phone', customer.phones.map(formatPhone).join(', ')], ['Address', `${customer.address.street}, ${customer.address.city}, ${customer.address.zip}`]]} />
               <Button asChild variant="outline" className="self-start"><Link to="/profile/contacts"><IconEdit />Change contacts</Link></Button>
             </Card>
           </>
@@ -59,7 +60,7 @@ function Profile({ customer }: { customer: Bank['Customer'] }) {
           <Item
             lead={<Avatar name={nameOf(customer)} large />}
             title={nameOf(customer)}
-            text={customer.type === 'individual' ? `Individual • Born ${formatDate(customer.birth_date!)}` : `Company • Registration number ${customer.registration_no}`}
+            text={customer.type === 'individual' ? `Individual • Born ${formatDate(customer.birth_date!)}` : `Company • Registration number ${formatRegistration(customer.registration_no!)}`}
           >
             {waiting ? <Status value="submitted" text="In review" /> : <Status value={customer.status} text={customer.status === 'pending' ? 'Not verified' : undefined} />}
           </Item>
@@ -87,7 +88,7 @@ function Profile({ customer }: { customer: Bank['Customer'] }) {
                   {list.map((document) => {
                     const valid = document.expiry_date > today()
                     return (
-                      <Item key={document.document_no} lead={<Tile icon={IconFileDescription} tone={valid ? 'gray' : 'red'} />} title={documentNames[document.type]} text={`${document.document_no} • ${valid ? 'Valid until' : 'Expired'} ${formatDate(document.expiry_date)}`}>
+                      <Item key={document.document_no} lead={<Tile icon={IconFileDescription} tone={valid ? 'gray' : 'red'} />} title={documentNames[document.type]} text={`${formatDocument(document.document_no)} • ${valid ? 'Valid until' : 'Expired'} ${formatDate(document.expiry_date)}`}>
                         {!valid && <Status value="expired" />}
                       </Item>
                     )
@@ -131,9 +132,9 @@ function AddDocument({ type }: { type: Bank['CustomerType'] }) {
       <form className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); add.mutate() }}>
         <Pair>
           <SelectField label="Document type" value={kind} onChange={(value) => setKind(value as typeof kind)} choices={kinds.map((value) => ({ value, title: documentNames[value] }))} error={add.fields.type} />
-          <Field label="Document number" required placeholder="AB1234567" value={number} onChange={setNumber} error={add.fields.document_no} />
+          <Field label="Document number" required placeholder="AB 1234567" mask={formatDocument} value={number} onChange={setNumber} error={add.fields.document_no} />
         </Pair>
-        <Field label="Expiry date" type="date" required min={today()} value={expiry} onChange={setExpiry} error={add.fields.expiry_date} />
+        <DateField label="Expiry date" required min={today()} value={expiry} onChange={setExpiry} error={add.fields.expiry_date} />
         <Button type="submit" variant="soft" className="self-start" busy={add.isPending}><IconFilePlus />Add document</Button>
       </form>
     </Card>

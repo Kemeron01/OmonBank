@@ -13,7 +13,7 @@ import { documentNames, nameOf } from '@/features/profile/customer'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { useAction, useApi } from '@/lib/data'
-import { formatDate, formatDateTime, label, today } from '@/lib/format'
+import { formatDate, formatDateTime, formatDocument, formatPhone, formatRegistration, label, today } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 type Details = Bank['ApplicationDetails']
@@ -49,9 +49,9 @@ function CustomerData({ details: { application, customer, documents } }: { detai
         <div className="border-t pt-2">
           <Facts
             rows={[
-              person ? ['Birth date', formatDate(customer.birth_date!)] : ['Registration number', customer.registration_no],
+              person ? ['Birth date', formatDate(customer.birth_date!)] : ['Registration number', formatRegistration(customer.registration_no!)],
               ['Email', customer.email],
-              ['Phone', customer.phones.join(', ')],
+              ['Phone', customer.phones.map(formatPhone).join(', ')],
               ['Address', `${customer.address.street}, ${customer.address.city}, ${customer.address.zip}`],
               ['Application', `No. ${application.application_id}, ${label(application.channel)}, ${formatDateTime(application.submitted_at)}`],
             ]}
@@ -66,7 +66,7 @@ function CustomerData({ details: { application, customer, documents } }: { detai
           {documents.map((document) => {
             const valid = document.expiry_date > today()
             return (
-              <Item key={document.document_no} lead={<Tile icon={IconFileDescription} tone="gray" />} title={documentNames[document.type]} text={`${document.document_no} • ${valid ? 'Valid until' : 'Expired'} ${formatDate(document.expiry_date)}`}>
+              <Item key={document.document_no} lead={<Tile icon={IconFileDescription} tone="gray" />} title={documentNames[document.type]} text={`${formatDocument(document.document_no)} • ${valid ? 'Valid until' : 'Expired'} ${formatDate(document.expiry_date)}`}>
                 {!valid && <Status value="expired" />}
               </Item>
             )

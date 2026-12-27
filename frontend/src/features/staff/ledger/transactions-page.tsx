@@ -1,7 +1,8 @@
 import { IconHistory } from '@tabler/icons-react'
 import { useState } from 'react'
+import { DateField } from '@/components/ui/date-field'
 import { Page } from '@/components/layout/page'
-import { Field, SelectField } from '@/components/ui/field'
+import { SelectField } from '@/components/ui/field'
 import { Filter } from '@/components/ui/filter'
 import { transactionTypes } from '@/features/accounts/transaction-look'
 import { transactionColumns } from '@/features/staff/ledger/transaction-columns'
@@ -18,8 +19,8 @@ export function StaffTransactionsPage() {
     <Page title="Transactions" text="Every movement of money in the bank.">
       <div className="grid items-start gap-4 md:grid-cols-3">
         <SelectField label="Type" value={type} onChange={setType} choices={[{ value: 'all', title: 'All types' }, ...transactionTypes]} />
-        <Field label="From" type="date" value={from} max={to || undefined} onChange={setFrom} />
-        <Field label="To" type="date" value={to} min={from || undefined} onChange={setTo} />
+        <DateField label="From" value={from} max={to || undefined} onChange={setFrom} />
+        <DateField label="To" value={to} min={from || undefined} onChange={setTo} />
       </div>
       <Filter value={status} onChange={setStatus} options={[{ value: '', title: 'All' }, { value: 'completed', title: 'Completed' }, { value: 'held', title: 'On hold' }, { value: 'cancelled', title: 'Cancelled' }]} />
       <PagedList<Bank['TransactionForStaff']>
