@@ -30,7 +30,8 @@ test('a repayment shows how the bank divided the money', async () => {
     'POST /me/loans/5/payments': { transaction_id: '44', late_fee_paid: 50, interest_paid: 30, principal_paid: 40, remaining_debt: 180 },
   })
   open('/loans/5/repay')
-  fireEvent.click(await screen.findByRole('button', { name: 'Repay 1.20 UZS' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Repay 1.20 UZS' })).toBeEnabled())
+  fireEvent.click(screen.getByRole('button', { name: 'Repay 1.20 UZS' }))
   expect(await screen.findByText('The payment is received')).toBeInTheDocument()
   expect(screen.getByText('1.80 UZS')).toBeInTheDocument()
   const call = calls.find((item) => item.request === 'POST /me/loans/5/payments')
