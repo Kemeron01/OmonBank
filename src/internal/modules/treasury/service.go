@@ -242,7 +242,7 @@ func (s *Service) Override(ctx context.Context, employeeID int64, r Rate) (rec R
 	}
 	f.Check(r.Base != local && r.Quote == local, "quote_currency", "Rates are quoted in "+local+".")
 	f.Check(r.Buy > 0, "buy_rate", "Must be greater than 0.")
-	f.Check(r.Sell >= r.Buy, "sell_rate", "Must not be lower than buy_rate.")
+	f.Check(r.Sell >= r.Buy, "sell_rate", "Must not be lower than the buying rate.")
 	if err := f.Err(); err != nil {
 		return rec, err
 	}

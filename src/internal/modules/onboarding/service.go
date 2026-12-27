@@ -108,9 +108,9 @@ func (s *Service) AddDocument(ctx context.Context, customerID int64, d Document)
 	f := httpx.Fields{}
 	f.Check(documentNo.MatchString(d.Number), "document_no", "Must have from 4 to 30 letters and digits.")
 	if c.Type == Corporate {
-		f.Check(d.Type == CompanyCertificate, "type", "A company needs a company_certificate.")
+		f.Check(d.Type == CompanyCertificate, "type", "A company needs a company certificate.")
 	} else {
-		f.Check(httpx.In(d.Type, Passport, IDCard), "type", "Must be a passport or an id_card.")
+		f.Check(httpx.In(d.Type, Passport, IDCard), "type", "Must be a passport or an ID card.")
 	}
 	f.Check(d.ExpiryDate.After(s.today()), "expiry_date", "The document has expired.")
 	if err := f.Err(); err != nil {
