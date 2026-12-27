@@ -1,11 +1,11 @@
 import { useId } from 'react'
 import { cn } from '@/lib/cn'
 
-/** The gate from the logo with every line. Use it from 56px, smaller lines run together. */
-function Gate({ className }: { className?: string }) {
+/** The gate from the logo with every line. Smaller than 44px the lines run together. */
+function Gate({ className, line = 5 }: { className?: string; line?: number }) {
   const half = useId()
   return (
-    <svg viewBox="0 0 340 394" fill="none" stroke="currentColor" strokeWidth={5} className={className} aria-hidden>
+    <svg viewBox="0 0 340 394" fill="none" stroke="currentColor" strokeWidth={line} className={className} aria-hidden>
       <path d="M100 378H13.5V15.5H326.5V378H240L210.5 356.5H197.5V283C197.5 270 190 265 184.5 262L170 254L155.5 262C150 265 142.5 270 142.5 283V356.5H129.5Z" />
       <path d="M84.5 378V87.5H255.5V378" />
       {/* The gate is symmetric: this is the left half, the right one is its mirror. */}
@@ -21,7 +21,7 @@ function Gate({ className }: { className?: string }) {
   )
 }
 
-/** The same gate for small sizes: only the frame, the arch and the door. public/favicon.svg repeats it. */
+/** The same gate for the bank card: only the frame, the arch and the door. public/favicon.svg repeats it. */
 function SmallGate({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 26 30" fill="none" stroke="currentColor" strokeWidth={1.7} className={className} aria-hidden>
@@ -39,10 +39,10 @@ interface Props {
 
 export function Logo({ light, size = 'normal' }: Props) {
   const small = size === 'small'
-  const gate = size === 'full' ? <Gate className="h-[84px]" /> : <SmallGate className={small ? 'h-6' : 'h-[26px]'} />
+  const gate = small ? <SmallGate className="h-6" /> : size === 'full' ? <Gate className="h-[84px]" /> : <Gate className="h-[46px]" line={6} />
   return (
     <span className={cn('inline-flex items-center font-serif leading-none font-medium', small ? 'gap-2 text-[17px]' : 'gap-2.5 text-2xl', size === 'full' && 'gap-5 text-[38px]', light ? 'text-gold' : 'text-brand')}>
-      {light ? gate : <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-brand text-gold">{gate}</span>}
+      {light ? gate : <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-brand text-gold">{gate}</span>}
       {size === 'full' ? (
         <span>
           OmonBank
