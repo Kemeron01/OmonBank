@@ -34,6 +34,7 @@ export function useSignOut() {
       }
     }
     // The next person on this computer must not see the old data.
+    toast.dismiss()
     client.clear()
     client.setQueryData(sessionKey, null)
     return true
