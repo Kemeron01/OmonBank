@@ -21,7 +21,7 @@ function Gate({ className, line = 5 }: { className?: string; line?: number }) {
   )
 }
 
-/** The same gate for the bank card: only the frame, the arch and the door. public/favicon.svg repeats it. */
+/** The same gate for the bank card: only the frame, the arch and the door. */
 function SmallGate({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 26 30" fill="none" stroke="currentColor" strokeWidth={1.7} className={className} aria-hidden>
