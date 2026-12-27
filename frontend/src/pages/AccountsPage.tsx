@@ -10,6 +10,9 @@ export function AccountsPage() {
   const [currency, setCurrency] = useState('USD')
   const [type, setType] = useState<'checking' | 'savings'>('checking')
   const [selectedNo, setSelectedNo] = useState<string | null>(null)
+  const [txTypeFilter, setTxTypeFilter] = useState('')
+  const [txFrom, setTxFrom] = useState('')
+  const [txTo, setTxTo] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -17,9 +20,14 @@ export function AccountsPage() {
   const currenciesQ = useQuery({ queryKey: ['currencies'], queryFn: () => apiFetch<Currency[]>('/currencies') })
 
   const activeAccountNo = selectedNo ?? accountsQ.data?.[0]?.account_no ?? null
+  const txParams = new URLSearchParams({ limit: '30' })
+  if (txTypeFilter) txParams.set('type', txTypeFilter)
+  if (txFrom) txParams.set('from', txFrom)
+  if (txTo) txParams.set('to', txTo)
+
   const txQ = useQuery({
-    queryKey: ['account-tx', activeAccountNo],
-    queryFn: () => apiFetch<Page<Transaction>>(`/me/accounts/${activeAccountNo}/transactions?limit=30`),
+    queryKey: ['account-tx', activeAccountNo, txTypeFilter, txFrom, txTo],
+    queryFn: () => apiFetch<Page<Transaction>>(`/me/accounts/${activeAccountNo}/transactions?${txParams.toString()}`),
     enabled: Boolean(activeAccountNo),
   })
 
@@ -127,6 +135,28 @@ export function AccountsPage() {
         <div className="card-title">
           <span>Transaction History {activeAccountNo ? `— ${activeAccountNo}` : ''}</span>
           <span className="text-muted" style={{ fontSize: '0.84rem' }}>{txQ.data?.total ?? 0} total</span>
+        </div>
+        <div className="form-row" style={{ marginBottom: 14 }}>
+          <div className="field">
+            <label htmlFor="txType">Type</label>
+            <select id="txType" value={txTypeFilter} onChange={(e) => setTxTypeFilter(e.target.value)}>
+              <option value="">All types</option>
+              <option value="deposit">Deposit</option>
+              <option value="inner">Inner transfer</option>
+              <option value="outer">Outer transfer</option>
+              <option value="card_payment">Card payment</option>
+              <option value="loan_disbursement">Loan disbursement</option>
+              <option value="loan_repayment">Loan repayment</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="txFrom">From Date</label>
+            <input id="txFrom" type="date" value={txFrom} onChange={(e) => setTxFrom(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="txTo">To Date</label>
+            <input id="txTo" type="date" value={txTo} onChange={(e) => setTxTo(e.target.value)} />
+          </div>
         </div>
         {!activeAccountNo ? (
           <div className="empty-state">Select an account to view its ledger transactions.</div>

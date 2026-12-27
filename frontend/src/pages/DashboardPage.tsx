@@ -10,38 +10,33 @@ export function DashboardPage() {
   const { session } = useAuth()
 
   if (session?.kind === 'employee') {
+    const modules = [
+      { to: '/staff/customers', title: 'Customers Directory', desc: 'Search individual & corporate profiles and risk ratings.' },
+      { to: '/staff/onboarding', title: 'Onboarding & Compliance', desc: 'Verify KYC/KYB, screen Sanctions & PEP, approve customers.' },
+      { to: '/staff/core-banking', title: 'Core Banking & Ledger', desc: 'Manage accounts, post cash deposits, inspect double-entry ledger.' },
+      { to: '/staff/payments', title: 'Payments & Settlement', desc: 'Monitor all inner and outer payment instructions.' },
+      { to: '/staff/monitoring', title: 'Fraud Monitoring', desc: 'Manage amount/velocity rules, fraud alerts & investigation cases.' },
+      { to: '/staff/cards', title: 'Cards Operations', desc: 'Approve card requests, control cards & simulate card purchases.' },
+      { to: '/staff/loans', title: 'Loans & Delinquency', desc: 'Configure tariffs, approve loans, track schedules & collections.' },
+      { to: '/staff/treasury', title: 'Treasury & FX Rates', desc: 'Refresh FX feeds, manage spreads, manual overrides & CFO approvals.' },
+      { to: '/staff/admin', title: 'Departments & Staff', desc: 'View all 8 bank departments and manage staff accounts.' },
+    ]
     return (
       <div className="stack">
         <div className="page-header">
           <div>
             <h1>OmonBank Staff Overview</h1>
-            <p>Signed in as {session.display_name} ({session.department ?? 'staff'})</p>
+            <p>Signed in as {session.display_name} ({session.department ?? 'staff'}) — All 8 Banking Departments</p>
           </div>
-          <Link to="/staff" className="btn btn-primary">Open Staff Console</Link>
+          <Link to="/staff/onboarding" className="btn btn-primary">Open Onboarding Queue</Link>
         </div>
         <div className="grid grid-3">
-          <div className="kpi">
-            <div className="kpi-label">Onboarding & KYC</div>
-            <div className="kpi-value">Review</div>
-            <div className="kpi-sub">Verify, screen & activate customers</div>
-          </div>
-          <div className="kpi">
-            <div className="kpi-label">Cards & Loans</div>
-            <div className="kpi-value">Approve</div>
-            <div className="kpi-sub">Process card and loan applications</div>
-          </div>
-          <div className="kpi">
-            <div className="kpi-label">Monitoring</div>
-            <div className="kpi-value">Alerts</div>
-            <div className="kpi-sub">Inspect flagged transactions</div>
-          </div>
-        </div>
-        <div className="card">
-          <div className="card-title">Quick Navigation</div>
-          <div className="row-actions">
-            <Link to="/staff" className="btn btn-primary">Go to Staff Console</Link>
-            <Link to="/rates" className="btn btn-secondary">View FX Rates</Link>
-          </div>
+          {modules.map((m) => (
+            <Link key={m.to} to={m.to} className="card" style={{ textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ fontWeight: 700, fontSize: '1.02rem', color: 'var(--navy)' }}>{m.title}</div>
+              <div className="text-muted" style={{ fontSize: '0.88rem' }}>{m.desc}</div>
+            </Link>
+          ))}
         </div>
       </div>
     )

@@ -2,8 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { apiFetch } from '@/lib/api'
-import { formatDate, formatMoney, parseApiError, toMinorUnits } from '@/lib/format'
-import type { Account, Card, CardLimit, CardRequest } from '@/types/bank'
+import { formatDate, formatDateTime, formatMoney, parseApiError, toMinorUnits } from '@/lib/format'
+import type { Account, Card, CardLimit, CardRequest, CardStatusRecord } from '@/types/bank'
 
 const LIMIT_TYPES: CardLimit['limit_type'][] = ['daily', 'monthly', 'online', 'international', 'atm']
 
@@ -24,6 +24,11 @@ export function CardsPage() {
 
   const selectedAccount = accountNo || accountsQ.data?.[0]?.account_no || ''
   const activeCard = cardsQ.data?.find((c) => c.card_id === selectedCardId) ?? cardsQ.data?.[0] ?? null
+  const historyQ = useQuery({
+    queryKey: ['card-history', activeCard?.card_id],
+    queryFn: () => apiFetch<CardStatusRecord[]>(`/me/cards/${activeCard!.card_id}/status-history`),
+    enabled: Boolean(activeCard?.card_id),
+  })
 
   const requestMut = useMutation({
     mutationFn: () =>
@@ -249,6 +254,30 @@ export function CardsPage() {
           </div>
         )}
       </section>
+
+      {activeCard && (
+        <section className="card">
+          <div className="card-title">Status History — {activeCard.masked_number}</div>
+          {(historyQ.data ?? []).length === 0 ? (
+            <div className="empty-state">No status changes recorded yet.</div>
+          ) : (
+            <div className="table-wrap">
+              <table className="table">
+                <thead><tr><th>Date</th><th>Status</th><th>Reason</th></tr></thead>
+                <tbody>
+                  {(historyQ.data ?? []).map((h, i) => (
+                    <tr key={`${h.changed_at}-${i}`}>
+                      <td>{formatDateTime(h.changed_at)}</td>
+                      <td><StatusBadge status={h.status} /></td>
+                      <td>{h.reason || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   )
 }

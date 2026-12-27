@@ -1,28 +1,47 @@
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { useAuth } from '@/lib/useAuth'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { useAuth } from '@/lib/useAuth'
 
-const customerLinks = [
+interface NavItem {
+  to: string
+  label: string
+  end?: boolean
+  depts?: string[]
+}
+
+const customerLinks: NavItem[] = [
   { to: '/', label: 'Overview', end: true },
-  { to: '/accounts', label: 'Accounts' },
-  { to: '/payments', label: 'Payments' },
+  { to: '/accounts', label: 'Accounts & Ledger' },
+  { to: '/payments', label: 'Payments & Transfers' },
   { to: '/cards', label: 'Cards' },
   { to: '/loans', label: 'Loans' },
   { to: '/rates', label: 'FX Rates' },
   { to: '/profile', label: 'Profile & KYC' },
 ]
 
-const staffLinks = [
-  { to: '/', label: 'Overview', end: true },
-  { to: '/staff', label: 'Staff Console' },
-  { to: '/rates', label: 'FX Rates' },
+const staffLinks: NavItem[] = [
+  { to: '/', label: 'Staff Overview', end: true },
+  { to: '/staff/customers', label: 'Customers Directory' },
+  { to: '/staff/onboarding', label: 'Onboarding & Compliance', depts: ['onboarding', 'compliance'] },
+  { to: '/staff/core-banking', label: 'Core Banking & Ledger', depts: ['core_banking', 'monitoring', 'payments'] },
+  { to: '/staff/payments', label: 'Payments & Settlement', depts: ['payments'] },
+  { to: '/staff/monitoring', label: 'Fraud Monitoring', depts: ['monitoring'] },
+  { to: '/staff/cards', label: 'Cards Operations', depts: ['cards', 'monitoring'] },
+  { to: '/staff/loans', label: 'Loans & Delinquency', depts: ['loans'] },
+  { to: '/staff/treasury', label: 'Treasury & FX Rates', depts: ['treasury'] },
+  { to: '/staff/admin', label: 'Departments & Staff', depts: ['admin'] },
+  { to: '/rates', label: 'Published FX Rates' },
 ]
 
 export function Layout() {
   const { session, logout } = useAuth()
   const navigate = useNavigate()
 
-  const links = session?.kind === 'employee' ? staffLinks : customerLinks
+  const dept = session?.department ?? ''
+  const links =
+    session?.kind === 'employee'
+      ? staffLinks.filter((item) => !item.depts || dept === 'admin' || item.depts.includes(dept))
+      : customerLinks
 
   async function handleLogout() {
     await logout()
@@ -38,7 +57,7 @@ export function Layout() {
         </NavLink>
 
         <nav className="nav-group" aria-label="Main navigation">
-          <div className="nav-label">{session?.kind === 'employee' ? 'Staff Portal' : 'Digital Banking'}</div>
+          <div className="nav-label">{session?.kind === 'employee' ? 'Bank Operations (8 Depts)' : 'Digital Banking'}</div>
           {links.map((item) => (
             <NavLink
               key={item.to}
