@@ -67,7 +67,7 @@ func (s *Service) AddTariff(ctx context.Context, t Tariff) (Tariff, error) {
 	f.Check(t.InterestRate <= 100*decimal.Scale, "interest_rate", "Must be from 0 to 100 percent.")
 	f.Check(t.MaxAmount >= minAmount && t.MaxAmount <= corebank.MaxAmount/1000, "max_amount", "Is too small or too large.")
 	f.Check(t.Term >= 1 && t.Term <= maxTerm, "term", "Must be from 1 to 360 months.")
-	f.Check(t.LateFee >= 0 && t.LateFee <= t.MaxAmount, "late_fee", "Must be from 0 to max_amount.")
+	f.Check(t.LateFee >= 0 && t.LateFee <= t.MaxAmount, "late_fee", "Must be from 0 to the maximum amount.")
 	if err = f.Err(); err == nil {
 		t.ID, err = s.repo.CreateTariff(ctx, t)
 	}
