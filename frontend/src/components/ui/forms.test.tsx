@@ -24,6 +24,21 @@ function Dates({ max }: { max?: string }) {
   return <><DateField label="Birth date" value={date} onChange={setDate} max={max} /><output>{date || 'none'}</output></>
 }
 
+test('an empty field says what is wrong until the text changes', () => {
+  function Form() {
+    const [name, setName] = useState('')
+    const [date, setDate] = useState('')
+    return <form><Field label="Name" required value={name} onChange={setName} /><DateField label="Day" required value={date} onChange={setDate} /></form>
+  }
+  const { container } = render(<Form />)
+  expect(container.querySelector('form')!.checkValidity()).toBe(false)
+  fireEvent.invalid(screen.getByLabelText('Name'))
+  fireEvent.invalid(screen.getByLabelText('Day'))
+  expect(screen.getAllByText('Fill in this field.')).toHaveLength(2)
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Aziz' } })
+  expect(screen.getAllByText('Fill in this field.')).toHaveLength(1)
+})
+
 test('a date can be typed and must exist', () => {
   render(<Dates max="2026-12-27" />)
   const field = screen.getByLabelText<HTMLInputElement>('Birth date')

@@ -22,6 +22,22 @@ test('the administrator sees every department and tabs inside it', async () => {
   for (const name of ['Onboarding', 'Compliance', 'Core Banking', 'Payments', 'Monitoring', 'Cards', 'Treasury', 'Employees']) expect(screen.getByRole('link', { name })).toBeInTheDocument()
 })
 
+test('a finished data check says that Compliance is next', async () => {
+  const details = { application: { application_id: '9', customer_id: '5', channel: 'web', submitted_at: '2026-12-26T09:04:00Z', status: 'submitted' }, customer: person, documents: [], verifications: [] as unknown[], compliance_check: null, screenings: [] }
+  serve({
+    'GET /auth/session': employee('admin'), 'GET /staff/registration-applications/9': () => structuredClone(details),
+    'POST /staff/registration-applications/9/verifications': (body: unknown) => { details.verifications.push({ verification_id: '1', verified_at: '2026-12-26T10:00:00Z', employee_id: '2', ...(body as object) }); return {} },
+  })
+  open('/staff/onboarding/9')
+  expect(await screen.findByText('Waits for a data check')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Passed' }))
+  expect(await screen.findByText('Waits for Compliance')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Passed' })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Go to the compliance decision' })).toHaveAttribute('href', '/staff/compliance/9')
+  fireEvent.click(screen.getByRole('button', { name: 'Change the result' }))
+  expect(screen.getByRole('button', { name: 'Failed' })).toBeEnabled()
+})
+
 test('approval opens only after all checks', async () => {
   const details = { application: { application_id: '9', customer_id: '5', channel: 'web', submitted_at: '2026-12-26T09:04:00Z', status: 'submitted' }, customer: { ...person }, documents: [], verifications: [{ verification_id: '1', result: 'passed', verified_at: '2026-12-26T10:00:00Z', employee_id: '2' }], compliance_check: null, screenings: [] as unknown[] }
   const calls = serve({
