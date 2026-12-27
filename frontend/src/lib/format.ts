@@ -19,9 +19,10 @@ export function parseMoney(text: string): number | null {
   return Number(units) * 100 + Number(fraction.padEnd(2, '0'))
 }
 
-/** "12050.0000" -> "12,050.00" */
+/** "12050.0000" -> "12,050.00", small rates keep four digits: "163.4055" */
 export function formatRate(rate: string) {
-  return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(Number(rate))
+  const value = Number(rate)
+  return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: value >= 1000 ? 2 : 4 }).format(value)
 }
 
 /** "24.0000" -> "24%" */
