@@ -77,9 +77,7 @@ export function SelectField({ label, value, onChange, choices, placeholder = 'Ch
     <Label id={id} text={label} error={error} hint={hint}>
       <RadixSelect.Root value={value} onValueChange={onChange} disabled={choices.length === 0}>
         <RadixSelect.Trigger id={id} aria-invalid={Boolean(error)} className={cn(box, chosen?.text ? 'min-h-[76px]' : 'h-[54px]', error && 'border-red', 'disabled:bg-canvas')}>
-          <RadixSelect.Value asChild>
-            {chosen ? <ChoiceView choice={chosen} /> : <span className="flex-1 text-base font-medium text-muted">{placeholder}</span>}
-          </RadixSelect.Value>
+          {chosen ? <ChoiceView choice={chosen} /> : <span className="flex-1 text-left text-base font-medium text-muted">{placeholder}</span>}
           <IconChevronDown className="size-[18px] shrink-0 text-muted" aria-hidden />
         </RadixSelect.Trigger>
         <RadixSelect.Portal>
