@@ -12,7 +12,6 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
 
-// Currencies tells which currencies the bank has.
 type Currencies interface {
 	Known(ctx context.Context, code string) (bool, error)
 }
@@ -26,14 +25,14 @@ type Service struct {
 	watcher    Watcher
 }
 
+// create service
 func NewService(repo Repository, customers onboarding.CustomerRepository, currencies Currencies, tx store.Transactor, now clock.Clock) *Service {
 	return &Service{repo: repo, customers: customers, currencies: currencies, tx: tx, now: now}
 }
 
-// ErrCustomerNotActive is for operations that need an approved customer.
 var ErrCustomerNotActive = httpx.Forbidden("customer_not_active", "The bank has not approved your registration yet.")
 
-// Open opens an account for an active customer.
+// open account
 func (s *Service) Open(ctx context.Context, customerID int64, currency string, typ AccountType) (a Account, err error) {
 	known, err := s.currencies.Known(ctx, currency)
 	if err != nil {
@@ -63,7 +62,7 @@ func (s *Service) Open(ctx context.Context, customerID int64, currency string, t
 	return a, err
 }
 
-// Own returns an account only if it belongs to the customer.
+// own account
 func (s *Service) Own(ctx context.Context, customerID int64, no string) (Account, error) {
 	a, err := s.repo.Account(ctx, no)
 	if err == nil && (a.CustomerID != customerID || a.CustomerID == 0) {
@@ -72,7 +71,7 @@ func (s *Service) Own(ctx context.Context, customerID int64, no string) (Account
 	return a, err
 }
 
-// Find returns a customer account, whoever owns it.
+// find account
 func (s *Service) Find(ctx context.Context, no string) (Account, error) {
 	a, err := s.repo.Account(ctx, no)
 	if err == nil && a.CustomerID == 0 {
@@ -81,26 +80,21 @@ func (s *Service) Find(ctx context.Context, no string) (Account, error) {
 	return a, err
 }
 
-// Purpose says why the bank has an internal account.
 type Purpose string
 
 const (
-	Cash           Purpose = "10101" // money in the cash desks
-	Clearing       Purpose = "10301" // money on the way to other banks
-	CardClearing   Purpose = "10302" // money on the way to shops
-	Exchange       Purpose = "17101" // the currency position of the bank
-	LoansGiven     Purpose = "12401" // principal that customers owe
+	Cash           Purpose = "10101"
+	Clearing       Purpose = "10301"
+	CardClearing   Purpose = "10302"
+	Exchange       Purpose = "17101"
+	LoansGiven     Purpose = "12401"
 	InterestIncome Purpose = "42001"
 	LateFeeIncome  Purpose = "45201"
 )
 
 var numericCode = map[string]string{"USD": "840", "EUR": "978", "UZS": "860", "RUB": "643"}
 
-// Internal returns the number of the bank's own account and opens it if needed.
-// Call it inside a transaction.
-//
-// DB: two transactions may open the same account at once. INSERT IGNORE in
-// CreateAccount is enough for accounts of type internal.
+// bank account
 func (s *Service) Internal(ctx context.Context, p Purpose, currency string) (string, error) {
 	code, ok := numericCode[currency]
 	if !ok {
@@ -114,15 +108,12 @@ func (s *Service) Internal(ctx context.Context, p Purpose, currency string) (str
 	return no, err
 }
 
-// Move is one balanced movement: a debit of From and a credit of To. Both
-// accounts must have the same currency. An exchange is two moves through the
-// Exchange accounts of the bank.
 type Move struct {
 	From, To string
 	Amount   int64
 }
 
-// Record writes a completed transaction and moves the money.
+// record transaction
 func (s *Service) Record(ctx context.Context, t Transaction, moves ...Move) (Transaction, error) {
 	err := s.tx.InTx(ctx, func(ctx context.Context) (err error) {
 		t.Status, t.CreatedAt = Completed, s.now()
@@ -134,8 +125,7 @@ func (s *Service) Record(ctx context.Context, t Transaction, moves ...Move) (Tra
 	return t, err
 }
 
-// PutOnHold saves a transaction that waits for a decision. The money stays on
-// the account, but the customer cannot spend it.
+// hold money
 func (s *Service) PutOnHold(ctx context.Context, t Transaction) (Transaction, error) {
 	err := s.tx.InTx(ctx, func(ctx context.Context) error {
 		a, err := s.repo.Account(ctx, t.AccountNo)
@@ -159,19 +149,19 @@ func (s *Service) PutOnHold(ctx context.Context, t Transaction) (Transaction, er
 	return t, err
 }
 
-// Complete finishes a held transaction with the given moves.
+// complete transaction
 func (s *Service) Complete(ctx context.Context, id int64, moves ...Move) error {
 	return s.settle(ctx, id, Completed, moves)
 }
 
-// Cancel returns the held money to the customer.
+// cancel transaction
 func (s *Service) Cancel(ctx context.Context, id int64) error {
 	return s.settle(ctx, id, Cancelled, nil)
 }
 
-// ErrNotHeld means that somebody has already finished the transaction.
 var ErrNotHeld = httpx.Conflict("already_finished", "This operation is already finished.")
 
+// finish hold
 func (s *Service) settle(ctx context.Context, id int64, status TransactionStatus, moves []Move) error {
 	return s.tx.InTx(ctx, func(ctx context.Context) error {
 		t, err := s.repo.Transaction(ctx, id)
@@ -202,13 +192,11 @@ func (s *Service) settle(ctx context.Context, id int64, status TransactionStatus
 	})
 }
 
-// post checks the accounts, changes the balances and writes the ledger.
+// post entries
 func (s *Service) post(ctx context.Context, transactionID int64, moves []Move) error {
 	if len(moves) == 0 {
 		return errors.New("a completed transaction needs at least one move")
 	}
-	// Accounts are read in one order everywhere, so that two transactions never
-	// wait for each other.
 	var nos []string
 	for _, m := range moves {
 		if m.Amount <= 0 || m.Amount > MaxAmount || m.From == m.To {
@@ -252,13 +240,13 @@ func (s *Service) post(ctx context.Context, transactionID int64, moves []Move) e
 	return s.repo.AddEntries(ctx, entries)
 }
 
-// CheckAmount validates a sum from a request.
+// check amount
 func CheckAmount(f httpx.Fields, amount int64, field string) {
 	f.Check(amount > 0, field, "Must be greater than 0.")
 	f.Check(amount <= MaxAmount, field, "Is too large.")
 }
 
-// PutCash adds money that a customer brings to a branch.
+// deposit cash
 func (s *Service) PutCash(ctx context.Context, no string, amount int64, description string) (t Transaction, err error) {
 	f := httpx.Fields{}
 	CheckAmount(f, amount, "amount")
@@ -284,7 +272,7 @@ func (s *Service) PutCash(ctx context.Context, no string, amount int64, descript
 	return t, err
 }
 
-// SetStatus freezes, activates or closes an account. A closed account stays closed.
+// set status
 func (s *Service) SetStatus(ctx context.Context, no string, status AccountStatus) (a Account, err error) {
 	f := httpx.Fields{}
 	f.Check(httpx.In(status, Active, Frozen, Closed), "status", "Must be active, frozen or closed.")
@@ -310,14 +298,12 @@ func (s *Service) SetStatus(ctx context.Context, no string, status AccountStatus
 	return a, err
 }
 
-// Statement is a transaction from the point of view of one account.
 type Statement struct {
 	Transaction
 	Direction string `json:"direction"`
 }
 
-// History returns the transactions of an account. After an exchange the two
-// customers see different amounts, each in the currency of their own account.
+// account history
 func (s *Service) History(ctx context.Context, a Account, f TransactionFilter, p store.Page) ([]Statement, int, error) {
 	f.AccountNo = a.No
 	list, total, err := s.repo.Transactions(ctx, f, p)
@@ -349,12 +335,12 @@ func (s *Service) History(ctx context.Context, a Account, f TransactionFilter, p
 	return out, total, nil
 }
 
-// Detailed is a transaction with its ledger entries, for the staff.
 type Detailed struct {
 	Transaction
 	Entries []Entry `json:"ledger_entries"`
 }
 
+// list entries
 func (s *Service) entries(ctx context.Context, list []Transaction) (map[int64][]Entry, error) {
 	out := map[int64][]Entry{}
 	if len(list) == 0 {
@@ -371,7 +357,7 @@ func (s *Service) entries(ctx context.Context, list []Transaction) (map[int64][]
 	return out, err
 }
 
-// Detail adds the ledger entries to transactions.
+// transaction details
 func (s *Service) Detail(ctx context.Context, list ...Transaction) ([]Detailed, error) {
 	entries, err := s.entries(ctx, list)
 	if err != nil {
@@ -384,7 +370,7 @@ func (s *Service) Detail(ctx context.Context, list ...Transaction) ([]Detailed, 
 	return out, nil
 }
 
-// Transaction returns one transaction.
+// find transaction
 func (s *Service) Transaction(ctx context.Context, id int64) (Transaction, error) {
 	return s.repo.Transaction(ctx, id)
 }

@@ -10,7 +10,6 @@ import { formatDate, today } from '@/lib/format'
 
 interface Props {
   label: string
-  /** "2001-05-14" or "" */
   value: string
   onChange: (value: string) => void
   min?: string
@@ -21,13 +20,12 @@ interface Props {
   hint?: string
 }
 
-/** A date can be typed or chosen in the calendar. */
+// date field
 export function DateField({ label, value, onChange, min, max, required, disabled, error: refused, hint }: Props) {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
-  // A date that is not finished yet lives here, the form gets only whole dates.
   const [draft, setDraft] = useState<string | null>(null)
   const [active, setActive] = useState(false)
   const text = draft ?? (active || !value ? toText(value) : formatDate(value))
@@ -90,14 +88,12 @@ export function DateField({ label, value, onChange, min, max, required, disabled
             aria-label={`Calendar: ${label}`}
             onOpenAutoFocus={(event) => event.preventDefault()}
             onCloseAutoFocus={(event) => {
-              // Tab and Enter already know where to go, only a closed calendar gives the cursor back.
               event.preventDefault()
               if (document.activeElement === document.body) input.current?.focus()
             }}
             onInteractOutside={(event) => box.current?.contains(event.target as Node) && event.preventDefault()}
             className="z-50 origin-(--radix-popover-content-transform-origin) rounded-2xl border bg-white p-4 shadow-dialog duration-150 ease-out data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
           >
-            {/* The key moves the calendar to a date that was just typed. */}
             <Calendar key={value} selected={toDate(value)} min={toDate(min)} max={toDate(max)} onSelect={(date) => choose(date.toLocaleDateString('sv'))} />
             <div className="mt-3 flex justify-between px-2 text-[14px] font-semibold">
               <button type="button" onClick={() => choose('')} className="rounded text-muted transition-colors hover:text-ink">Clear</button>

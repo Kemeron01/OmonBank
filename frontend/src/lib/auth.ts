@@ -6,7 +6,7 @@ import type { Bank } from '@/types/bank'
 export type Session = Bank['Session']
 export const sessionKey = ['/auth/session']
 
-/** Who is signed in. data is null when nobody is. */
+// load session
 export function useSession() {
   return useQuery<Session | null, ApiError>({
     queryKey: sessionKey,
@@ -21,7 +21,7 @@ export function useSession() {
   })
 }
 
-/** Resolves to false if the server did not close the session. */
+// sign out
 export function useSignOut() {
   const client = useQueryClient()
   return async () => {
@@ -33,7 +33,6 @@ export function useSignOut() {
         return false
       }
     }
-    // The next person on this computer must not see the old data.
     toast.dismiss()
     client.clear()
     client.setQueryData(sessionKey, null)

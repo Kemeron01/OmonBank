@@ -26,6 +26,7 @@ const points: Record<'login' | 'register', { title: string; list: Point[] }> = {
   },
 }
 
+// login layout
 export function AuthLayout({ kind, title, wide, children }: { kind: 'login' | 'register'; title: string; wide?: boolean; children: ReactNode }) {
   const about = points[kind]
   useEffect(() => {

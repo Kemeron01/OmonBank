@@ -1,6 +1,3 @@
-// Package idem makes repeated money requests safe. The client sends a new
-// Idempotency-Key with each payment. If the network fails, the client repeats the
-// request with the same key and gets the first answer: the money moves only once.
 package idem
 
 import (
@@ -17,7 +14,6 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
 
-// Record is a saved answer.
 type Record struct {
 	UserID      int64
 	Key         string
@@ -26,15 +22,7 @@ type Record struct {
 	Body        []byte
 }
 
-// Repository keeps the answers.
-//
-// DB: table idempotency_key with PRIMARY KEY (user_id, idem_key). It is technical
-// and not in the ERD.
 type Repository interface {
-	// Find returns store.ErrNotFound for a new key.
-	//
-	// DB: two equal requests can come at the same time, so lock the user first. The
-	// second request then waits and finds the answer of the first one.
 	Find(ctx context.Context, userID int64, key string) (Record, error)
 	Save(ctx context.Context, r Record) error
 }
@@ -46,8 +34,7 @@ type Guard struct {
 
 var uuid = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
 
-// Run calls fn once for each key, in one transaction with saving the answer.
-// Errors are not saved, so the client may try again with the same key.
+// run once
 func (g Guard) Run(w http.ResponseWriter, r *http.Request, in any, fn func(ctx context.Context) (any, error)) error {
 	key := r.Header.Get("Idempotency-Key")
 	if !uuid.MatchString(key) {

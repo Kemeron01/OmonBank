@@ -6,6 +6,7 @@ import type { Bank } from '@/types/bank'
 
 const tariff: Bank['LoanTariff'] = { tariff_id: '1', interest_rate: '24.0000', max_amount: 10_000_000_000, currency_code: 'UZS', term: 12, late_fee: 5_000_000 }
 const account = { account_no: '20208000100000014821', currency_code: 'UZS', type: 'checking', status: 'active', current_balance: 900_000_000, hold_balance: 0, available_balance: 900_000_000, opened_at: '2026-12-01T10:00:00Z' }
+// test row
 const row = (no: number, due: number, paid: number, status: Bank['InstallmentStatus']) => ({ installment_no: no, due_date: `2026-1${no}-15`, amount_due: due, amount_paid: paid, status })
 const loan: Bank['LoanDetails'] = {
   loan_id: '5', loan_application_id: '2', account_no: account.account_no, currency_code: 'UZS', principal: 1_200_000_000, remaining_debt: 300, start_date: '2026-09-15', status: 'overdue',
@@ -13,7 +14,6 @@ const loan: Bank['LoanDetails'] = {
 }
 
 test('the estimate is the same as the schedule of the server', () => {
-  // 12,000,000 UZS for 12 months at 24% gives 1,134,715.16 a month on the server.
   expect(monthlyPayment(1_200_000_000, tariff)).toBe(113_471_516)
   expect(monthlyPayment(1200, { ...tariff, interest_rate: '0.0000' })).toBe(100)
 })

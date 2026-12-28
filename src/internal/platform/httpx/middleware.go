@@ -12,6 +12,7 @@ type recorder struct {
 	status int
 }
 
+// save status
 func (r *recorder) WriteHeader(status int) {
 	if r.status == 0 {
 		r.status = status
@@ -19,6 +20,7 @@ func (r *recorder) WriteHeader(status int) {
 	r.ResponseWriter.WriteHeader(status)
 }
 
+// write answer
 func (r *recorder) Write(b []byte) (int, error) {
 	if r.status == 0 {
 		r.status = http.StatusOK
@@ -26,10 +28,10 @@ func (r *recorder) Write(b []byte) (int, error) {
 	return r.ResponseWriter.Write(b)
 }
 
+// inner writer
 func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
 
-// Wrap adds logging, panic recovery and safe headers. Bodies are never logged,
-// because they hold passwords and personal data.
+// wrap handler
 func Wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()

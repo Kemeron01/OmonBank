@@ -1,9 +1,3 @@
-// Package store describes what the modules need from a storage.
-//
-// The modules never open connections and never write SQL. Each module declares
-// a Repository interface, and two packages implement it: storage/mysql for real
-// work and storage/memory for a quick start without a database. The comments that
-// start with "DB:" say what an implementation must take care of.
 package store
 
 import (
@@ -11,25 +5,13 @@ import (
 	"errors"
 )
 
-// ErrNotFound is returned by repositories when there is no such record.
-//
-// DB: return it instead of sql.ErrNoRows.
 var ErrNotFound = errors.New("not found")
 
-// Page selects a part of a long list.
-//
-// DB: LIMIT ? OFFSET ?. The total is a separate SELECT COUNT(*) with the same WHERE.
 type Page struct {
 	Limit  int
 	Offset int
 }
 
-// Transactor runs several repository calls as one unit.
-//
-// DB: begin a transaction, put *sql.Tx into ctx, call fn, then commit. If fn
-// returns an error or panics, roll back. Every repository method must take the
-// transaction from ctx when there is one, and use *sql.DB otherwise. A call with
-// a ctx that already has a transaction must join it and not open a second one.
 type Transactor interface {
 	InTx(ctx context.Context, fn func(ctx context.Context) error) error
 }

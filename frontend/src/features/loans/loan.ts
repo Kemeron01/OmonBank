@@ -2,11 +2,13 @@ import { useApi } from '@/lib/data'
 import { formatPercent } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// load tariffs
 export const useTariffs = () => useApi<Bank['LoanTariff'][]>('/loan-tariffs')
 
+// tariff text
 export const tariffText = (tariff?: Bank['LoanTariff']) => (tariff ? `${formatPercent(tariff.interest_rate)} a year • ${tariff.term} months` : '')
 
-/** The same formula as on the server: equal monthly payments. Only an estimate. */
+// monthly payment
 export function monthlyPayment(amount: number, tariff: Bank['LoanTariff']) {
   const rate = Number(tariff.interest_rate) / 1200
   if (rate === 0) return Math.round(amount / tariff.term)
@@ -14,7 +16,7 @@ export function monthlyPayment(amount: number, tariff: Bank['LoanTariff']) {
   return Math.round((amount * rate * growth) / (growth - 1))
 }
 
-/** What to pay first: all overdue installments, or the next one. */
+// next payment
 export function nextPayment(loan: Bank['LoanDetails']) {
   const open = loan.installments.filter((row) => row.amount_paid < row.amount_due)
   const overdue = open.filter((row) => row.status === 'overdue')

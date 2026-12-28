@@ -12,7 +12,7 @@ const rings = Array.from({ length: COUNT + 1 }, (_, index) => {
   }
 })
 
-/** The engraved rings from the card. */
+// draw rings
 export function Rings({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 328 202" fill="none" className={className} preserveAspectRatio="xMidYMid slice" aria-hidden>

@@ -18,13 +18,13 @@ interface Props<T> {
   rowKey: (row: T) => Key
 }
 
-/** A long list of the staff API with pages. */
+// paged list
 export function PagedList<T>({ path, filters = {}, ...props }: Props<T>) {
-  // A new filter starts from the first page.
   const text = query(filters)
   return <List key={path + text} path={path} filters={filters} {...props} />
 }
 
+// show list
 function List<T>({ path, filters, title, icon, empty, columns, rowKey }: Props<T>) {
   const [offset, setOffset] = useState(0)
   const list = useApi<Page<T>>(path + query({ ...filters, limit: PAGE_SIZE, offset: offset || undefined }))

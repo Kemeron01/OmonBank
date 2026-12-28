@@ -10,6 +10,7 @@ interface Props {
   children: ReactNode
 }
 
+// dialog window
 export function Dialog({ open, onClose, title, text, children }: Props) {
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
@@ -36,7 +37,7 @@ interface ConfirmProps extends Omit<Props, 'children'> {
   onConfirm: () => void
 }
 
-/** Asks before something that cannot be undone. */
+// confirm dialog
 export function Confirm({ action, busy, onConfirm, onClose, ...props }: ConfirmProps) {
   return (
     <Dialog onClose={onClose} {...props}>

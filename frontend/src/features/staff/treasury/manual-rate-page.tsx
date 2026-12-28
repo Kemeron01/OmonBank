@@ -12,9 +12,12 @@ import { formatRate, maskAmount } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
 const LOCAL = 'UZS'
+// clean text
 const clean = (text: string) => text.replace(/[\s,]/g, '')
+// check rate
 const isRate = (text: string) => /^\d{1,10}(\.\d{1,4})?$/.test(clean(text)) && Number(clean(text)) > 0
 
+// manual rate
 export function ManualRatePage() {
   const navigate = useNavigate()
   const currencies = useApi<Bank['Currency'][]>('/currencies')
@@ -24,7 +27,6 @@ export function ManualRatePage() {
   const [sell, setSell] = useState('')
   const now = current.data?.find((rate) => rate.base_currency === currency)
   const ready = isRate(buy) && isRate(sell)
-  // The server compares the middle of the two rates in the same way.
   const change = now && ready ? ((Number(clean(buy)) + Number(clean(sell))) / (Number(now.buy_rate) + Number(now.sell_rate)) - 1) * 100 : null
   const send = useAction((body: Bank['RateOverrideCreate']) => api('/staff/exchange-rates/override', { method: 'POST', body }), { success: 'The rate waits for approval.', onDone: () => void navigate('/staff/rates') })
 

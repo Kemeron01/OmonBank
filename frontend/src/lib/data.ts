@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import { toast } from 'sonner'
 import { api, ApiError } from '@/lib/api'
 
-/** Loads data. The path is also the cache key. null means "do not load yet". "refresh" gives the time to the next loading. */
+// load data
 export function useApi<T>(path: string | null, { refresh }: { refresh?: (data?: T) => number | false } = {}) {
   return useQuery<T, ApiError>({
     queryKey: [path],
@@ -18,10 +18,7 @@ interface ActionOptions<Input, Result> {
   onDone?: (result: Result, input: Input) => void
 }
 
-/**
- * Changes data. After success everything on the screen is loaded again, because
- * one payment changes balances, transactions and limits at once.
- */
+// send action
 export function useAction<Input = void, Result = unknown>(
   run: (input: Input) => Promise<Result>,
   { success, onDone }: ActionOptions<Input, Result> = {},
@@ -41,10 +38,7 @@ export function useAction<Input = void, Result = unknown>(
   return { ...action, fields: action.error?.fields ?? {} }
 }
 
-/**
- * Gives an Idempotency-Key for a money request. The same request keeps its key
- * until it succeeds, so a repeated click after a lost connection pays only once.
- */
+// request key
 export function useOnceKey() {
   const last = useRef({ body: '', key: '' })
   return {

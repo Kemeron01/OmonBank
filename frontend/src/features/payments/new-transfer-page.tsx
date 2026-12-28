@@ -16,6 +16,7 @@ import type { Bank } from '@/types/bank'
 
 const steps = ['Transfer details', 'Review', 'Receipt']
 
+// transfer page
 export function NewTransferPage() {
   const accounts = useAccounts()
   return (
@@ -36,6 +37,7 @@ export function NewTransferPage() {
   )
 }
 
+// transfer form
 function Transfer({ accounts }: { accounts: Bank['Account'][] }) {
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -102,7 +104,6 @@ function Transfer({ accounts }: { accounts: Bank['Account'][] }) {
   function review() {
     setChecked(true)
     if (!amount || amount > from.available_balance) return
-    // For an inner transfer the server must know the receiver first.
     if (inner && !quote.data) return
     send.reset()
     setStep(1)

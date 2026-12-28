@@ -11,7 +11,6 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
 
-// Logins changes the email that the customer signs in with.
 type Logins interface {
 	ChangeEmail(ctx context.Context, userID int64, email string) error
 }
@@ -24,20 +23,21 @@ type Service struct {
 	now          clock.Clock
 }
 
+// create service
 func NewService(customers CustomerRepository, applications ApplicationRepository, logins Logins, tx store.Transactor, now clock.Clock) *Service {
 	return &Service{customers: customers, applications: applications, logins: logins, tx: tx, now: now}
 }
 
+// current date
 func (s *Service) today() date.Date { return date.Of(s.now()) }
 
-// Contacts holds the new contacts of a customer. A nil field stays as it was.
 type Contacts struct {
 	Email   *string   `json:"email"`
 	Phones  *[]string `json:"phones"`
 	Address *Address  `json:"address"`
 }
 
-// ChangeContacts updates the contacts and, with the email, the login.
+// change contacts
 func (s *Service) ChangeContacts(ctx context.Context, userID, customerID int64, in Contacts) (c Customer, err error) {
 	f := httpx.Fields{}
 	if in.Email != nil {
@@ -73,7 +73,7 @@ func (s *Service) ChangeContacts(ctx context.Context, userID, customerID int64, 
 	return c, err
 }
 
-// Verify saves the result of data verification. Only an open application can be verified.
+// verify data
 func (s *Service) Verify(ctx context.Context, applicationID, employeeID int64, result VerificationResult) (v Verification, err error) {
 	f := httpx.Fields{}
 	f.Check(httpx.In(result, Passed, Failed), "result", "Must be passed or failed.")
@@ -97,7 +97,7 @@ func (s *Service) Verify(ctx context.Context, applicationID, employeeID int64, r
 
 var documentNo = regexp.MustCompile(`^[A-Z0-9-]{4,30}$`)
 
-// AddDocument saves a document that fits the type of the customer.
+// add document
 func (s *Service) AddDocument(ctx context.Context, customerID int64, d Document) (Document, error) {
 	c, err := s.customers.Customer(ctx, customerID)
 	if err != nil {
@@ -119,8 +119,7 @@ func (s *Service) AddDocument(ctx context.Context, customerID int64, d Document)
 	return d, s.applications.AddDocument(ctx, d)
 }
 
-// Submit sends the data of a customer to the bank for checking. A rejected
-// customer may try again.
+// submit application
 func (s *Service) Submit(ctx context.Context, customerID int64, channel string) (a Application, err error) {
 	err = s.tx.InTx(ctx, func(ctx context.Context) error {
 		c, err := s.customers.Customer(ctx, customerID)

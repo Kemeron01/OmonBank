@@ -9,6 +9,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
 
+// test undo
 func TestInTxUndoesChangesOnError(t *testing.T) {
 	ctx := context.Background()
 	db := newDB()
@@ -31,6 +32,7 @@ func TestInTxUndoesChangesOnError(t *testing.T) {
 	}
 }
 
+// test panic
 func TestInTxUndoesChangesOnPanicAndReleasesLock(t *testing.T) {
 	ctx := context.Background()
 	db := newDB()
@@ -47,6 +49,7 @@ func TestInTxUndoesChangesOnPanicAndReleasesLock(t *testing.T) {
 	}
 }
 
+// test nesting
 func TestNestedInTxJoinsAndParallelInTxIsSafe(t *testing.T) {
 	db := newDB()
 	tab := newTable[int64, int](db)

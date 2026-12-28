@@ -1,5 +1,3 @@
-// Package payments is the Payments and Settlement department: transfers inside
-// Omon Bank and to other banks.
 package payments
 
 import (
@@ -15,11 +13,10 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
 
-// Instruction is the order of a customer to move money.
 type Instruction struct {
 	ID            int64                      `json:"payment_id,string"`
 	From          string                     `json:"from_account_no"`
-	Type          corebank.TransactionType   `json:"type"` // inner or outer
+	Type          corebank.TransactionType   `json:"type"`
 	To            string                     `json:"to_account_no"`
 	BankName      string                     `json:"bank_name,omitempty"`
 	Amount        int64                      `json:"amount"`
@@ -27,29 +24,21 @@ type Instruction struct {
 	Status        corebank.TransactionStatus `json:"status"`
 	TransactionID *int64                     `json:"transaction_id,string"`
 	CreatedAt     time.Time                  `json:"created_at"`
-	CustomerID    int64                      `json:"-"` // the owner of From
+	CustomerID    int64                      `json:"-"`
 }
 
 type Filter struct {
-	CustomerID int64 // 0 means all
+	CustomerID int64
 	Status     corebank.TransactionStatus
 }
 
-// Repository keeps payment instructions.
-//
-// DB: table payment_instruction. Extra columns that are not in the ERD:
-// to_account_no, type, bank_name, transaction_id, created_at. CustomerID is not
-// a column: take it from JOIN account ON account.account_no = from_account_no.
 type Repository interface {
 	CreateInstruction(ctx context.Context, i Instruction) (int64, error)
-	// DB: inside a transaction add FOR UPDATE.
 	Instruction(ctx context.Context, id int64) (Instruction, error)
 	UpdateInstruction(ctx context.Context, i Instruction) error
-	// Instructions returns the newest first.
 	Instructions(ctx context.Context, f Filter, p store.Page) ([]Instruction, int, error)
 }
 
-// Exchange converts money between currencies.
 type Exchange interface {
 	Convert(ctx context.Context, from, to string, amount int64) (out int64, rate string, err error)
 }
@@ -62,11 +51,11 @@ type Service struct {
 	now      clock.Clock
 }
 
+// create service
 func NewService(repo Repository, ledger *corebank.Service, exchange Exchange, tx store.Transactor, now clock.Clock) *Service {
 	return &Service{repo: repo, ledger: ledger, exchange: exchange, tx: tx, now: now}
 }
 
-// Order is a request to send money.
 type Order struct {
 	From     string                   `json:"from_account_no"`
 	Type     corebank.TransactionType `json:"type"`
@@ -78,6 +67,7 @@ type Order struct {
 
 var outsideAccount = regexp.MustCompile(`^[A-Z0-9]{8,34}$`)
 
+// check order
 func (o *Order) validate(f httpx.Fields) {
 	corebank.CheckAmount(f, o.Amount, "amount")
 	o.To, o.Purpose, o.BankName = strings.TrimSpace(o.To), strings.TrimSpace(o.Purpose), strings.TrimSpace(o.BankName)
@@ -95,8 +85,7 @@ func (o *Order) validate(f httpx.Fields) {
 	}
 }
 
-// Send checks an order and moves the money, or holds it if Transaction
-// Monitoring finds it suspicious.
+// send payment
 func (s *Service) Send(ctx context.Context, customerID int64, o Order) (i Instruction, err error) {
 	f := httpx.Fields{}
 	o.validate(f)
@@ -129,7 +118,7 @@ func (s *Service) Send(ctx context.Context, customerID int64, o Order) (i Instru
 	return i, err
 }
 
-// receiver finds the account of an inner transfer.
+// find receiver
 func (s *Service) receiver(ctx context.Context, no string) (corebank.Account, error) {
 	a, err := s.ledger.Find(ctx, no)
 	if errors.Is(err, store.ErrNotFound) {
@@ -141,11 +130,9 @@ func (s *Service) receiver(ctx context.Context, no string) (corebank.Account, er
 	return a, err
 }
 
-// moves plans the ledger entries of a transfer.
+// money moves
 func (s *Service) moves(ctx context.Context, i Instruction, currency string) ([]corebank.Move, error) {
 	if i.Type == corebank.Outer {
-		// The External Payment Network is simulated: the money goes to the
-		// clearing account of the bank.
 		clearing, err := s.ledger.Internal(ctx, corebank.Clearing, currency)
 		return []corebank.Move{{From: i.From, To: clearing, Amount: i.Amount}}, err
 	}
@@ -168,6 +155,7 @@ func (s *Service) moves(ctx context.Context, i Instruction, currency string) ([]
 	return []corebank.Move{{From: i.From, To: bought, Amount: i.Amount}, {From: sold, To: i.To, Amount: out}}, err
 }
 
+// convert currency
 func (s *Service) convert(ctx context.Context, from, to string, amount int64) (int64, string, error) {
 	out, rate, err := s.exchange.Convert(ctx, from, to, amount)
 	if err != nil {
@@ -179,7 +167,6 @@ func (s *Service) convert(ctx context.Context, from, to string, amount int64) (i
 	return out, rate, f.Err()
 }
 
-// Quote shows how much the receiver of an inner transfer gets.
 type Quote struct {
 	Amount           int64   `json:"amount"`
 	Currency         string  `json:"currency_code"`
@@ -188,6 +175,7 @@ type Quote struct {
 	Rate             *string `json:"rate"`
 }
 
+// preview payment
 func (s *Service) Preview(ctx context.Context, customerID int64, fromNo, toNo string, amount int64) (q Quote, err error) {
 	f := httpx.Fields{}
 	corebank.CheckAmount(f, amount, "amount")
@@ -211,7 +199,7 @@ func (s *Service) Preview(ctx context.Context, customerID int64, fromNo, toNo st
 	return q, err
 }
 
-// Own returns a payment only if it belongs to the customer.
+// own payment
 func (s *Service) Own(ctx context.Context, customerID, id int64) (Instruction, error) {
 	i, err := s.repo.Instruction(ctx, id)
 	if err == nil && i.CustomerID != customerID {
@@ -220,7 +208,7 @@ func (s *Service) Own(ctx context.Context, customerID, id int64) (Instruction, e
 	return i, err
 }
 
-// Cancel stops a payment that is still on hold.
+// cancel payment
 func (s *Service) Cancel(ctx context.Context, customerID, id int64) (i Instruction, err error) {
 	err = s.tx.InTx(ctx, func(ctx context.Context) error {
 		if i, err = s.Own(ctx, customerID, id); err != nil {
@@ -242,8 +230,7 @@ func (s *Service) Cancel(ctx context.Context, customerID, id int64) (i Instructi
 	return i, err
 }
 
-// Release sends a held payment after the decision of an analyst. An exchange
-// uses the rate of this moment.
+// release payment
 func (s *Service) Release(ctx context.Context, t corebank.Transaction) error {
 	i, err := s.repo.Instruction(ctx, *t.PaymentID)
 	if err != nil {
@@ -260,7 +247,7 @@ func (s *Service) Release(ctx context.Context, t corebank.Transaction) error {
 	return s.repo.UpdateInstruction(ctx, i)
 }
 
-// Block cancels a held payment after the decision of an analyst.
+// block payment
 func (s *Service) Block(ctx context.Context, t corebank.Transaction) error {
 	i, err := s.repo.Instruction(ctx, *t.PaymentID)
 	if err != nil {

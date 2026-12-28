@@ -14,6 +14,7 @@ import { useAction, useApi } from '@/lib/data'
 import { formatMoney, formatPercent, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// tariffs page
 export function TariffsPage() {
   const tariffs = useTariffs()
   return (
@@ -43,6 +44,7 @@ export function TariffsPage() {
 
 const empty = { interest: '', max: '', term: '12', fee: '' }
 
+// add tariff
 function AddTariff() {
   const currencies = useApi<Bank['Currency'][]>('/currencies')
   const [currency, setCurrency] = useState('UZS')

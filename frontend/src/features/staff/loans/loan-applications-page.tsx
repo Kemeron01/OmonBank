@@ -10,6 +10,7 @@ import { OpenLink } from '@/features/staff/open-link'
 import { formatDateTime, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// applications page
 export function LoanApplicationsPage() {
   const [status, setStatus] = useState<'' | Bank['RequestStatus']>('pending')
   const tariffs = useTariffs()

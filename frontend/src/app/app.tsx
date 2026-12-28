@@ -5,6 +5,7 @@ import { Toaster } from 'sonner'
 import { AppRoutes } from '@/app/routes'
 import { createQueryClient } from '@/lib/query-client'
 
+// main component
 export function App() {
   const [client] = useState(createQueryClient)
   return (

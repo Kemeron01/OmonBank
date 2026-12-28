@@ -12,13 +12,12 @@ import (
 
 const cookieName = "session"
 
-// HTTP serves /api/auth.
 type HTTP struct {
 	Service *Service
-	// Secure allows the cookie only over HTTPS.
-	Secure bool
+	Secure  bool
 }
 
+// add routes
 func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("POST /api/auth/register", httpx.Handler(h.register))
 	mux.Handle("POST /api/auth/login", httpx.Handler(h.login))
@@ -26,6 +25,7 @@ func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /api/auth/session", authn.SignedIn(h.session))
 }
 
+// register customer
 func (h HTTP) register(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		onboarding.Profile
@@ -38,6 +38,7 @@ func (h HTTP) register(w http.ResponseWriter, r *http.Request) error {
 	return h.signedIn(w, http.StatusCreated, info, token, err)
 }
 
+// sign in
 func (h HTTP) login(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		Email    string `json:"email"`
@@ -50,6 +51,7 @@ func (h HTTP) login(w http.ResponseWriter, r *http.Request) error {
 	return h.signedIn(w, http.StatusOK, info, token, err)
 }
 
+// send session
 func (h HTTP) signedIn(w http.ResponseWriter, status int, info Info, token string, err error) error {
 	if err != nil {
 		return err
@@ -59,6 +61,7 @@ func (h HTTP) signedIn(w http.ResponseWriter, status int, info Info, token strin
 	return nil
 }
 
+// sign out
 func (h HTTP) logout(w http.ResponseWriter, r *http.Request) error {
 	if err := h.Service.Logout(r.Context(), token(r)); err != nil {
 		return err
@@ -68,15 +71,18 @@ func (h HTTP) logout(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
+// show session
 func (h HTTP) session(w http.ResponseWriter, r *http.Request) error {
 	info, err := h.Service.Current(r.Context(), token(r))
 	return httpx.Respond(w, http.StatusOK, info, err)
 }
 
+// set cookie
 func (h HTTP) cookie(value string, maxAge int) *http.Cookie {
 	return &http.Cookie{Name: cookieName, Value: value, Path: "/", MaxAge: maxAge, HttpOnly: true, Secure: h.Secure, SameSite: http.SameSiteStrictMode}
 }
 
+// read token
 func token(r *http.Request) string {
 	if c, err := r.Cookie(cookieName); err == nil {
 		return c.Value
@@ -84,8 +90,7 @@ func token(r *http.Request) string {
 	return ""
 }
 
-// Middleware reads the session cookie and puts the user into the context.
-// A request without a session goes on: the guards in authn stop it.
+// check session
 func (h HTTP) Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if t := token(r); t != "" {

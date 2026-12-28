@@ -28,6 +28,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/storage/mysql/mysqltest"
 )
 
+// run tests
 func TestMain(m *testing.M) {
 	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelError})))
 	code := m.Run()
@@ -37,10 +38,9 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// later lists the operations of the contract that are not written yet.
 var later = map[string]bool{"POST /api/staff/nl2sql": true}
 
-// checkCoverage fails when the tests did not call some operation of the contract.
+// check coverage
 func checkCoverage() int {
 	doc, err := openapi3.NewLoader().LoadFromFile("../../../api/openapi.yaml")
 	if err != nil {
@@ -59,7 +59,6 @@ func checkCoverage() int {
 	return code
 }
 
-// contract is api/openapi.yaml. Every answer in the tests is compared with it.
 var contract = sync.OnceValue(func() routers.Router {
 	doc, err := openapi3.NewLoader().LoadFromFile("../../../api/openapi.yaml")
 	if err != nil {
@@ -72,7 +71,6 @@ var contract = sync.OnceValue(func() routers.Router {
 	return r
 })
 
-// bank is a running application with its own storage and clock.
 type bank struct {
 	t       *testing.T
 	app     *app.App
@@ -86,6 +84,7 @@ type bank struct {
 
 const testPassword = "long-enough-password"
 
+// create bank
 func newBank(t *testing.T) *bank {
 	t.Helper()
 	t.Parallel()
@@ -102,29 +101,30 @@ func newBank(t *testing.T) *bank {
 	return b
 }
 
+// current time
 func (b *bank) clock() time.Time {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return b.now
 }
 
+// move time
 func (b *bank) sleep(d time.Duration) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.now = b.now.Add(d)
 }
 
-// client is one browser: it remembers the session cookie.
 type client struct {
 	b       *bank
 	cookies map[string]*http.Cookie
 }
 
+// new client
 func (b *bank) client() *client { return &client{b: b, cookies: map[string]*http.Cookie{}} }
 
 type obj = map[string]any
 
-// corebankAll selects every transaction.
 var corebankAll corebank.TransactionFilter
 
 type answer struct {
@@ -134,7 +134,7 @@ type answer struct {
 	Body   []byte
 }
 
-// send makes a request and checks the answer against the contract.
+// send request
 func (c *client) send(method, path string, body any, header ...string) answer {
 	c.b.t.Helper()
 	var raw []byte
@@ -166,6 +166,7 @@ func (c *client) send(method, path string, body any, header ...string) answer {
 	return a
 }
 
+// check answer
 func (c *client) check(req *http.Request, raw []byte, a answer) {
 	c.b.t.Helper()
 	route, params, err := contract().FindRoute(req)
@@ -190,10 +191,9 @@ func (c *client) check(req *http.Request, raw []byte, a answer) {
 	}
 }
 
-// covered collects the operations that the tests have called with success.
 var covered sync.Map
 
-// want sends a request and fails unless the status is right.
+// expect status
 func (c *client) want(status int, method, path string, body any, header ...string) answer {
 	c.b.t.Helper()
 	a := c.send(method, path, body, header...)
@@ -203,7 +203,7 @@ func (c *client) want(status int, method, path string, body any, header ...strin
 	return a
 }
 
-// refuse is want for an error with this code.
+// expect error
 func (c *client) refuse(status int, code, method, path string, body any, header ...string) answer {
 	c.b.t.Helper()
 	a := c.want(status, method, path, body, header...)
@@ -213,7 +213,7 @@ func (c *client) refuse(status int, code, method, path string, body any, header 
 	return a
 }
 
-// at finds a value by a path such as "items.0.status".
+// find value
 func (a answer) at(path string) any {
 	a.t.Helper()
 	var v any
@@ -242,12 +242,14 @@ func (a answer) at(path string) any {
 	return v
 }
 
+// read text
 func (a answer) str(path string) string {
 	a.t.Helper()
 	s, _ := a.at(path).(string)
 	return s
 }
 
+// read number
 func (a answer) num(path string) int64 {
 	a.t.Helper()
 	n, ok := a.at(path).(json.Number)
@@ -261,6 +263,7 @@ func (a answer) num(path string) int64 {
 	return i
 }
 
+// list length
 func (a answer) len(path string) int {
 	a.t.Helper()
 	l, ok := a.at(path).([]any)
@@ -270,6 +273,7 @@ func (a answer) len(path string) int {
 	return len(l)
 }
 
+// compare values
 func eq[T comparable](t *testing.T, what string, got, want T) {
 	t.Helper()
 	if got != want {

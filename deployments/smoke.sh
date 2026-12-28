@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Проверяет запущенный сайт: smoke.sh https://example.com
 set -euo pipefail
 url=${1:?Укажите адрес сайта}
 
-expect() { # expect STATUS PATH TEXT
+# check answer
+expect() {
   local body status
   body=$(curl -sS --max-time 10 -w '\n%{http_code}' "$url$2")
   status=${body##*$'\n'}

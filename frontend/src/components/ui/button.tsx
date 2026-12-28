@@ -23,10 +23,10 @@ const button = cva(
 
 type Props = ComponentProps<'button'> & VariantProps<typeof button> & {
   asChild?: boolean
-  /** The request is running: the icon becomes a spinner and the button cannot be pressed. */
   busy?: boolean
 }
 
+// main button
 export function Button({ className, variant, size, full, asChild, busy, disabled, type = 'button', children, ...props }: Props) {
   const look = cn(button({ variant, size, full }), busy && '[&_svg:not(.animate-spin)]:hidden', className)
   if (asChild) return <Slot.Root className={look} {...props}>{children}</Slot.Root>

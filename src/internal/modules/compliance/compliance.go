@@ -1,5 +1,3 @@
-// Package compliance is the Compliance department: KYC and KYB checks,
-// screening against watchlists and the risk rating of customers.
 package compliance
 
 import (
@@ -14,13 +12,12 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
 
-// ManagerRole is the employee role that may approve a high-risk customer.
 const ManagerRole = "Compliance Manager"
 
 type Watchlist struct {
 	ID   int64  `json:"list_id,string"`
 	Name string `json:"name"`
-	Type string `json:"type"` // sanctions or pep
+	Type string `json:"type"`
 }
 
 type ScreeningResult string
@@ -30,8 +27,6 @@ const (
 	Match ScreeningResult = "match"
 )
 
-// Screening is identified by the employee, the customer and the list. Repeating
-// it replaces the result and the time.
 type Screening struct {
 	CustomerID int64           `json:"-"`
 	ListID     int64           `json:"list_id,string"`
@@ -44,8 +39,8 @@ type Screening struct {
 type CheckType string
 
 const (
-	KYC CheckType = "kyc" // an individual
-	KYB CheckType = "kyb" // a company
+	KYC CheckType = "kyc"
+	KYB CheckType = "kyb"
 )
 
 type CheckResult string
@@ -55,7 +50,6 @@ const (
 	Rejected CheckResult = "rejected"
 )
 
-// Check is the final decision on a registration application.
 type Check struct {
 	ID            int64       `json:"check_id,string"`
 	ApplicationID int64       `json:"-"`
@@ -65,24 +59,14 @@ type Check struct {
 	EmployeeID    int64       `json:"employee_id,string"`
 }
 
-// Repository keeps watchlists, screenings and checks.
-//
-// DB: tables watchlist, screens and compliance_check.
 type Repository interface {
 	Watchlists(ctx context.Context) ([]Watchlist, error)
-	// CreateWatchlist is used only to fill an empty storage at the first start.
 	CreateWatchlist(ctx context.Context, l Watchlist) error
 
-	// SaveScreening adds or replaces a screening.
-	//
-	// DB: PRIMARY KEY (employee_id, customer_id, list_id), use
-	// INSERT ... ON DUPLICATE KEY UPDATE. ListName comes from a JOIN and is not stored.
 	SaveScreening(ctx context.Context, s Screening) error
 	Screenings(ctx context.Context, customerID int64) ([]Screening, error)
 
-	// DB: application_id is UNIQUE, one application has one check.
 	CreateCheck(ctx context.Context, c Check) (int64, error)
-	// CheckOf returns store.ErrNotFound while there is no decision.
 	CheckOf(ctx context.Context, applicationID int64) (Check, error)
 }
 
@@ -94,11 +78,12 @@ type Service struct {
 	now          clock.Clock
 }
 
+// create service
 func NewService(repo Repository, customers onboarding.CustomerRepository, applications onboarding.ApplicationRepository, tx store.Transactor, now clock.Clock) *Service {
 	return &Service{repo: repo, customers: customers, applications: applications, tx: tx, now: now}
 }
 
-// Prepare fills an empty storage with the two lists of Phase 1.
+// create watchlists
 func (s *Service) Prepare(ctx context.Context) error {
 	return s.tx.InTx(ctx, func(ctx context.Context) error {
 		lists, err := s.repo.Watchlists(ctx)
@@ -112,7 +97,6 @@ func (s *Service) Prepare(ctx context.Context) error {
 	})
 }
 
-// Details is everything that an employee needs to check an application.
 type Details struct {
 	Application   onboarding.Application      `json:"application"`
 	Customer      onboarding.CustomerForStaff `json:"customer"`
@@ -122,6 +106,7 @@ type Details struct {
 	Screenings    []Screening                 `json:"screenings"`
 }
 
+// application details
 func (s *Service) Details(ctx context.Context, applicationID int64) (d Details, err error) {
 	if d.Application, err = s.applications.Application(ctx, applicationID); err != nil {
 		return d, err
@@ -150,7 +135,7 @@ func (s *Service) Details(ctx context.Context, applicationID int64) (d Details, 
 	return d, nil
 }
 
-// Screen saves the result of a comparison with one watchlist.
+// screen customer
 func (s *Service) Screen(ctx context.Context, customerID, employeeID, listID int64, result ScreeningResult) (sc Screening, err error) {
 	lists, err := s.repo.Watchlists(ctx)
 	if err != nil {
@@ -175,6 +160,7 @@ func (s *Service) Screen(ctx context.Context, customerID, employeeID, listID int
 	return sc, s.repo.SaveScreening(ctx, sc)
 }
 
+// set risk
 func (s *Service) SetRisk(ctx context.Context, customerID int64, risk onboarding.RiskRating) (c onboarding.Customer, err error) {
 	f := httpx.Fields{}
 	f.Check(httpx.In(risk, onboarding.RiskLow, onboarding.RiskMedium, onboarding.RiskHigh), "risk_rating", "Must be low, medium or high.")
@@ -191,8 +177,7 @@ func (s *Service) SetRisk(ctx context.Context, customerID int64, risk onboarding
 	return c, err
 }
 
-// Decide approves or rejects an application. An approved customer becomes active
-// and may open accounts.
+// decide application
 func (s *Service) Decide(ctx context.Context, by authn.Principal, applicationID int64, typ CheckType, result CheckResult) (check Check, err error) {
 	f := httpx.Fields{}
 	f.Check(httpx.In(typ, KYC, KYB), "type", "Must be kyc or kyb.")
@@ -235,8 +220,7 @@ func (s *Service) Decide(ctx context.Context, by authn.Principal, applicationID 
 	return check, err
 }
 
-// mayApprove holds the approval rules of Phase 1: verified data, a clear
-// screening against every list, a risk rating, and the manager for high risk.
+// check approval
 func (s *Service) mayApprove(ctx context.Context, by authn.Principal, a onboarding.Application, c onboarding.Customer) error {
 	verifications, err := s.applications.Verifications(ctx, a.ID)
 	if err != nil {
@@ -253,8 +237,6 @@ func (s *Service) mayApprove(ctx context.Context, by authn.Principal, a onboardi
 	if err != nil {
 		return err
 	}
-	// Only the last result for each list counts, and only if it was made for
-	// this application.
 	last := map[int64]Screening{}
 	for _, sc := range screenings {
 		if !sc.ScreenedAt.Before(a.SubmittedAt) && !sc.ScreenedAt.Before(last[sc.ListID].ScreenedAt) {

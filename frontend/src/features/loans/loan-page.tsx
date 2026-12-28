@@ -12,12 +12,14 @@ import { useApi } from '@/lib/data'
 import { formatAmount, formatDate, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// loan page
 export function LoanPage() {
   const { id } = useParams()
   const loan = useApi<Bank['LoanDetails']>(`/me/loans/${id}`)
   return <Page title={`Loan No. ${id}`} back="/loans"><Loaded query={loan} lines={6}>{(data) => <LoanView loan={data} />}</Loaded></Page>
 }
 
+// loan details
 function LoanView({ loan }: { loan: Bank['LoanDetails'] }) {
   const next = nextPayment(loan)
   const paid = loan.installments.filter((row) => row.status === 'paid').length

@@ -1,11 +1,6 @@
 CREATE DATABASE omon_bank;
 USE omon_bank;
 
--- Money is stored in the smallest unit: 1025 means 10.25.
--- Rates and percents have four digits after the point: 119500000 means 11950.0000.
-
--- ==================== Staff ====================
-
 CREATE TABLE department (
   department_id bigint PRIMARY KEY AUTO_INCREMENT,
   department_code varchar(30) UNIQUE NOT NULL,
@@ -32,17 +27,15 @@ CREATE TABLE employee (
   FOREIGN KEY (supervisor_id) REFERENCES employee (employee_id)
 );
 
--- ==================== Customer Onboarding ====================
-
 CREATE TABLE customer (
   customer_id bigint PRIMARY KEY AUTO_INCREMENT,
-  customer_type varchar(20) NOT NULL,      -- individual, corporate
+  customer_type varchar(20) NOT NULL,
   email varchar(254) NOT NULL,
   street varchar(200) NOT NULL,
   city varchar(100) NOT NULL,
   zip_code varchar(20) NOT NULL,
-  customer_status varchar(20) NOT NULL,    -- pending, active, rejected, blocked
-  risk_rating varchar(10)                  -- low, medium, high
+  customer_status varchar(20) NOT NULL,
+  risk_rating varchar(10)
 );
 
 CREATE TABLE individual (
@@ -77,7 +70,7 @@ CREATE TABLE corporate_owner (
 CREATE TABLE identity_document (
   customer_id bigint NOT NULL,
   document_no varchar(30) NOT NULL,
-  document_type varchar(30) NOT NULL,      -- passport, id_card, company_certificate
+  document_type varchar(30) NOT NULL,
   expiry_date date NOT NULL,
   PRIMARY KEY (customer_id, document_no),
   FOREIGN KEY (customer_id) REFERENCES customer (customer_id)
@@ -86,9 +79,9 @@ CREATE TABLE identity_document (
 CREATE TABLE registration_application (
   application_id bigint PRIMARY KEY AUTO_INCREMENT,
   customer_id bigint NOT NULL,
-  channel varchar(20) NOT NULL,            -- web, mobile, branch
+  channel varchar(20) NOT NULL,
   submitted_at datetime NOT NULL,
-  application_status varchar(20) NOT NULL, -- submitted, approved, rejected
+  application_status varchar(20) NOT NULL,
   FOREIGN KEY (customer_id) REFERENCES customer (customer_id)
 );
 
@@ -96,13 +89,11 @@ CREATE TABLE verification_record (
   verification_id bigint PRIMARY KEY AUTO_INCREMENT,
   application_id bigint NOT NULL,
   employee_id bigint NOT NULL,
-  verification_result varchar(20) NOT NULL, -- passed, failed
+  verification_result varchar(20) NOT NULL,
   verified_at datetime NOT NULL,
   FOREIGN KEY (application_id) REFERENCES registration_application (application_id),
   FOREIGN KEY (employee_id) REFERENCES employee (employee_id)
 );
-
--- ==================== Sign in ====================
 
 CREATE TABLE user_account (
   user_id bigint PRIMARY KEY AUTO_INCREMENT,
@@ -121,7 +112,6 @@ CREATE TABLE session (
   FOREIGN KEY (user_id) REFERENCES user_account (user_id)
 );
 
--- Protects from paying twice when a request is repeated.
 CREATE TABLE idempotency_key (
   user_id bigint NOT NULL,
   request_key varchar(36) NOT NULL,
@@ -132,12 +122,10 @@ CREATE TABLE idempotency_key (
   FOREIGN KEY (user_id) REFERENCES user_account (user_id)
 );
 
--- ==================== Compliance ====================
-
 CREATE TABLE watchlist (
   list_id bigint PRIMARY KEY AUTO_INCREMENT,
   list_name varchar(100) NOT NULL,
-  list_type varchar(20) NOT NULL           -- sanctions, pep
+  list_type varchar(20) NOT NULL
 );
 
 CREATE TABLE screens (
@@ -145,7 +133,7 @@ CREATE TABLE screens (
   customer_id bigint NOT NULL,
   list_id bigint NOT NULL,
   screened_at datetime NOT NULL,
-  screening_result varchar(20) NOT NULL,   -- clear, match
+  screening_result varchar(20) NOT NULL,
   PRIMARY KEY (employee_id, customer_id, list_id),
   FOREIGN KEY (employee_id) REFERENCES employee (employee_id),
   FOREIGN KEY (customer_id) REFERENCES customer (customer_id),
@@ -156,14 +144,12 @@ CREATE TABLE compliance_check (
   check_id bigint PRIMARY KEY AUTO_INCREMENT,
   application_id bigint UNIQUE NOT NULL,
   employee_id bigint NOT NULL,
-  check_type varchar(10) NOT NULL,         -- kyc, kyb
-  check_result varchar(20) NOT NULL,       -- approved, rejected
+  check_type varchar(10) NOT NULL,
+  check_result varchar(20) NOT NULL,
   checked_at datetime NOT NULL,
   FOREIGN KEY (application_id) REFERENCES registration_application (application_id),
   FOREIGN KEY (employee_id) REFERENCES employee (employee_id)
 );
-
--- ==================== Treasury ====================
 
 CREATE TABLE currency (
   currency_code varchar(3) PRIMARY KEY,
@@ -188,7 +174,7 @@ CREATE TABLE exchange_rate (
   sell_rate bigint NOT NULL,
   valid_from datetime NOT NULL,
   is_override boolean NOT NULL,
-  rate_status varchar(20) NOT NULL,        -- pending, published, rejected
+  rate_status varchar(20) NOT NULL,
   FOREIGN KEY (base_currency) REFERENCES currency (currency_code),
   FOREIGN KEY (quote_currency) REFERENCES currency (currency_code),
   FOREIGN KEY (spread_id) REFERENCES spread_configuration (spread_id),
@@ -196,48 +182,42 @@ CREATE TABLE exchange_rate (
   FOREIGN KEY (approved_by) REFERENCES employee (employee_id)
 );
 
--- ==================== Core Banking: accounts ====================
-
 CREATE TABLE account (
   account_no varchar(20) PRIMARY KEY,
-  customer_id bigint,                      -- NULL for the bank's own accounts
+  customer_id bigint,
   currency_code varchar(3) NOT NULL,
-  account_type varchar(20) NOT NULL,       -- checking, savings, internal
+  account_type varchar(20) NOT NULL,
   current_balance bigint NOT NULL DEFAULT 0,
   hold_balance bigint NOT NULL DEFAULT 0,
-  account_status varchar(20) NOT NULL,     -- active, frozen, closed
+  account_status varchar(20) NOT NULL,
   opened_at datetime NOT NULL,
   FOREIGN KEY (customer_id) REFERENCES customer (customer_id),
   FOREIGN KEY (currency_code) REFERENCES currency (currency_code)
 );
 
--- ==================== Payments and Settlement ====================
-
 CREATE TABLE payment_instruction (
   instruction_id bigint PRIMARY KEY AUTO_INCREMENT,
   account_no varchar(20) NOT NULL,
-  payment_type varchar(20) NOT NULL,       -- inner, outer
+  payment_type varchar(20) NOT NULL,
   to_account_no varchar(34) NOT NULL,
   bank_name varchar(100) NOT NULL DEFAULT '',
   amount bigint NOT NULL,
   purpose varchar(200) NOT NULL,
-  payment_status varchar(20) NOT NULL,     -- pending, held, completed, failed, cancelled
+  payment_status varchar(20) NOT NULL,
   created_at datetime NOT NULL,
   FOREIGN KEY (account_no) REFERENCES account (account_no)
 );
-
--- ==================== Cards Operations ====================
 
 CREATE TABLE card_request (
   request_id bigint PRIMARY KEY AUTO_INCREMENT,
   customer_id bigint NOT NULL,
   account_no varchar(20) NOT NULL,
   replaces_card_id bigint,
-  request_type varchar(20) NOT NULL,       -- new, replacement
-  card_type varchar(20) NOT NULL,          -- debit, credit
-  card_form varchar(20) NOT NULL,          -- physical, virtual
+  request_type varchar(20) NOT NULL,
+  card_type varchar(20) NOT NULL,
+  card_form varchar(20) NOT NULL,
   requested_at datetime NOT NULL,
-  request_status varchar(20) NOT NULL,     -- pending, approved, rejected
+  request_status varchar(20) NOT NULL,
   FOREIGN KEY (customer_id) REFERENCES customer (customer_id),
   FOREIGN KEY (account_no) REFERENCES account (account_no)
 );
@@ -247,19 +227,18 @@ CREATE TABLE card (
   account_no varchar(20) NOT NULL,
   request_id bigint UNIQUE NOT NULL,
   last_digits varchar(4) NOT NULL,
-  card_type varchar(20) NOT NULL,          -- debit, credit
-  card_form varchar(20) NOT NULL,          -- physical, virtual
+  card_type varchar(20) NOT NULL,
+  card_form varchar(20) NOT NULL,
   expiry_date date NOT NULL,
   FOREIGN KEY (account_no) REFERENCES account (account_no),
   FOREIGN KEY (request_id) REFERENCES card_request (request_id)
 );
 
--- A request can replace an existing card. The table card did not exist above.
 ALTER TABLE card_request ADD FOREIGN KEY (replaces_card_id) REFERENCES card (card_id);
 
 CREATE TABLE card_limit (
   card_id bigint NOT NULL,
-  limit_type varchar(20) NOT NULL,         -- daily, monthly, online, international, atm
+  limit_type varchar(20) NOT NULL,
   max_amount bigint NOT NULL,
   PRIMARY KEY (card_id, limit_type),
   FOREIGN KEY (card_id) REFERENCES card (card_id)
@@ -268,23 +247,21 @@ CREATE TABLE card_limit (
 CREATE TABLE card_status_record (
   card_id bigint NOT NULL,
   changed_at datetime NOT NULL,
-  card_status varchar(20) NOT NULL,        -- inactive, active, frozen, blocked
+  card_status varchar(20) NOT NULL,
   change_reason varchar(200) NOT NULL,
   changed_by_bank boolean NOT NULL,
   PRIMARY KEY (card_id, changed_at),
   FOREIGN KEY (card_id) REFERENCES card (card_id)
 );
 
--- ==================== Core Banking: ledger ====================
-
 CREATE TABLE transaction (
   transaction_id bigint PRIMARY KEY AUTO_INCREMENT,
   account_no varchar(20) NOT NULL,
   instruction_id bigint UNIQUE,
   card_id bigint,
-  transaction_type varchar(20) NOT NULL,   -- inner, outer, loan_payback, card_payment, loan_disbursement, deposit
+  transaction_type varchar(20) NOT NULL,
   amount bigint NOT NULL,
-  transaction_status varchar(20) NOT NULL, -- pending, held, completed, failed, cancelled
+  transaction_status varchar(20) NOT NULL,
   description varchar(200) NOT NULL,
   created_at datetime NOT NULL,
   FOREIGN KEY (account_no) REFERENCES account (account_no),
@@ -296,26 +273,24 @@ CREATE TABLE ledger_entry (
   transaction_id bigint NOT NULL,
   entry_no int NOT NULL,
   account_no varchar(20) NOT NULL,
-  entry_side varchar(10) NOT NULL,         -- debit, credit
+  entry_side varchar(10) NOT NULL,
   amount bigint NOT NULL,
   PRIMARY KEY (transaction_id, entry_no),
   FOREIGN KEY (transaction_id) REFERENCES transaction (transaction_id),
   FOREIGN KEY (account_no) REFERENCES account (account_no)
 );
 
--- ==================== Transaction Monitoring ====================
-
 CREATE TABLE monitoring_rule (
   rule_id bigint PRIMARY KEY AUTO_INCREMENT,
-  rule_type varchar(20) NOT NULL,          -- amount, count
+  rule_type varchar(20) NOT NULL,
   max_value bigint NOT NULL
 );
 
 CREATE TABLE investigation_case (
   case_id bigint PRIMARY KEY AUTO_INCREMENT,
   employee_id bigint NOT NULL,
-  case_status varchar(20) NOT NULL,        -- open, closed
-  case_decision varchar(20),               -- release, block
+  case_status varchar(20) NOT NULL,
+  case_decision varchar(20),
   FOREIGN KEY (employee_id) REFERENCES employee (employee_id)
 );
 
@@ -324,14 +299,12 @@ CREATE TABLE fraud_alert (
   transaction_id bigint NOT NULL,
   rule_id bigint NOT NULL,
   case_id bigint,
-  alert_level varchar(10) NOT NULL,        -- low, medium, high
+  alert_level varchar(10) NOT NULL,
   created_at datetime NOT NULL,
   FOREIGN KEY (transaction_id) REFERENCES transaction (transaction_id),
   FOREIGN KEY (rule_id) REFERENCES monitoring_rule (rule_id),
   FOREIGN KEY (case_id) REFERENCES investigation_case (case_id)
 );
-
--- ==================== Loans ====================
 
 CREATE TABLE loan_tariff (
   tariff_id bigint PRIMARY KEY AUTO_INCREMENT,
@@ -350,7 +323,7 @@ CREATE TABLE loan_application (
   account_no varchar(20) NOT NULL,
   employee_id bigint,
   amount bigint NOT NULL,
-  application_status varchar(20) NOT NULL, -- pending, approved, rejected
+  application_status varchar(20) NOT NULL,
   submitted_at datetime NOT NULL,
   decision_date datetime,
   FOREIGN KEY (customer_id) REFERENCES customer (customer_id),
@@ -365,7 +338,7 @@ CREATE TABLE loan (
   account_no varchar(20) NOT NULL,
   principal bigint NOT NULL,
   start_date date NOT NULL,
-  loan_status varchar(20) NOT NULL,        -- active, overdue, closed
+  loan_status varchar(20) NOT NULL,
   FOREIGN KEY (loan_application_id) REFERENCES loan_application (loan_application_id),
   FOREIGN KEY (account_no) REFERENCES account (account_no)
 );
@@ -398,12 +371,10 @@ CREATE TABLE delinquency_case (
   delinquency_id bigint PRIMARY KEY AUTO_INCREMENT,
   loan_id bigint NOT NULL,
   opened_at datetime NOT NULL,
-  case_stage varchar(20) NOT NULL,         -- reminder, call, collections
+  case_stage varchar(20) NOT NULL,
   closed_at datetime,
   FOREIGN KEY (loan_id) REFERENCES loan (loan_id)
 );
-
--- ==================== Indexes for frequent searches ====================
 
 CREATE INDEX idx_transaction_account ON transaction (account_no, created_at);
 CREATE INDEX idx_transaction_card ON transaction (card_id, created_at);

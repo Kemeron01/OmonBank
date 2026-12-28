@@ -1,6 +1,3 @@
-// Package monitoring is the Transaction Monitoring department. It checks
-// operations in real time with limits and velocity rules, holds suspicious ones
-// and lets analysts investigate them.
 package monitoring
 
 import (
@@ -16,14 +13,13 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
 
-// window is the time in which a count rule counts operations.
 const window = 10 * time.Minute
 
 type RuleType string
 
 const (
-	ByAmount RuleType = "amount" // the largest sum of one operation, in cents of USD
-	ByCount  RuleType = "count"  // the largest number of operations in the window
+	ByAmount RuleType = "amount"
+	ByCount  RuleType = "count"
 )
 
 type Rule struct {
@@ -35,7 +31,7 @@ type Rule struct {
 type Level string
 
 const (
-	Low    Level = "low" // only a note for the analyst, the money goes through
+	Low    Level = "low"
 	Medium Level = "medium"
 	High   Level = "high"
 )
@@ -78,9 +74,6 @@ type AlertFilter struct {
 	TransactionID int64
 }
 
-// Repository keeps rules, alerts and cases.
-//
-// DB: tables monitoring_rule, fraud_alert and investigation_case.
 type Repository interface {
 	Rules(ctx context.Context) ([]Rule, error)
 	Rule(ctx context.Context, id int64) (Rule, error)
@@ -88,21 +81,16 @@ type Repository interface {
 	UpdateRule(ctx context.Context, r Rule) error
 
 	CreateAlert(ctx context.Context, a Alert) (int64, error)
-	// DB: inside a transaction add FOR UPDATE.
 	Alert(ctx context.Context, id int64) (Alert, error)
 	UpdateAlert(ctx context.Context, a Alert) error
-	// Alerts returns the newest first.
 	Alerts(ctx context.Context, f AlertFilter, p store.Page) ([]Alert, int, error)
 
-	// Case and Cases return cases without alerts, the service adds them.
 	CreateCase(ctx context.Context, c Case) (int64, error)
-	// DB: inside a transaction add FOR UPDATE.
 	Case(ctx context.Context, id int64) (Case, error)
 	UpdateCase(ctx context.Context, c Case) error
 	Cases(ctx context.Context, status CaseStatus, p store.Page) ([]Case, int, error)
 }
 
-// Settler finishes a held operation. Each module knows how to finish its own.
 type Settler interface {
 	Release(ctx context.Context, t corebank.Transaction) error
 	Block(ctx context.Context, t corebank.Transaction) error
@@ -121,11 +109,12 @@ type Service struct {
 	now      clock.Clock
 }
 
+// create service
 func NewService(repo Repository, ledger *corebank.Service, exchange Exchange, settlers map[corebank.TransactionType]Settler, tx store.Transactor, now clock.Clock) *Service {
 	return &Service{repo: repo, ledger: ledger, exchange: exchange, settlers: settlers, tx: tx, now: now}
 }
 
-// Prepare fills an empty storage with one rule of each type.
+// create rules
 func (s *Service) Prepare(ctx context.Context) error {
 	return s.tx.InTx(ctx, func(ctx context.Context) error {
 		rules, err := s.repo.Rules(ctx)
@@ -141,8 +130,7 @@ func (s *Service) Prepare(ctx context.Context) error {
 	})
 }
 
-// Inspect implements corebank.Watcher. Every broken rule gives an alert. The
-// money is held for a medium or high alert.
+// inspect payment
 func (s *Service) Inspect(ctx context.Context, t corebank.Transaction) (bool, func(context.Context, int64) error, error) {
 	rules, err := s.repo.Rules(ctx)
 	if err != nil {
@@ -152,11 +140,11 @@ func (s *Service) Inspect(ctx context.Context, t corebank.Transaction) (bool, fu
 	if err != nil {
 		return false, nil, err
 	}
-	count++ // this operation
+	count++
 	usd, _, err := s.exchange.Convert(ctx, t.Currency, "USD", t.Amount)
 	var known *httpx.Error
 	if errors.As(err, &known) {
-		usd = corebank.MaxAmount // without a rate the size is unknown, so an analyst must look
+		usd = corebank.MaxAmount
 	} else if err != nil {
 		return false, nil, err
 	}
@@ -176,7 +164,7 @@ func (s *Service) Inspect(ctx context.Context, t corebank.Transaction) (bool, fu
 	hold := false
 	for i := range alerts {
 		if len(types) > 1 {
-			alerts[i].Level = High // too large and too often at the same time
+			alerts[i].Level = High
 		}
 		hold = hold || alerts[i].Level != Low
 	}
@@ -192,6 +180,7 @@ func (s *Service) Inspect(ctx context.Context, t corebank.Transaction) (bool, fu
 	return hold, report, nil
 }
 
+// alert level
 func level(r Rule, value int64) Level {
 	switch {
 	case r.Type == ByAmount && value-r.MaxValue <= r.MaxValue/2:
@@ -203,11 +192,13 @@ func level(r Rule, value int64) Level {
 	}
 }
 
+// check maximum
 func checkMax(f httpx.Fields, v int64) {
 	f.Check(v > 0, "max_value", "Must be greater than 0.")
 	f.Check(v <= corebank.MaxAmount, "max_value", "Is too large.")
 }
 
+// add rule
 func (s *Service) AddRule(ctx context.Context, r Rule) (Rule, error) {
 	f := httpx.Fields{}
 	f.Check(httpx.In(r.Type, ByAmount, ByCount), "type", "Must be amount or count.")
@@ -219,6 +210,7 @@ func (s *Service) AddRule(ctx context.Context, r Rule) (Rule, error) {
 	return r, err
 }
 
+// change rule
 func (s *Service) ChangeRule(ctx context.Context, id, maxValue int64) (r Rule, err error) {
 	f := httpx.Fields{}
 	checkMax(f, maxValue)
@@ -235,14 +227,14 @@ func (s *Service) ChangeRule(ctx context.Context, id, maxValue int64) (r Rule, e
 	return r, err
 }
 
+// add alerts
 func (s *Service) withAlerts(ctx context.Context, c Case) (Case, error) {
 	alerts, _, err := s.repo.Alerts(ctx, AlertFilter{CaseID: c.ID}, store.Page{})
 	c.Alerts = httpx.NonNil(alerts)
 	return c, err
 }
 
-// OpenCase starts an investigation. Other free alerts of the same operations join
-// the case, so one operation is never decided in two places.
+// open case
 func (s *Service) OpenCase(ctx context.Context, employeeID int64, alertIDs []int64) (c Case, err error) {
 	f := httpx.Fields{}
 	f.Check(len(alertIDs) >= 1 && len(alertIDs) <= 100, "alert_ids", "Must have from 1 to 100 alerts.")
@@ -286,8 +278,7 @@ func (s *Service) OpenCase(ctx context.Context, employeeID int64, alertIDs []int
 	return c, err
 }
 
-// Decide closes a case. release sends the held money, block returns it to the
-// owner. Operations that are already finished stay as they are.
+// decide case
 func (s *Service) Decide(ctx context.Context, id int64, d Decision) (c Case, err error) {
 	f := httpx.Fields{}
 	f.Check(httpx.In(d, Release, Block), "decision", "Must be release or block.")

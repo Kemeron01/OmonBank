@@ -8,8 +8,8 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/decimal"
 )
 
+// test schedule
 func TestScheduleKnownExample(t *testing.T) {
-	// 12000.00 for 12 months at 24% a year: the annuity is 1134.72.
 	list := Schedule(1_200_000, 24*decimal.Scale, 12, date.New(2026, time.December, 26))
 	if got := list[0].Due; got != (Parts{Interest: 24_000, Principal: 89_472}) {
 		t.Errorf("first installment %+v", got)
@@ -19,6 +19,7 @@ func TestScheduleKnownExample(t *testing.T) {
 	}
 }
 
+// test schedule
 func TestScheduleAlwaysReturnsWholePrincipal(t *testing.T) {
 	for _, principal := range []int64{10_000, 10_001, 999_999, 123_456_789_012} {
 		for _, rate := range []decimal.Decimal{0, 1, 5 * decimal.Scale, 24 * decimal.Scale, 100 * decimal.Scale} {
@@ -39,8 +40,7 @@ func TestScheduleAlwaysReturnsWholePrincipal(t *testing.T) {
 	}
 }
 
-// The example of Phase 2: with a $5 late fee and $20 of interest due, a payment
-// of $100 must return $5, $20 and $75.
+// test payback
 func TestPaybackExampleOfPhase2(t *testing.T) {
 	i := Installment{Due: Parts{LateFee: 500, Interest: 2_000, Principal: 20_000}}
 	used, rest := i.Pay(10_000)

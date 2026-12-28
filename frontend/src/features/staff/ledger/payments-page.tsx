@@ -11,6 +11,7 @@ import { useApi } from '@/lib/data'
 import { formatAccount, formatDateTime, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// payments page
 export function StaffPaymentsPage() {
   const [status, setStatus] = useState<'' | Bank['TransactionStatus']>('')
   return (
@@ -35,7 +36,7 @@ export function StaffPaymentsPage() {
   )
 }
 
-/** A payment has no currency in the API, but its transaction has. */
+// payment amount
 function PaymentAmount({ payment }: { payment: Bank['Payment'] }) {
   const transaction = useApi<Bank['TransactionForStaff']>(payment.transaction_id && `/staff/transactions/${payment.transaction_id}`)
   return <>{formatMoney(payment.amount, transaction.data?.currency_code ?? '')}</>

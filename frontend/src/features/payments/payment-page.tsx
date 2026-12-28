@@ -24,12 +24,14 @@ const results: Record<Bank['TransactionStatus'], [Icon, Tone, title: string, tex
   failed: [IconX, 'red', 'Transfer failed', 'The money stays on your account.'],
 }
 
+// payment page
 export function PaymentPage() {
   const { id } = useParams()
   const payment = useApi<Bank['Payment']>(`/me/payments/${id}`)
   return <Page title="Transfer" back="/transfers"><Loaded query={payment}>{(data) => <Receipt payment={data} />}</Loaded></Page>
 }
 
+// show receipt
 function Receipt({ payment }: { payment: Bank['Payment'] }) {
   const accounts = useAccounts()
   const [asking, setAsking] = useState(false)

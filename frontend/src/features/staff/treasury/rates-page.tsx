@@ -20,6 +20,7 @@ const buys = { title: 'Bank buys', right: true, cell: (row: Bank['ExchangeRate']
 const sells = { title: 'Bank sells', right: true, cell: (row: Bank['ExchangeRate']) => formatRate(row.sell_rate) }
 const source = { title: 'Source', cell: (row: Rate) => (row.is_override ? 'Manual rate' : 'Market feed') }
 
+// rates page
 export function RatesPage() {
   const current = useApi<Bank['ExchangeRate'][]>('/exchange-rates')
   const pending = useApi<PageOf<Rate>>('/staff/exchange-rates?status=pending&limit=100')

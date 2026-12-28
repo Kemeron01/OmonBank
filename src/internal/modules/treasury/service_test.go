@@ -6,6 +6,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/decimal"
 )
 
+// test percent
 func TestAddPercent(t *testing.T) {
 	d, _ := decimal.Parse("12000")
 	if got := addPercent(d, 5000).String(); got != "12060.0000" {

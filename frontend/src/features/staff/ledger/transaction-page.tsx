@@ -12,12 +12,14 @@ import { useApi } from '@/lib/data'
 import { formatAccount, formatDateTime, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// transaction page
 export function StaffTransactionPage() {
   const { id } = useParams()
   const transaction = useApi<Bank['TransactionForStaff']>(`/staff/transactions/${id}`)
   return <Page title="Transaction" text={`No. ${id}, double-entry records of one operation.`} back="/staff/transactions"><Loaded query={transaction} lines={5}>{(data) => <Ledger data={data} />}</Loaded></Page>
 }
 
+// ledger entries
 function Ledger({ data }: { data: Bank['TransactionForStaff'] }) {
   const entries = entriesWithCurrency(data)
   return (

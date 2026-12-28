@@ -6,11 +6,12 @@ import (
 	"time"
 )
 
+// test passport
 func passport(no string) obj {
 	return obj{"document_no": no, "type": "passport", "expiry_date": "2031-05-01"}
 }
 
-// register creates a customer and signs them in.
+// register customer
 func (b *bank) register(body obj) *client {
 	b.t.Helper()
 	c := b.client()
@@ -18,6 +19,7 @@ func (b *bank) register(body obj) *client {
 	return c
 }
 
+// test profile
 func TestProfile(t *testing.T) {
 	b := newBank(t)
 	b.register(person("taken@b.uz"))
@@ -37,6 +39,7 @@ func TestProfile(t *testing.T) {
 	b.admin().refuse(403, "forbidden", "GET", "/me/profile", nil)
 }
 
+// test documents
 func TestDocumentsAndApplication(t *testing.T) {
 	b := newBank(t)
 	c := b.register(person("a@b.uz"))
@@ -48,7 +51,7 @@ func TestDocumentsAndApplication(t *testing.T) {
 	c.want(422, "POST", "/me/documents", with(passport("AB1234567"), "expiry_date", "2026-12-26"))
 	eq(t, "number", c.want(201, "POST", "/me/documents", passport(" ab1234567 ")).str("document_no"), "AB1234567")
 	c.refuse(409, "document_exists", "POST", "/me/documents", passport("AB1234567"))
-	b.register(person("other@b.uz")).want(201, "POST", "/me/documents", passport("AB1234567")) // a weak entity: unique per customer
+	b.register(person("other@b.uz")).want(201, "POST", "/me/documents", passport("AB1234567"))
 
 	a := c.want(201, "POST", "/me/registration-applications", nil)
 	eq(t, "status", a.str("status"), "submitted")
@@ -62,6 +65,7 @@ func TestDocumentsAndApplication(t *testing.T) {
 	firm.want(201, "POST", "/me/registration-applications", nil)
 }
 
+// test document
 func TestExpiredDocumentIsNotEnough(t *testing.T) {
 	b := newBank(t)
 	c := b.register(person("a@b.uz"))
@@ -72,6 +76,7 @@ func TestExpiredDocumentIsNotEnough(t *testing.T) {
 	c.refuse(409, "documents_required", "POST", "/me/registration-applications", nil)
 }
 
+// test parallel
 func TestOnlyOneApplicationForParallelRequests(t *testing.T) {
 	b := newBank(t)
 	c := b.register(person("a@b.uz"))

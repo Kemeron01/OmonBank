@@ -1,14 +1,13 @@
 import { useId } from 'react'
 import { cn } from '@/lib/cn'
 
-/** The gate from the logo with every line. public/favicon.svg repeats it. */
+// gate icon
 function Gate({ className }: { className?: string }) {
   const half = useId()
   return (
     <svg viewBox="0 0 340 394" fill="none" stroke="currentColor" strokeWidth={5} className={className} aria-hidden>
       <path d="M100 378H13.5V15.5H326.5V378H240L210.5 356.5H197.5V283C197.5 270 190 265 184.5 262L170 254L155.5 262C150 265 142.5 270 142.5 283V356.5H129.5Z" />
       <path d="M84.5 378V87.5H255.5V378" />
-      {/* The gate is symmetric: this is the left half, the right one is its mirror. */}
       <g id={half}>
         <path d="M68.5 32V184.5L29.5 223V344.5M68.5 344.5V223L29.5 184.5V32H150.5L189.5 71.5H310.5" />
         <path d="M29.5 112C29.5 99 38 91 49 85.5C60 91 68.5 99 68.5 112" />
@@ -22,11 +21,11 @@ function Gate({ className }: { className?: string }) {
 }
 
 interface Props {
-  /** For dark backgrounds: gold lines without the green tile. */
   light?: boolean
   size?: 'small' | 'normal' | 'full'
 }
 
+// bank logo
 export function Logo({ light, size = 'normal' }: Props) {
   const small = size === 'small'
   const gate = <Gate className={small ? 'h-9' : size === 'full' ? 'h-[84px]' : 'h-[46px]'} />

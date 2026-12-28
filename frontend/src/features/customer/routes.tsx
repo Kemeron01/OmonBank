@@ -20,6 +20,7 @@ import { ContactsPage } from '@/features/profile/contacts-page'
 import { ProfilePage } from '@/features/profile/profile-page'
 import type { Session } from '@/lib/auth'
 
+// customer routes
 export function CustomerRoutes({ session }: { session: Session }) {
   return (
     <Routes>

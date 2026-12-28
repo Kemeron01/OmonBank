@@ -11,6 +11,7 @@ import { useApi } from '@/lib/data'
 import { formatAccount, formatDate, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// loan page
 export function StaffLoanPage() {
   const { id } = useParams()
   const loan = useApi<Bank['LoanDetails']>(`/staff/loans/${id}`)

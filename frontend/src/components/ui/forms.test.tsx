@@ -19,6 +19,7 @@ test('a chosen option of a select stays chosen inside a form', async () => {
   expect(screen.getByRole('combobox', { name: 'Document type' })).toHaveTextContent('ID card')
 })
 
+// test form
 function Dates({ max }: { max?: string }) {
   const [date, setDate] = useState('')
   return <><DateField label="Birth date" value={date} onChange={setDate} max={max} /><output>{date || 'none'}</output></>

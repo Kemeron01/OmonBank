@@ -3,12 +3,10 @@
 @import '@fontsource-variable/dm-sans';
 @import '@fontsource-variable/lora';
 
-/* The colors come from the Figma file, sheet "OmonBank / UI components". */
 @theme {
   --font-sans: 'DM Sans Variable', system-ui, sans-serif;
   --font-serif: 'Lora Variable', Georgia, serif;
 
-  /* Only for the logo. */
   --color-brand: #0d2b26;
   --color-gold: #d3ae68;
 
@@ -30,7 +28,6 @@
   --color-violet: #6e45b1;
   --color-violet-soft: #f2ebff;
 
-  /* Strong curves: motion starts at once and ends softly. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
@@ -41,10 +38,8 @@
 @layer base {
   * {
     border-color: var(--color-line);
-    /* "duration-200" of an animation must not turn on transitions of every property. */
     transition-property: none;
   }
-  /* The page stays still when somebody pulls it past the end. */
   html,
   body {
     overscroll-behavior: none;
@@ -68,7 +63,6 @@
   }
 }
 
-/* Less motion: things still fade in, but nothing moves or grows. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

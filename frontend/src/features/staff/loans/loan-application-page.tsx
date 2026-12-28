@@ -18,12 +18,14 @@ import { useAction, useApi } from '@/lib/data'
 import { formatAccount, formatDateTime, formatMoney } from '@/lib/format'
 import type { Bank, Page as PageOf } from '@/types/bank'
 
+// application page
 export function LoanApplicationPage() {
   const { id } = useParams()
   const application = useApi<Bank['LoanApplication']>(`/staff/loan-applications/${id}`)
   return <Page title="Loan decision" text={`Application No. ${id}. Check the customer before you decide.`} back="/staff/loan-applications"><Loaded query={application} lines={6}>{(data) => <Decision application={data} />}</Loaded></Page>
 }
 
+// make decision
 function Decision({ application }: { application: Bank['LoanApplication'] }) {
   const [asking, setAsking] = useState<'approved' | 'rejected' | null>(null)
   const tariff = useTariffs().data?.find((item) => item.tariff_id === application.tariff_id)

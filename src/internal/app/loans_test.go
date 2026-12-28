@@ -9,6 +9,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/authn"
 )
 
+// sign in
 func (b *bank) login(email string) *client {
 	b.t.Helper()
 	c := b.client()
@@ -16,13 +17,14 @@ func (b *bank) login(email string) *client {
 	return c
 }
 
-// borrow gives a loan of the USD tariff: 12% a year for 12 months, late fee 5.00.
+// take loan
 func (c *client) borrow(account string, amount int64) string {
 	c.b.t.Helper()
 	id := c.want(201, "POST", "/me/loan-applications", obj{"tariff_id": "2", "amount": amount, "account_no": account}).str("loan_application_id")
 	return c.b.staff(authn.Loans, "Loan Officer").want(200, "POST", "/staff/loan-applications/"+id+"/decision", obj{"decision": "approved"}).str("loan_id")
 }
 
+// daily check
 func (b *bank) daily() {
 	b.t.Helper()
 	if err := b.app.Daily(context.Background()); err != nil {
@@ -30,6 +32,7 @@ func (b *bank) daily() {
 	}
 }
 
+// test application
 func TestLoanApplication(t *testing.T) {
 	b := newBank(t)
 	c, d := b.approved("a@b.uz"), b.approved("b@b.uz")
@@ -69,6 +72,7 @@ func TestLoanApplication(t *testing.T) {
 	b.audit()
 }
 
+// test repayment
 func TestRepayWholeLoan(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
@@ -103,6 +107,7 @@ func TestRepayWholeLoan(t *testing.T) {
 	b.audit()
 }
 
+// test overdue
 func TestOverdueLoan(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
@@ -110,7 +115,7 @@ func TestOverdueLoan(t *testing.T) {
 	id := c.borrow(usd, 120_000)
 	path := "/me/loans/" + id
 
-	b.sleep((31 + 5) * 24 * time.Hour) // 31 January, the last day of grace
+	b.sleep((31 + 5) * 24 * time.Hour)
 	b.daily()
 	c = b.login("a@b.uz")
 	l := c.want(200, "GET", path, nil)
@@ -119,7 +124,7 @@ func TestOverdueLoan(t *testing.T) {
 
 	b.sleep(24 * time.Hour)
 	b.daily()
-	b.daily() // the second run must change nothing
+	b.daily()
 	c = b.login("a@b.uz")
 	l = c.want(200, "GET", path, nil)
 	eq(t, "status", l.str("status"), "overdue")
@@ -146,6 +151,7 @@ func TestOverdueLoan(t *testing.T) {
 	b.audit()
 }
 
+// test fee
 func TestRepaymentChargesFeeEvenBeforeDailyCheck(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
@@ -158,6 +164,7 @@ func TestRepaymentChargesFeeEvenBeforeDailyCheck(t *testing.T) {
 	b.audit()
 }
 
+// test parallel
 func TestParallelRepaymentsNeverPayTooMuch(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
@@ -175,6 +182,7 @@ func TestParallelRepaymentsNeverPayTooMuch(t *testing.T) {
 	b.audit()
 }
 
+// test tariffs
 func TestTariffs(t *testing.T) {
 	b := newBank(t)
 	officer := b.staff(authn.Loans, "Loan Officer")

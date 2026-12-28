@@ -15,6 +15,7 @@ import { useAction, useApi, useOnceKey } from '@/lib/data'
 import { formatAmount, formatMoney, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// repay page
 export function RepayPage() {
   const { id } = useParams()
   const loan = useApi<Bank['LoanDetails']>(`/me/loans/${id}`)
@@ -28,6 +29,7 @@ export function RepayPage() {
   )
 }
 
+// repay form
 function RepayForm({ loan, onPaid }: { loan: Bank['LoanDetails']; onPaid: (result: Bank['LoanPaymentResult']) => void }) {
   const navigate = useNavigate()
   const accounts = useAccounts()
@@ -82,6 +84,7 @@ function RepayForm({ loan, onPaid }: { loan: Bank['LoanDetails']; onPaid: (resul
   )
 }
 
+// show receipt
 function Receipt({ result, loan }: { result: Bank['LoanPaymentResult']; loan: Bank['Loan'] }) {
   const money = (value: number) => formatMoney(value, loan.currency_code)
   return (

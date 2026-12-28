@@ -1,5 +1,3 @@
-// Package config reads the settings from environment variables.
-// All variables are listed in configs/.env.example.
 package config
 
 import (
@@ -15,14 +13,12 @@ type Config struct {
 	AdminEmail    string
 	AdminPassword string
 
-	// FastHash makes passwords cheap to check. Only tests may set it.
 	FastHash bool
 
-	// DatabaseDSN is the address of MySQL. Without it the data is kept in memory.
 	DatabaseDSN string
 }
 
-// Load reads the configuration with getenv, usually os.Getenv.
+// load settings
 func Load(getenv func(string) string) (Config, error) {
 	c := Config{
 		HTTPAddr:      or(getenv("HTTP_ADDR"), ":8080"),
@@ -40,9 +36,10 @@ func Load(getenv func(string) string) (Config, error) {
 	return c, nil
 }
 
-// FromEnv reads the configuration of the process.
+// read environment
 func FromEnv() (Config, error) { return Load(os.Getenv) }
 
+// default value
 func or(v, fallback string) string {
 	if v == "" {
 		return fallback

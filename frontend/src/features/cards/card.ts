@@ -2,8 +2,10 @@ import { api } from '@/lib/api'
 import { useAction, useApi } from '@/lib/data'
 import type { Bank } from '@/types/bank'
 
+// load cards
 export const useCards = () => useApi<Bank['Card'][]>('/me/cards')
 
+// card name
 export const cardName = (card: Bank['Card']) => `${card.type === 'debit' ? 'Debit' : 'Credit'} •• ${card.masked_number.slice(-4)}`
 
 const done: Record<Bank['CardStatusChange']['action'], string> = {
@@ -13,7 +15,7 @@ const done: Record<Bank['CardStatusChange']['action'], string> = {
   block: 'The card is blocked.',
 }
 
-/** Changes the status of a card. root is /me for a customer and /staff for the bank. */
+// change status
 export function useCardStatus(root: '/me' | '/staff', id: string, onDone?: () => void) {
   return useAction((change: Bank['CardStatusChange']) => api<Bank['Card']>(`${root}/cards/${id}/status`, { method: 'POST', body: change }), {
     success: (_, change) => done[change.action],

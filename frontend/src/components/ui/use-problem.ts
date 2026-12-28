@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 
+// explain error
 function explain({ validity, validationMessage, minLength, inputMode, type }: HTMLInputElement) {
   if (validity.valueMissing) return 'Fill in this field.'
   if (validity.typeMismatch && type === 'email') return 'Enter an email like name@example.com.'
@@ -8,7 +9,7 @@ function explain({ validity, validationMessage, minLength, inputMode, type }: HT
   return validationMessage
 }
 
-/** Shows our own message under a wrong field instead of the small bubble of the browser. It goes away when the text changes. */
+// form errors
 export function useProblem(text: string) {
   const [problem, setProblem] = useState<{ text: string; message: string } | null>(null)
   return {

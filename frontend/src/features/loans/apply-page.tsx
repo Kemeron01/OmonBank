@@ -15,11 +15,13 @@ import { useAction } from '@/lib/data'
 import { formatAmount, formatMoney, formatPercent, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// apply page
 export function ApplyPage() {
   const tariffs = useTariffs()
   return <Page title="Apply for a loan" back="/loans"><Loaded query={tariffs} lines={6}>{(list) => <ApplyForm tariffs={list} />}</Loaded></Page>
 }
 
+// apply form
 function ApplyForm({ tariffs }: { tariffs: Bank['LoanTariff'][] }) {
   const navigate = useNavigate()
   const accounts = useAccounts()

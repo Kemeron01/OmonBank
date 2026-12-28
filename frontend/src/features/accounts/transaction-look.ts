@@ -15,6 +15,7 @@ const kinds: Record<Kind, [Icon, Tone, string]> = {
 
 export const transactionTypes = Object.entries(kinds).map(([value, [, , title]]) => ({ value: value as Kind, title: value === 'inner' ? 'Transfers' : title }))
 
+// transaction style
 export function transactionLook(type: Kind, direction?: 'in' | 'out') {
   const [icon, tone, text] = kinds[type]
   if (type === 'inner' && direction === 'in') return { icon: IconArrowDownLeft, tone: 'green' as Tone, text: 'Transfer received' }

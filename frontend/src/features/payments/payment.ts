@@ -7,7 +7,7 @@ import type { Bank } from '@/types/bank'
 
 type QuoteRequest = Pick<Bank['PaymentRequest'], 'from_account_no' | 'to_account_no' | 'amount'>
 
-/** Asks the server how much the receiver gets. Waits until the typing stops. */
+// load quote
 export function useQuote(request: QuoteRequest | null) {
   const text = request ? JSON.stringify(request) : ''
   const [settled, setSettled] = useState(text)
@@ -21,11 +21,10 @@ export function useQuote(request: QuoteRequest | null) {
     queryFn: () => api<Bank['PaymentQuote']>('/me/payments/quote', { method: 'POST', body: JSON.parse(settled) }),
     enabled: settled !== '' && settled === text,
   })
-  // An answer for an older sum must not be shown.
   return settled === text && text ? quote : { ...quote, data: undefined, error: null }
 }
 
-/** Sends a payment and opens its receipt. */
+// send payment
 export function useSendPayment(onRefused: () => void) {
   const navigate = useNavigate()
   const once = useOnceKey()
@@ -40,7 +39,6 @@ export function useSendPayment(onRefused: () => void) {
   )
   return {
     ...send,
-    // Errors of single fields are shown in the form, so go back to it.
     submit: (body: Bank['PaymentRequest']) => send.mutate(body, { onError: (error) => Object.keys(error.fields).length > 0 && onRefused() }),
   }
 }

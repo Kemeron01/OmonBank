@@ -20,7 +20,7 @@ import type { Bank } from '@/types/bank'
 
 type Details = Bank['ApplicationDetails']
 
-/** Onboarding checks the data, Compliance screens the customer and decides. */
+// application page
 export function ApplicationPage({ part }: { part: 'onboarding' | 'compliance' }) {
   const { id } = useParams()
   const details = useApi<Details>(`/staff/registration-applications/${id}`)
@@ -40,6 +40,7 @@ export function ApplicationPage({ part }: { part: 'onboarding' | 'compliance' })
   )
 }
 
+// customer data
 function CustomerData({ details: { application, customer, documents, verifications } }: { details: Details }) {
   const person = customer.type === 'individual'
   return (
@@ -79,6 +80,7 @@ function CustomerData({ details: { application, customer, documents, verificatio
   )
 }
 
+// check data
 function DataCheck({ details: { application, verifications } }: { details: Details }) {
   const isAdmin = useSession().data?.department === 'admin'
   const [again, setAgain] = useState(false)
@@ -114,7 +116,7 @@ function DataCheck({ details: { application, verifications } }: { details: Detai
   )
 }
 
-/** Two or three buttons where one is chosen. */
+// choice buttons
 function Choose<T extends string>({ name, value, options, disabled, onChoose }: { name: string; value?: T | null; options: T[]; disabled: boolean; onChoose: (value: T) => void }) {
   return (
     <div role="group" aria-label={name} className="grid w-full auto-cols-fr grid-flow-col gap-3 sm:w-auto sm:min-w-[220px]">
@@ -127,6 +129,7 @@ function Choose<T extends string>({ name, value, options, disabled, onChoose }: 
   )
 }
 
+// screen customer
 function Screening({ details: { application, customer, screenings } }: { details: Details }) {
   const lists = useApi<Bank['Watchlist'][]>('/staff/watchlists')
   const save = useAction((body: { list_id: string; result: 'clear' | 'match' }) => api(`/staff/customers/${customer.customer_id}/screenings`, { method: 'POST', body }))
@@ -150,8 +153,10 @@ function Screening({ details: { application, customer, screenings } }: { details
   )
 }
 
+// last screening
 const lastScreening = (screenings: Bank['Screening'][], listId: string) => screenings.findLast((item) => item.list_id === listId)
 
+// set risk
 function Risk({ details: { application, customer } }: { details: Details }) {
   const save = useAction((risk_rating: Bank['RiskRating']) => api(`/staff/customers/${customer.customer_id}/risk-rating`, { method: 'PUT', body: { risk_rating } }), { success: 'The risk rating is saved.' })
   return (
@@ -161,6 +166,7 @@ function Risk({ details: { application, customer } }: { details: Details }) {
   )
 }
 
+// make decision
 function Decision({ details }: { details: Details }) {
   const { application, customer, verifications, screenings, compliance_check: check } = details
   const lists = useApi<Bank['Watchlist'][]>('/staff/watchlists')

@@ -17,6 +17,7 @@ import { useAction, useApi } from '@/lib/data'
 import { formatAmount, formatDate, formatDateTime, label, maskAmount, parseMoney, shortAccount } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// card page
 export function CardPage({ session }: { session: Session }) {
   const { id } = useParams()
   const card = useApi<Bank['Card']>(`/me/cards/${id}`)
@@ -27,6 +28,7 @@ export function CardPage({ session }: { session: Session }) {
   )
 }
 
+// card details
 function CardDetails({ card, holder }: { card: Bank['Card']; holder: string }) {
   const history = useApi<Bank['CardStatusRecord'][]>(`/me/cards/${card.card_id}/status-history`)
   const accounts = useAccounts()
@@ -69,6 +71,7 @@ function CardDetails({ card, holder }: { card: Bank['Card']; holder: string }) {
   )
 }
 
+// replace card
 function Replacement({ card }: { card: Bank['Card'] }) {
   const request = useAction(
     () => api('/me/card-requests', { method: 'POST', body: { type: 'replacement', account_no: card.account_no, card_type: card.type, form: card.form, replaces_card_id: card.card_id } satisfies Bank['CardRequestCreate'] }),
@@ -77,6 +80,7 @@ function Replacement({ card }: { card: Bank['Card'] }) {
   return <Button full disabled={request.isSuccess} busy={request.isPending} onClick={() => request.mutate()}><IconCreditCardRefund />Request a replacement</Button>
 }
 
+// card limits
 function Limits({ card, currency }: { card: Bank['Card']; currency: string }) {
   return (
     <Card title="Limits" icon={IconAdjustmentsHorizontal}>
@@ -90,7 +94,7 @@ function Limits({ card, currency }: { card: Bank['Card']; currency: string }) {
   )
 }
 
-/** Online and international payments can also be switched off: their limit is 0 then. */
+// limit row
 function LimitRow({ cardId, type, max, currency }: { cardId: string; type: Bank['LimitType']; max?: number; currency: string }) {
   const [title, text] = limitNames[type]
   const hasSwitch = type === 'online' || type === 'international'

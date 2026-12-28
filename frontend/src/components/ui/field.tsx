@@ -7,6 +7,7 @@ import { cn } from '@/lib/cn'
 
 export const fieldBox = 'flex w-full min-w-0 items-center gap-3 rounded-xl border bg-white px-4 text-left transition-colors focus-within:border-blue hover:border-[#c6d0e0]'
 
+// field label
 export function FieldLabel({ id, text, error, hint, children }: { id: string; text: string; error?: string; hint?: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -31,13 +32,12 @@ interface FieldProps extends Omit<ComponentProps<'input'>, 'onChange' | 'value'>
   hint?: string
   icon?: Icon
   suffix?: string
-  /** Adds spaces or commas while the person types. */
   mask?: (text: string) => string
 }
 
 const isSign = /[\p{L}\d+.]/u
 
-/** Keeps the cursor after the same letter or digit when the mask adds a space. */
+// keep cursor
 function keepCursor(input: HTMLInputElement, text: string) {
   const signs = [...input.value.slice(0, input.selectionStart ?? 0)].filter((sign) => isSign.test(sign)).length
   let place = 0
@@ -47,6 +47,7 @@ function keepCursor(input: HTMLInputElement, text: string) {
   })
 }
 
+// text field
 export function Field({ label, value, onChange, error: refused, hint, icon: Icon, suffix, mask, ...input }: FieldProps) {
   const id = useId()
   const { problem, onInvalid } = useProblem(value)
@@ -92,6 +93,7 @@ interface SelectProps {
   hint?: string
 }
 
+// select field
 export function SelectField({ label, value, onChange, choices, placeholder = 'Choose', error, hint }: SelectProps) {
   const id = useId()
   const chosen = choices.find((choice) => choice.value === value)
@@ -125,13 +127,13 @@ export function SelectField({ label, value, onChange, choices, placeholder = 'Ch
   )
 }
 
+// choice view
 function ChoiceView({ choice, inList }: { choice: Choice; inList?: boolean }) {
   return (
     <span className="flex min-w-0 flex-1 items-center gap-3">
       {choice.icon && <Tile icon={choice.icon} />}
       <span className="min-w-0">
         <span className="block truncate font-semibold">
-          {/* Without ItemText Radix does not know the choice and resets the value inside a form. */}
           {inList ? <RadixSelect.ItemText>{choice.title}</RadixSelect.ItemText> : choice.title}
         </span>
         {choice.text && <span className="block truncate text-[14px] leading-5 text-muted">{choice.text}</span>}
@@ -147,7 +149,7 @@ interface OptionsProps<T extends string> {
   options: { value: T; title: string; text?: string; icon: Icon }[]
 }
 
-/** Large radio buttons in two columns. */
+// options list
 export function Options<T extends string>({ label, value, onChange, options }: OptionsProps<T>) {
   const name = useId()
   return (
@@ -181,6 +183,7 @@ export function Options<T extends string>({ label, value, onChange, options }: O
   )
 }
 
+// switch button
 export function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (on: boolean) => void }) {
   return (
     <RadixSwitch.Root aria-label={label} checked={checked} onCheckedChange={onChange} className="h-7 w-12 shrink-0 rounded-full bg-line p-[3px] transition-colors data-[state=checked]:bg-blue">
@@ -189,12 +192,12 @@ export function Switch({ label, checked, onChange }: { label: string; checked: b
   )
 }
 
-/** Fields side by side; one under another on a phone. */
+// field pair
 export function Pair({ children }: { children: ReactNode }) {
   return <div className="grid items-start gap-4 sm:grid-cols-2">{children}</div>
 }
 
-/** Buttons at the end of a form. */
+// form buttons
 export function Actions({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5">{children}</div>
 }

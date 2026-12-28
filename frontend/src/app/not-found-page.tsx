@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Empty } from '@/components/ui/state'
 
+// missing page
 export function NotFoundPage() {
   return (
     <Page title="Page not found">

@@ -39,7 +39,7 @@ import type { Bank } from '@/types/bank'
 
 const core: Bank['Department'][] = ['core_banking', 'payments', 'monitoring']
 
-/** Without "only" every employee may open the page. The administrator opens everything. */
+// staff pages
 function pages(session: Session): { path: string; page: ReactNode; only?: Bank['Department'][] }[] {
   return [
     { path: 'customers', page: <CustomersPage /> },
@@ -76,6 +76,7 @@ function pages(session: Session): { path: string; page: ReactNode; only?: Bank['
   ]
 }
 
+// staff routes
 export function StaffRoutes({ session }: { session: Session }) {
   const mine = session.department!
   return (
@@ -89,6 +90,7 @@ export function StaffRoutes({ session }: { session: Session }) {
   )
 }
 
+// no access
 function NoAccess() {
   return <Page title="No access"><Card><Failure error={new ApiError(403, { message: 'This section belongs to another department.' })} /></Card></Page>
 }

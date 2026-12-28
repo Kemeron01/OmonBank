@@ -6,8 +6,10 @@ import type { Bank } from '@/types/bank'
 
 type Row = Bank['TransactionForStaff']
 
+// linked record
 const linkedTo = (row: Row) => (row.payment_id ? `Payment No. ${row.payment_id}` : row.card_id ? `Card No. ${row.card_id}` : '—')
 
+// transaction columns
 export function transactionColumns(last: Column<Row>): Column<Row>[] {
   return [
     { title: 'Transaction', cell: (row) => <TransactionLead row={row} /> },

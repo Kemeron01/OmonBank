@@ -13,6 +13,7 @@ import { useApi } from '@/lib/data'
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// loans page
 export function LoansPage() {
   const loans = useApi<Bank['Loan'][]>('/me/loans')
   const applications = useApi<Bank['LoanApplication'][]>('/me/loan-applications')

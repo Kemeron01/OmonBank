@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Готовит чистый сервер Ubuntu 24.04. Запускать от root, можно повторно:
-#   setup.sh ДОМЕН EMAIL_АДМИНИСТРАТОРА 'ПУБЛИЧНЫЙ КЛЮЧ ДЛЯ GITHUB'
 set -euo pipefail
 
 domain=${1:?Укажите домен, например omonbank-demo.uz}
@@ -25,7 +23,6 @@ ufw allow 80/tcp
 ufw allow 443/tcp
 ufw --force enable
 
-# Вход по паролю выключается, только если ключ уже есть, иначе можно остаться без доступа.
 if [[ -s /root/.ssh/authorized_keys ]]; then
   echo "PasswordAuthentication no" > /etc/ssh/sshd_config.d/00-omonbank.conf
   sshd -t && systemctl try-reload-or-restart ssh
@@ -46,7 +43,6 @@ install -d -o deploy -g deploy "$dir"
 install -d -o deploy -g deploy -m 700 /var/backups/omonbank /home/deploy/.ssh
 [[ -d $dir/.git ]] || sudo -u deploy git clone --quiet --branch staging "$repo" "$dir"
 
-# Этим ключом можно только запустить деплой: ни терминала, ни других команд.
 echo "command=\"$dir/deployments/server/deploy.sh\",restrict $key" > /home/deploy/.ssh/authorized_keys
 chown deploy:deploy /home/deploy/.ssh/authorized_keys
 chmod 600 /home/deploy/.ssh/authorized_keys

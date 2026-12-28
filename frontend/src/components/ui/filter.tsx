@@ -6,6 +6,7 @@ interface Props<T extends string> {
   options: { value: T; title: string }[]
 }
 
+// list filter
 export function Filter<T extends string>({ value, onChange, options }: Props<T>) {
   return (
     <div role="group" aria-label="Filter" className="flex flex-wrap gap-2">

@@ -17,17 +17,20 @@ type cardRepo struct {
 	requests *table[int64, cards.Request]
 }
 
+// create repository
 func newCardRepo(db *DB) *cardRepo {
 	return &cardRepo{db: db, cards: newTable[int64, cards.Card](db), limits: newTable[string, cards.Limit](db),
 		statuses: newTable[string, cards.StatusRecord](db), requests: newTable[int64, cards.Request](db)}
 }
 
+// create card
 func (r *cardRepo) CreateCard(ctx context.Context, c cards.Card) (int64, error) {
 	c.ID = r.cards.nextID(ctx)
 	r.cards.put(ctx, c.ID, c)
 	return c.ID, nil
 }
 
+// find card
 func (r *cardRepo) Card(ctx context.Context, id int64) (c cards.Card, err error) {
 	err = r.db.InTx(ctx, func(ctx context.Context) error {
 		if c, err = r.cards.get(ctx, id); err != nil {
@@ -39,7 +42,7 @@ func (r *cardRepo) Card(ctx context.Context, id int64) (c cards.Card, err error)
 	return c, err
 }
 
-// full adds the limits and the last status.
+// full card
 func (r *cardRepo) full(ctx context.Context, c cards.Card) cards.Card {
 	c.Limits = nil
 	for _, t := range []cards.LimitType{cards.Daily, cards.Monthly, cards.Online, cards.International, cards.ATM} {
@@ -53,6 +56,7 @@ func (r *cardRepo) full(ctx context.Context, c cards.Card) cards.Card {
 	return c
 }
 
+// list cards
 func (r *cardRepo) CustomerCards(ctx context.Context, customerID int64) (list []cards.Card, err error) {
 	err = r.db.InTx(ctx, func(ctx context.Context) error {
 		list = r.cards.all(ctx, func(c cards.Card) bool { return c.CustomerID == customerID })
@@ -64,38 +68,46 @@ func (r *cardRepo) CustomerCards(ctx context.Context, customerID int64) (list []
 	return list, err
 }
 
+// limit key
 func limitKey(cardID int64, t cards.LimitType) string { return fmt.Sprintf("%d/%s", cardID, t) }
 
+// save limit
 func (r *cardRepo) SaveLimit(ctx context.Context, cardID int64, l cards.Limit) error {
 	r.limits.put(ctx, limitKey(cardID, l.Type), l)
 	return nil
 }
 
+// add status
 func (r *cardRepo) AddStatus(ctx context.Context, s cards.StatusRecord) error {
 	r.statuses.put(ctx, fmt.Sprintf("%d/%d", s.CardID, s.ChangedAt.UnixMilli()), s)
 	return nil
 }
 
+// list statuses
 func (r *cardRepo) Statuses(ctx context.Context, cardID int64) ([]cards.StatusRecord, error) {
 	list := r.statuses.all(ctx, func(s cards.StatusRecord) bool { return s.CardID == cardID })
 	slices.SortFunc(list, func(a, b cards.StatusRecord) int { return a.ChangedAt.Compare(b.ChangedAt) })
 	return list, nil
 }
 
+// create request
 func (r *cardRepo) CreateRequest(ctx context.Context, x cards.Request) (int64, error) {
 	x.ID = r.requests.nextID(ctx)
 	r.requests.put(ctx, x.ID, x)
 	return x.ID, nil
 }
 
+// find request
 func (r *cardRepo) Request(ctx context.Context, id int64) (cards.Request, error) {
 	return r.requests.get(ctx, id)
 }
 
+// update request
 func (r *cardRepo) UpdateRequest(ctx context.Context, x cards.Request) error {
 	return r.requests.update(ctx, x.ID, x)
 }
 
+// list requests
 func (r *cardRepo) Requests(ctx context.Context, f cards.RequestFilter, p store.Page) ([]cards.Request, int, error) {
 	rows, total := cut(r.requests.newest(ctx, func(x cards.Request) bool {
 		return (f.CustomerID == 0 || x.CustomerID == f.CustomerID) && (f.Status == "" || x.Status == f.Status)

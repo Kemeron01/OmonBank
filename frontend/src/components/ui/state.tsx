@@ -15,6 +15,7 @@ interface EmptyProps {
   children?: ReactNode
 }
 
+// empty state
 export function Empty({ icon = IconInbox, tone = 'blue', title, text, children }: EmptyProps) {
   return (
     <div className="flex animate-in flex-col items-center gap-4 px-4 py-12 text-center duration-200 ease-out fade-in-0 zoom-in-95">
@@ -28,6 +29,7 @@ export function Empty({ icon = IconInbox, tone = 'blue', title, text, children }
   )
 }
 
+// error state
 export function Failure({ error, retry }: { error: ApiError; retry?: () => void }) {
   if (error.status === 403) return <Empty icon={IconLock} tone="amber" title="You do not have access to this section" text={error.message} />
   if (error.status === 404) return <Empty icon={IconError404} tone="amber" title="Not found" text="It does not exist or belongs to somebody else." />
@@ -38,6 +40,7 @@ export function Failure({ error, retry }: { error: ApiError; retry?: () => void 
   )
 }
 
+// loading state
 export function Loading({ lines = 3 }: { lines?: number }) {
   return (
     <div role="status" aria-label="Loading" className="flex animate-in flex-col gap-4 py-2 delay-150 duration-300 fill-mode-backwards fade-in-0">
@@ -54,7 +57,7 @@ interface LoadedProps<T> {
   children: (data: T) => ReactNode
 }
 
-/** Shows a skeleton, an error or the data. Data that is already in memory appears without an animation. */
+// loaded data
 export function Loaded<T>({ query, lines, children }: LoadedProps<T>) {
   const [ready] = useState(query.data !== undefined)
   if (query.data !== undefined) {

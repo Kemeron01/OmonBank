@@ -10,6 +10,7 @@ import { useSignOut, type Session } from '@/lib/auth'
 import { cn } from '@/lib/cn'
 import { label } from '@/lib/format'
 
+// app layout
 export function Shell({ session }: { session: Session }) {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
@@ -50,7 +51,6 @@ export function Shell({ session }: { session: Session }) {
             ))}
           </nav>
         )}
-        {/* The key starts the animation again on every page. */}
         <div key={pathname} className="flex min-w-0 animate-in flex-col gap-6 duration-200 ease-out fade-in-0 slide-in-from-bottom-2">
           <Suspense fallback={<Loading lines={5} />}><Outlet /></Suspense>
         </div>
@@ -59,6 +59,7 @@ export function Shell({ session }: { session: Session }) {
   )
 }
 
+// main menu
 function Menu({ session, onChoose }: { session: Session; onChoose?: () => void }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()

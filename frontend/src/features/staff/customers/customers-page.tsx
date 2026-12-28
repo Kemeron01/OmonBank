@@ -12,12 +12,12 @@ import { PagedList } from '@/features/staff/list'
 import { OpenLink } from '@/features/staff/open-link'
 import type { Bank } from '@/types/bank'
 
+// customers page
 export function CustomersPage() {
   const [text, setText] = useState('')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<'' | Bank['CustomerStatus']>('')
 
-  // Search when the typing stops, not after every letter.
   useEffect(() => {
     const timer = setTimeout(() => setSearch(text.trim()), 300)
     return () => clearTimeout(timer)

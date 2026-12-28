@@ -15,9 +15,9 @@ import { query } from '@/lib/api'
 import { useApi } from '@/lib/data'
 import type { Bank } from '@/types/bank'
 
+// transactions page
 export function TransactionsPage() {
   const accounts = useAccounts()
-  // The filters live in the address, so the Back button and links keep them.
   const [params, setParams] = useSearchParams()
   const get = (name: string) => params.get(name) ?? ''
   const set = (changes: Record<string, string>) => setParams((old) => new URLSearchParams([...Object.entries({ ...Object.fromEntries(old), offset: '', ...changes })].filter(([, value]) => value)), { replace: true })

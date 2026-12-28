@@ -10,6 +10,7 @@ interface Props {
   children: ReactNode
 }
 
+// page layout
 export function Page({ title, text, back, actions, children }: Props) {
   useEffect(() => {
     document.title = `${title} · OmonBank`

@@ -12,7 +12,6 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
 
-// Logins is the part of the auth module that employees need.
 type Logins interface {
 	HashPassword(password string) (string, error)
 	CreateEmployeeLogin(ctx context.Context, employeeID int64, email, passwordHash string) error
@@ -26,11 +25,11 @@ type Service struct {
 	now    clock.Clock
 }
 
+// create service
 func NewService(repo Repository, logins Logins, tx store.Transactor, now clock.Clock) *Service {
 	return &Service{repo: repo, logins: logins, tx: tx, now: now}
 }
 
-// departments follow Phase 1: one office and one digital place for each.
 var departments = []Department{
 	{Code: authn.CoreBanking, Name: "Core Banking / Accounts & Ledger", Locations: []string{"Headquarters Core Banking Office", "Digital Banking Portal"}},
 	{Code: authn.Onboarding, Name: "Customer Onboarding", Locations: []string{"Customer Service Branch", "Mobile Banking App"}},
@@ -43,7 +42,7 @@ var departments = []Department{
 	{Code: authn.Admin, Name: "Administration", Locations: []string{"Headquarters"}},
 }
 
-// Prepare fills an empty storage with the departments and the first administrator.
+// create departments
 func (s *Service) Prepare(ctx context.Context, adminEmail, adminPassword string) error {
 	existing, err := s.repo.Departments(ctx)
 	if err != nil {
@@ -73,6 +72,7 @@ func (s *Service) Prepare(ctx context.Context, adminEmail, adminPassword string)
 	return err
 }
 
+// check employee
 func (e *Employee) validate(f httpx.Fields) {
 	f.Text(&e.FirstName, "first_name", 100)
 	f.Text(&e.LastName, "last_name", 100)
@@ -82,8 +82,7 @@ func (e *Employee) validate(f httpx.Fields) {
 	f.Check(!e.HireDate.IsZero(), "hire_date", "Is required.")
 }
 
-// checkSupervisor makes sure that the supervisor exists and that nobody
-// supervises themselves, even through other people.
+// check supervisor
 func (s *Service) checkSupervisor(ctx context.Context, e Employee) error {
 	next := e.SupervisorID
 	for next != nil {
@@ -105,7 +104,7 @@ func (s *Service) checkSupervisor(ctx context.Context, e Employee) error {
 	return nil
 }
 
-// Create adds an employee together with a login.
+// create employee
 func (s *Service) Create(ctx context.Context, e Employee, password string) (Employee, error) {
 	f := httpx.Fields{}
 	e.validate(f)
@@ -129,7 +128,6 @@ func (s *Service) Create(ctx context.Context, e Employee, password string) (Empl
 	return e, err
 }
 
-// Change holds the new values of an employee. A nil field stays as it was.
 type Change struct {
 	FirstName    *string                `json:"first_name"`
 	LastName     *string                `json:"last_name"`
@@ -139,13 +137,14 @@ type Change struct {
 	SupervisorID httpx.Optional[string] `json:"supervisor_id"`
 }
 
+// set field
 func set[T any](dst, src *T) {
 	if src != nil {
 		*dst = *src
 	}
 }
 
-// Update changes an employee. editorID is the administrator who does it.
+// update employee
 func (s *Service) Update(ctx context.Context, editorID, id int64, c Change) (e Employee, err error) {
 	err = s.tx.InTx(ctx, func(ctx context.Context) error {
 		if e, err = s.repo.Employee(ctx, id); err != nil {

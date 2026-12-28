@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 
 export const PAGE_SIZE = 20
 
+// page buttons
 export function Pager({ offset, total, onChange }: { offset: number; total: number; onChange: (offset: number) => void }) {
   if (total <= PAGE_SIZE) return null
   return (

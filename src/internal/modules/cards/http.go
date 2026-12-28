@@ -10,6 +10,7 @@ import (
 
 type HTTP struct{ Service *Service }
 
+// add routes
 func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /api/me/cards", authn.Customer(h.mine))
 	mux.Handle("GET /api/me/cards/{card_id}", authn.Customer(h.one))
@@ -26,14 +27,16 @@ func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("POST /api/staff/simulator/card-payments", authn.Staff(h.pay, authn.Admin))
 }
 
-// me is 0 for an employee.
+// current customer
 func me(r *http.Request) int64 { return authn.From(r.Context()).CustomerID }
 
+// list cards
 func (h HTTP) mine(w http.ResponseWriter, r *http.Request) error {
 	list, err := h.Service.Mine(r.Context(), me(r))
 	return httpx.Respond(w, http.StatusOK, httpx.NonNil(list), err)
 }
 
+// show card
 func (h HTTP) one(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "card_id")
 	if err != nil {
@@ -43,6 +46,7 @@ func (h HTTP) one(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, c, err)
 }
 
+// show card
 func (h HTTP) any(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "card_id")
 	if err != nil {
@@ -52,6 +56,7 @@ func (h HTTP) any(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, c, err)
 }
 
+// change status
 func (h HTTP) change(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "card_id")
 	if err != nil {
@@ -65,6 +70,7 @@ func (h HTTP) change(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, c, err)
 }
 
+// status history
 func (h HTTP) history(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "card_id")
 	if err != nil {
@@ -74,6 +80,7 @@ func (h HTTP) history(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, httpx.NonNil(list), err)
 }
 
+// set limit
 func (h HTTP) setLimit(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "card_id")
 	if err != nil {
@@ -89,11 +96,13 @@ func (h HTTP) setLimit(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, l, err)
 }
 
+// list requests
 func (h HTTP) myRequests(w http.ResponseWriter, r *http.Request) error {
 	list, _, err := h.Service.repo.Requests(r.Context(), RequestFilter{CustomerID: me(r)}, store.Page{})
 	return httpx.Respond(w, http.StatusOK, httpx.NonNil(list), err)
 }
 
+// request card
 func (h HTTP) ask(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		Type      string   `json:"type"`
@@ -109,6 +118,7 @@ func (h HTTP) ask(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusCreated, out, err)
 }
 
+// list requests
 func (h HTTP) requests(w http.ResponseWriter, r *http.Request) error {
 	f := httpx.Fields{}
 	page := httpx.Page(r, f)
@@ -120,6 +130,7 @@ func (h HTTP) requests(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, httpx.NewList(list, total), err)
 }
 
+// decide request
 func (h HTTP) decide(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "request_id")
 	if err != nil {
@@ -133,6 +144,7 @@ func (h HTTP) decide(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, out, err)
 }
 
+// card payment
 func (h HTTP) pay(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		CardID int64  `json:"card_id,string"`

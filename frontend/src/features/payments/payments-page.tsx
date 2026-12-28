@@ -18,6 +18,7 @@ import type { Bank } from '@/types/bank'
 
 type Choice = '' | Bank['TransactionStatus']
 
+// payments page
 export function PaymentsPage() {
   const [status, setStatus] = useState<Choice>('')
   const [offset, setOffset] = useState(0)

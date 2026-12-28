@@ -1,4 +1,3 @@
-// Command omonbank starts the API server of Omon Bank.
 package main
 
 import (
@@ -19,6 +18,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/storage/mysql"
 )
 
+// start server
 func main() {
 	if err := run(); err != nil {
 		slog.Error("server stopped", "error", err)
@@ -26,8 +26,7 @@ func main() {
 	}
 }
 
-// everyHour runs the daily work at the start and then every hour, so that a
-// restart never skips a day.
+// repeat hourly
 func everyHour(ctx context.Context, work func(context.Context) error) {
 	tick := time.NewTicker(time.Hour)
 	defer tick.Stop()
@@ -43,6 +42,7 @@ func everyHour(ctx context.Context, work func(context.Context) error) {
 	}
 }
 
+// run application
 func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

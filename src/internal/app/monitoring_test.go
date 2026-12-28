@@ -7,6 +7,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/authn"
 )
 
+// test transfer
 func TestLargeTransferWaitsForAnalyst(t *testing.T) {
 	b := newBank(t)
 	c, d := b.approved("a@b.uz"), b.approved("b@b.uz")
@@ -48,6 +49,7 @@ func TestLargeTransferWaitsForAnalyst(t *testing.T) {
 	b.audit()
 }
 
+// test block
 func TestBlockReturnsMoney(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
@@ -66,6 +68,7 @@ func TestBlockReturnsMoney(t *testing.T) {
 	b.audit()
 }
 
+// test frequency
 func TestTooManyTransfersInTenMinutes(t *testing.T) {
 	b := newBank(t)
 	c, d := b.approved("a@b.uz"), b.approved("b@b.uz")
@@ -83,7 +86,6 @@ func TestTooManyTransfersInTenMinutes(t *testing.T) {
 	b.sleep(10*time.Minute + time.Second)
 	eq(t, "after ten minutes", send().str("status"), "completed")
 
-	// a case about a cancelled payment can still be closed, and nothing moves
 	analyst := b.staff(authn.Monitoring, "Transaction Monitoring Analyst")
 	alert := analyst.want(200, "GET", "/staff/fraud-alerts", nil).str("items.0.alert_id")
 	id = analyst.want(201, "POST", "/staff/investigation-cases", obj{"alert_ids": []string{alert}}).str("case_id")
@@ -92,6 +94,7 @@ func TestTooManyTransfersInTenMinutes(t *testing.T) {
 	b.audit()
 }
 
+// test alerts
 func TestAlertsOfOneOperationShareOneCase(t *testing.T) {
 	b := newBank(t)
 	analyst := b.staff(authn.Monitoring, "Fraud Monitoring Manager")
@@ -103,7 +106,7 @@ func TestAlertsOfOneOperationShareOneCase(t *testing.T) {
 	c, d := b.approved("a@b.uz"), b.approved("b@b.uz")
 	from, to := c.account("UZS"), d.account("UZS")
 	b.deposit(from, 1_000_000_000)
-	c.want(201, "POST", "/me/payments", inner(from, to, 1_000), b.key()...) // less than one cent
+	c.want(201, "POST", "/me/payments", inner(from, to, 1_000), b.key()...)
 	p := c.want(201, "POST", "/me/payments", inner(from, to, 100_000_000), b.key()...)
 	eq(t, "status", p.str("status"), "held")
 	a := analyst.want(200, "GET", "/staff/fraud-alerts", nil)

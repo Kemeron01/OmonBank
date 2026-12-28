@@ -2,7 +2,6 @@
 	admin off
 }
 
-# Для обычного домена Caddy сам получает и продлевает сертификат HTTPS.
 {$DOMAIN} {
 	encode zstd gzip
 
@@ -12,7 +11,6 @@
 		X-Frame-Options DENY
 		Referrer-Policy same-origin
 		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
-		# Учебный проект, поисковикам он не нужен.
 		X-Robots-Tag "noindex, nofollow"
 		-Server
 	}
@@ -24,7 +22,6 @@
 		reverse_proxy backend:8080
 	}
 
-	# В именах этих файлов есть хеш, поэтому браузер может хранить их долго.
 	handle /assets/* {
 		root * /srv
 		header Cache-Control "public, max-age=31536000, immutable"

@@ -18,17 +18,18 @@ import { useAction, useApi } from '@/lib/data'
 import { formatDate, formatDateTime, formatDocument, formatPhone, formatRegistration, label, today } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// profile page
 export function ProfilePage() {
   const profile = useApi<Bank['Customer']>('/me/profile')
   return <Page title="Profile"><Loaded query={profile}>{(customer) => <Profile customer={customer} />}</Loaded></Page>
 }
 
+// profile details
 function Profile({ customer }: { customer: Bank['Customer'] }) {
   const documents = useApi<Bank['IdentityDocument'][]>('/me/documents')
   const applications = useApi<Bank['RegistrationApplication'][]>('/me/registration-applications', { refresh: (list) => (list?.[0]?.status === 'submitted' ? 15_000 : false) })
   const last = applications.data?.[0]
   const waiting = last?.status === 'submitted'
-  // The decision came while the page was open: load the customer and the menu again.
   const client = useQueryClient()
   const wasWaiting = useRef(false)
   useEffect(() => {
@@ -118,6 +119,7 @@ function Profile({ customer }: { customer: Bank['Customer'] }) {
   )
 }
 
+// add document
 function AddDocument({ type }: { type: Bank['CustomerType'] }) {
   const kinds: Bank['IdentityDocument']['type'][] = type === 'individual' ? ['passport', 'id_card'] : ['company_certificate']
   const [kind, setKind] = useState(kinds[0])

@@ -10,12 +10,13 @@ import { useApi } from '@/lib/data'
 import { formatDate, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
-/** A loan knows only its application, and the application knows the customer. */
+// loan customer
 export function LoanCustomer({ loan, text }: { loan: Bank['Loan']; text: string }) {
   const application = useApi<Bank['LoanApplication']>(`/staff/loan-applications/${loan.loan_application_id}`)
   return <CustomerLead id={application.data?.customer_id} text={text} />
 }
 
+// loans page
 export function StaffLoansPage() {
   const [status, setStatus] = useState<'' | Bank['LoanStatus']>('')
   return (

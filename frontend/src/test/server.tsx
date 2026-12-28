@@ -12,6 +12,7 @@ export class Refusal {
   readonly status: number
   readonly body: unknown
 
+  // create refusal
   constructor(status: number, body: unknown) {
     this.status = status
     this.body = body
@@ -22,11 +23,12 @@ export const customer: Session = {
   kind: 'customer', email: 'aziz@example.com', display_name: 'Aziz Karimov', customer_id: '1', customer_status: 'active', employee_id: null, department: null,
 }
 
+// test employee
 export function employee(department: NonNullable<Session['department']>): Session {
   return { kind: 'employee', email: 'staff@example.com', display_name: 'Nodira Saidova', customer_id: null, customer_status: null, employee_id: '2', department }
 }
 
-/** Answers requests like "GET /me/accounts". Everything else gets 404. */
+// fake server
 export function serve(answers: Record<string, Answer>) {
   const calls: { request: string; body: unknown; headers: Headers }[] = []
   vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
@@ -41,6 +43,7 @@ export function serve(answers: Record<string, Answer>) {
   return calls
 }
 
+// open page
 export function open(path: string) {
   return render(
     <QueryClientProvider client={createQueryClient()}>

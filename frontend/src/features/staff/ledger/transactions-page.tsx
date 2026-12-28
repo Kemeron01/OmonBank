@@ -10,6 +10,7 @@ import { PagedList } from '@/features/staff/list'
 import { OpenLink } from '@/features/staff/open-link'
 import type { Bank } from '@/types/bank'
 
+// transactions page
 export function StaffTransactionsPage() {
   const [status, setStatus] = useState<'' | Bank['TransactionStatus']>('')
   const [type, setType] = useState('all')

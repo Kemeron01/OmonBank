@@ -13,7 +13,7 @@ import { RatesCard } from '@/features/payments/rates-card'
 import { formatAmount, formatMoney, formatRate, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
-/** An exchange is a transfer between two own accounts in different currencies. */
+// exchange page
 export function ExchangePage() {
   const accounts = useAccounts()
   return (
@@ -36,6 +36,7 @@ export function ExchangePage() {
   )
 }
 
+// currency calculator
 function Calculator({ accounts }: { accounts: Bank['Account'][] }) {
   const [params] = useSearchParams()
   const [fromNo, setFromNo] = useState(params.get('from') ?? '')
@@ -103,7 +104,7 @@ function Calculator({ accounts }: { accounts: Bank['Account'][] }) {
   )
 }
 
-/** The server says how many units of the second currency one unit of the first gives. */
+// show rate
 function Rate({ quote }: { quote: Bank['PaymentQuote'] }) {
   const rate = Number(quote.rate)
   return rate >= 1

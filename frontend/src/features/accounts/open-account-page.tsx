@@ -13,6 +13,7 @@ import { useAction, useApi } from '@/lib/data'
 import { formatMoney, label } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// open account
 export function OpenAccountPage() {
   const navigate = useNavigate()
   const currencies = useApi<Bank['Currency'][]>('/currencies')

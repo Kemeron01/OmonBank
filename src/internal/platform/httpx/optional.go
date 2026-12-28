@@ -5,12 +5,12 @@ import (
 	"encoding/json"
 )
 
-// Optional tells an absent field from null in a PATCH request.
 type Optional[T any] struct {
 	Set   bool
-	Value *T // nil when the client sent null
+	Value *T
 }
 
+// read json
 func (o *Optional[T]) UnmarshalJSON(b []byte) error {
 	o.Set = true
 	if bytes.Equal(b, []byte("null")) {

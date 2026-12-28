@@ -11,7 +11,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
 
-// approved creates a customer that the bank has already approved.
+// approved customer
 func (b *bank) approved(email string) *client {
 	b.t.Helper()
 	c, customer, application := b.apply(person(email))
@@ -20,12 +20,13 @@ func (b *bank) approved(email string) *client {
 	return c
 }
 
+// open account
 func (c *client) account(currency string) string {
 	c.b.t.Helper()
 	return c.want(201, "POST", "/me/accounts", obj{"currency_code": currency, "type": "checking"}).str("account_no")
 }
 
-// key returns a new idempotency header.
+// new key
 func (b *bank) key() []string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -33,13 +34,13 @@ func (b *bank) key() []string {
 	return []string{"Idempotency-Key", fmt.Sprintf("00000000-0000-4000-8000-%012d", b.keys)}
 }
 
-// deposit puts cash on an account.
+// deposit cash
 func (b *bank) deposit(no string, amount int64) {
 	b.t.Helper()
 	b.staff(authn.CoreBanking, "Account Operations Specialist").want(201, "POST", "/staff/accounts/"+no+"/deposits", obj{"amount": amount}, b.key()...)
 }
 
-// balance checks the three balances of an account.
+// check balance
 func (c *client) balance(no string, current, hold int64) {
 	c.b.t.Helper()
 	a := c.want(200, "GET", "/me/accounts/"+no, nil)
@@ -48,8 +49,7 @@ func (c *client) balance(no string, current, hold int64) {
 	eq(c.b.t, "available", a.num("available_balance"), current-hold)
 }
 
-// audit checks the main rule of the ledger. Debits equal credits in every
-// transaction and currency, and each balance is the sum of its entries.
+// check ledger
 func (b *bank) audit() {
 	b.t.Helper()
 	ctx := context.Background()
@@ -93,6 +93,7 @@ func (b *bank) audit() {
 	}
 }
 
+// test accounts
 func TestAccounts(t *testing.T) {
 	b := newBank(t)
 	b.register(person("new@b.uz")).refuse(403, "customer_not_active", "POST", "/me/accounts", obj{"currency_code": "USD", "type": "checking"})
@@ -112,6 +113,7 @@ func TestAccounts(t *testing.T) {
 	other.want(404, "GET", "/me/accounts/"+usd+"/transactions", nil)
 }
 
+// test deposit
 func TestDepositIsDoubleEntryAndRunsOnce(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
@@ -133,7 +135,7 @@ func TestDepositIsDoubleEntryAndRunsOnce(t *testing.T) {
 	teller.want(422, "POST", path, obj{"amount": 0}, b.key()...)
 	teller.want(422, "POST", path, obj{"amount": -5}, b.key()...)
 	teller.want(404, "POST", "/staff/accounts/1/deposits", body, b.key()...)
-	teller.want(404, "POST", "/staff/accounts/"+first.str("ledger_entries.0.account_no")+"/deposits", body, b.key()...) // not into the bank's own account
+	teller.want(404, "POST", "/staff/accounts/"+first.str("ledger_entries.0.account_no")+"/deposits", body, b.key()...)
 	c.refuse(403, "forbidden", "POST", path, body, b.key()...)
 
 	h := c.want(200, "GET", "/me/accounts/"+no+"/transactions", nil)
@@ -143,13 +145,14 @@ func TestDepositIsDoubleEntryAndRunsOnce(t *testing.T) {
 	b.audit()
 }
 
+// test history
 func TestHistoryFilters(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
 	no := c.account("USD")
 	for range 3 {
 		b.deposit(no, 100)
-		b.sleep(24 * time.Hour) // 26, 27 and 28 December
+		b.sleep(24 * time.Hour)
 	}
 	c = b.client()
 	c.want(200, "POST", "/auth/login", obj{"email": "a@b.uz", "password": testPassword})
@@ -161,6 +164,7 @@ func TestHistoryFilters(t *testing.T) {
 	c.want(422, "GET", path+"?from=yesterday", nil)
 }
 
+// test status
 func TestAccountStatus(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
@@ -182,6 +186,7 @@ func TestAccountStatus(t *testing.T) {
 	b.audit()
 }
 
+// test repeat
 func TestSameKeyInParallelMovesMoneyOnce(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")

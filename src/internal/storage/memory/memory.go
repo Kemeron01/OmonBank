@@ -1,6 +1,3 @@
-// Package memory keeps all data in memory, so that the server and the tests work
-// without a database. All data is lost on restart. The real storage is
-// storage/mysql.
 package memory
 
 import (
@@ -15,18 +12,17 @@ import (
 
 type txKey struct{}
 
-// snapshotter can save its rows and return a function that restores them.
 type snapshotter interface{ snapshot() (restore func()) }
 
-// DB is the whole storage. One lock makes every transaction serializable.
 type DB struct {
 	mu     sync.Mutex
 	tables []snapshotter
 }
 
+// create storage
 func newDB() *DB { return &DB{} }
 
-// InTx implements store.Transactor. Changes are undone if fn fails or panics.
+// run transaction
 func (db *DB) InTx(ctx context.Context, fn func(ctx context.Context) error) (err error) {
 	if ctx.Value(txKey{}) == db {
 		return fn(ctx)
@@ -50,7 +46,7 @@ func (db *DB) InTx(ctx context.Context, fn func(ctx context.Context) error) (err
 	return err
 }
 
-// do runs fn under the lock, unless the caller already holds it.
+// lock storage
 func (db *DB) do(ctx context.Context, fn func()) {
 	if ctx.Value(txKey{}) != db {
 		db.mu.Lock()
@@ -59,35 +55,37 @@ func (db *DB) do(ctx context.Context, fn func()) {
 	fn()
 }
 
-// table is a map with an auto-increment counter. Rows are values and must not be
-// changed in place.
 type table[K cmp.Ordered, V any] struct {
 	db   *DB
 	rows map[K]V
 	seq  int64
 }
 
+// create table
 func newTable[K cmp.Ordered, V any](db *DB) *table[K, V] {
 	t := &table[K, V]{db: db, rows: map[K]V{}}
 	db.tables = append(db.tables, t)
 	return t
 }
 
+// copy table
 func (t *table[K, V]) snapshot() func() {
 	rows, seq := maps.Clone(t.rows), t.seq
 	return func() { t.rows, t.seq = rows, seq }
 }
 
+// next id
 func (t *table[K, V]) nextID(ctx context.Context) (id int64) {
 	t.db.do(ctx, func() { t.seq++; id = t.seq })
 	return id
 }
 
+// save row
 func (t *table[K, V]) put(ctx context.Context, k K, v V) {
 	t.db.do(ctx, func() { t.rows[k] = v })
 }
 
-// update replaces an existing row.
+// update row
 func (t *table[K, V]) update(ctx context.Context, k K, v V) (err error) {
 	t.db.do(ctx, func() {
 		if _, ok := t.rows[k]; !ok {
@@ -99,6 +97,7 @@ func (t *table[K, V]) update(ctx context.Context, k K, v V) (err error) {
 	return err
 }
 
+// find row
 func (t *table[K, V]) get(ctx context.Context, k K) (v V, err error) {
 	t.db.do(ctx, func() {
 		var ok bool
@@ -109,11 +108,12 @@ func (t *table[K, V]) get(ctx context.Context, k K) (v V, err error) {
 	return v, err
 }
 
+// delete row
 func (t *table[K, V]) delete(ctx context.Context, k K) {
 	t.db.do(ctx, func() { delete(t.rows, k) })
 }
 
-// all returns the matching rows ordered by key.
+// list rows
 func (t *table[K, V]) all(ctx context.Context, match func(V) bool) (out []V) {
 	t.db.do(ctx, func() {
 		for _, k := range slices.Sorted(maps.Keys(t.rows)) {
@@ -125,14 +125,14 @@ func (t *table[K, V]) all(ctx context.Context, match func(V) bool) (out []V) {
 	return out
 }
 
-// newest returns the matching rows from the last key to the first.
+// newest rows
 func (t *table[K, V]) newest(ctx context.Context, match func(V) bool) []V {
 	out := t.all(ctx, match)
 	slices.Reverse(out)
 	return out
 }
 
-// first returns the first matching row.
+// first row
 func (t *table[K, V]) first(ctx context.Context, match func(V) bool) (V, error) {
 	if rows := t.all(ctx, match); len(rows) > 0 {
 		return rows[0], nil
@@ -141,7 +141,7 @@ func (t *table[K, V]) first(ctx context.Context, match func(V) bool) (V, error) 
 	return zero, store.ErrNotFound
 }
 
-// cut returns one page and the total number of rows.
+// cut page
 func cut[V any](rows []V, p store.Page) ([]V, int) {
 	from := min(p.Offset, len(rows))
 	to := len(rows)

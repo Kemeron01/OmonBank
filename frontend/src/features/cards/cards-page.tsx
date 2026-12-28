@@ -15,6 +15,7 @@ import { useApi } from '@/lib/data'
 import { formatDate, formatDateTime, label, shortAccount } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// cards page
 export function CardsPage({ session }: { session: Session }) {
   const cards = useCards()
   const requests = useApi<Bank['CardRequest'][]>('/me/card-requests')
@@ -65,6 +66,7 @@ export function CardsPage({ session }: { session: Session }) {
   )
 }
 
+// card row
 function CardRow({ card }: { card: Bank['Card'] }) {
   const status = useCardStatus('/me', card.card_id)
   const dead = card.status === 'blocked' || card.status === 'expired'

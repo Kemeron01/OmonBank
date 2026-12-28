@@ -14,6 +14,7 @@ import { useAction } from '@/lib/data'
 import { formatAccount, formatDateTime, label } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// requests page
 export function CardRequestsPage() {
   const [status, setStatus] = useState<'' | Bank['RequestStatus']>('pending')
   const decide = useAction(({ id, decision }: { id: string; decision: 'approved' | 'rejected' }) => api(`/staff/card-requests/${id}/decision`, { method: 'POST', body: { decision } }), {

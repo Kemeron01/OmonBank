@@ -7,6 +7,7 @@ import { cn } from '@/lib/cn'
 import { formatDateTime, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// transaction table
 export function TransactionTable({ rows }: { rows: Bank['Transaction'][] }) {
   const cards = useApi<Bank['Card'][]>(rows.some((row) => row.card_id) ? '/me/cards' : null)
   return (

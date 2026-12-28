@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest'
 import { api, query } from '@/lib/api'
 
+// fake answer
 function stub(response: Response | Error) {
   const mock = vi.fn<typeof fetch>(async () => {
     if (response instanceof Error) throw response

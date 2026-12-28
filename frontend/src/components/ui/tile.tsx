@@ -9,6 +9,7 @@ const sizes = {
   lg: 'size-16 rounded-2xl [&_svg]:size-8',
 }
 
+// icon tile
 export function Tile({ icon: Icon, tone = 'blue', size = 'md', round }: { icon: Icon; tone?: Tone; size?: keyof typeof sizes; round?: boolean }) {
   return (
     <span className={cn('grid shrink-0 place-items-center', tones[tone], sizes[size], round && 'rounded-full')}>
@@ -19,7 +20,7 @@ export function Tile({ icon: Icon, tone = 'blue', size = 'md', round }: { icon: 
 
 const people: Tone[] = ['violet', 'green', 'blue', 'amber', 'red']
 
-/** The color depends on the letters, so one person always has the same color. */
+// user avatar
 export function Avatar({ name, large }: { name: string; large?: boolean }) {
   const text = initials(name)
   const sum = [...text].reduce((total, letter) => total + letter.charCodeAt(0), 0)

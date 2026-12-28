@@ -17,10 +17,12 @@ const (
 		LEFT JOIN transaction t ON t.instruction_id = p.instruction_id `
 )
 
+// read payment
 func scanPayment(s scanner) (i payments.Instruction, err error) {
 	return i, s.Scan(&i.ID, &i.From, &i.Type, &i.To, &i.BankName, &i.Amount, &i.Purpose, &i.Status, &i.TransactionID, &i.CreatedAt, &i.CustomerID)
 }
 
+// create instruction
 func (r paymentRepo) CreateInstruction(ctx context.Context, i payments.Instruction) (int64, error) {
 	return r.insert(ctx, `
 		INSERT INTO payment_instruction (account_no, payment_type, to_account_no, bank_name, amount, purpose, payment_status, created_at)
@@ -28,16 +30,17 @@ func (r paymentRepo) CreateInstruction(ctx context.Context, i payments.Instructi
 		i.From, i.Type, i.To, i.BankName, i.Amount, i.Purpose, i.Status, i.CreatedAt)
 }
 
+// find instruction
 func (r paymentRepo) Instruction(ctx context.Context, id int64) (payments.Instruction, error) {
 	return one(ctx, r.DB, scanPayment, paymentColumns+paymentFrom+`WHERE p.instruction_id = ?`+lock(ctx, "p"), id)
 }
 
-// UpdateInstruction saves the status. The transaction already points to the
-// instruction, so TransactionID needs no column here.
+// update instruction
 func (r paymentRepo) UpdateInstruction(ctx context.Context, i payments.Instruction) error {
 	return r.update(ctx, `UPDATE payment_instruction SET payment_status = ? WHERE instruction_id = ?`, i.Status, i.ID)
 }
 
+// list instructions
 func (r paymentRepo) Instructions(ctx context.Context, f payments.Filter, p store.Page) ([]payments.Instruction, int, error) {
 	return paged(ctx, r.DB, scanPayment, paymentColumns, paymentFrom+`
 		WHERE (? = 0 OR a.customer_id = ?) AND (? = '' OR p.payment_status = ?)`, `p.instruction_id DESC`, p,

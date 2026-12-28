@@ -5,6 +5,7 @@ import { Table } from '@/components/ui/table'
 import { formatDate, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// payment schedule
 export function Schedule({ loan }: { loan: Bank['LoanDetails'] }) {
   return (
     <Card title="Repayment schedule" icon={IconCalendarEvent}>

@@ -17,7 +17,6 @@ const (
 	CompanyCertificate DocumentType = "company_certificate"
 )
 
-// Document is identified by the customer and the number together (a weak entity).
 type Document struct {
 	CustomerID int64        `json:"-"`
 	Number     string       `json:"document_no"`
@@ -48,7 +47,6 @@ const (
 	Failed VerificationResult = "failed"
 )
 
-// Verification is the result of data verification by an onboarding employee.
 type Verification struct {
 	ID            int64              `json:"verification_id,string"`
 	ApplicationID int64              `json:"-"`
@@ -62,28 +60,16 @@ var (
 	ErrApplicationExists = httpx.Conflict("application_exists", "You already have an application.")
 )
 
-// ApplicationRepository keeps documents, applications and verifications.
-//
-// DB: tables identity_document, registration_application and verification_record.
 type ApplicationRepository interface {
-	// AddDocument returns ErrDocumentExists for a repeated number.
-	//
-	// DB: PRIMARY KEY (customer_id, document_no); MySQL error 1062 is ErrDocumentExists.
 	AddDocument(ctx context.Context, d Document) error
 	Documents(ctx context.Context, customerID int64) ([]Document, error)
 
 	CreateApplication(ctx context.Context, a Application) (int64, error)
-	// Application returns one application.
-	//
-	// DB: inside a transaction add FOR UPDATE.
 	Application(ctx context.Context, id int64) (Application, error)
 	UpdateApplication(ctx context.Context, a Application) error
-	// CustomerApplications returns the newest first.
 	CustomerApplications(ctx context.Context, customerID int64) ([]Application, error)
-	// Applications returns the queue, the oldest first. An empty status means all.
 	Applications(ctx context.Context, status ApplicationStatus, p store.Page) ([]Application, int, error)
 
 	AddVerification(ctx context.Context, v Verification) (int64, error)
-	// Verifications returns the oldest first.
 	Verifications(ctx context.Context, applicationID int64) ([]Verification, error)
 }

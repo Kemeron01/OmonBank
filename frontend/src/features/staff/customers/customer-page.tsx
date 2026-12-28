@@ -14,6 +14,7 @@ import type { Session } from '@/lib/auth'
 import { formatAccount, formatDate, formatMoney, formatPhone, formatRegistration, label } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// customer page
 export function CustomerPage({ session }: { session: Session }) {
   const { id } = useParams()
   const customer = useCustomer(id)

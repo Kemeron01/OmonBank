@@ -7,9 +7,9 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/httpx"
 )
 
-// HTTP serves /api/staff/departments and /api/staff/employees.
 type HTTP struct{ Service *Service }
 
+// add routes
 func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /api/staff/departments", authn.Staff(h.departments))
 	mux.Handle("GET /api/staff/employees", authn.Staff(h.list, authn.Admin))
@@ -17,11 +17,13 @@ func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("PATCH /api/staff/employees/{employee_id}", authn.Staff(h.update, authn.Admin))
 }
 
+// list departments
 func (h HTTP) departments(w http.ResponseWriter, r *http.Request) error {
 	list, err := h.Service.repo.Departments(r.Context())
 	return httpx.Respond(w, http.StatusOK, httpx.NonNil(list), err)
 }
 
+// list employees
 func (h HTTP) list(w http.ResponseWriter, r *http.Request) error {
 	f := httpx.Fields{}
 	page := httpx.Page(r, f)
@@ -33,6 +35,7 @@ func (h HTTP) list(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, httpx.NewList(list, total), err)
 }
 
+// create employee
 func (h HTTP) create(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		Employee
@@ -46,6 +49,7 @@ func (h HTTP) create(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusCreated, e, err)
 }
 
+// update employee
 func (h HTTP) update(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "employee_id")
 	if err != nil {

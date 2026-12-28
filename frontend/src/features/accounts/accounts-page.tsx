@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn'
 import { formatAccount, formatAmount, formatMoney, label, shortAccount } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// accounts page
 export function AccountsPage() {
   const accounts = useAccounts()
   return (
@@ -40,6 +41,7 @@ export function AccountsPage() {
   )
 }
 
+// account card
 function AccountCard({ account }: { account: Bank['Account'] }) {
   const { currency_code: currency, account_no: no } = account
   return (

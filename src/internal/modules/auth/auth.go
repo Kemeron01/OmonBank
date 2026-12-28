@@ -1,4 +1,3 @@
-// Package auth signs customers and employees in and out.
 package auth
 
 import (
@@ -28,7 +27,6 @@ const (
 	maxAttempts     = 10
 )
 
-// User is a login. It belongs to one customer or to one employee.
 type User struct {
 	ID           int64
 	Email        string
@@ -37,37 +35,24 @@ type User struct {
 	EmployeeID   *int64
 }
 
-// Session is one signed-in browser. Only the hash of the token is stored, so
-// a stolen copy of the database does not let anyone in.
 type Session struct {
 	TokenHash string
 	UserID    int64
 	ExpiresAt time.Time
 }
 
-// ErrEmailTaken is returned by the repository when the email already has a user.
 var ErrEmailTaken = httpx.Conflict("email_taken", "This email is already registered.")
 
-// Repository keeps users and sessions.
-//
-// DB: tables user_account and session. They are technical and not in the ERD.
 type Repository interface {
-	// CreateUser saves a new user and returns the id.
-	//
-	// DB: make email UNIQUE and turn the MySQL error 1062 into ErrEmailTaken.
-	// Checking the email with SELECT first is not enough for parallel requests.
 	CreateUser(ctx context.Context, u User) (int64, error)
 	UserByEmail(ctx context.Context, email string) (User, error)
 	User(ctx context.Context, id int64) (User, error)
 	UserByEmployee(ctx context.Context, employeeID int64) (User, error)
-	// ChangeEmail also returns ErrEmailTaken.
 	ChangeEmail(ctx context.Context, userID int64, email string) error
 
-	// DB: token_hash is the primary key, CHAR(64).
 	CreateSession(ctx context.Context, s Session) error
 	Session(ctx context.Context, tokenHash string) (Session, error)
 	DeleteSession(ctx context.Context, tokenHash string) error
-	// DeleteExpiredSessions removes sessions that ended before now.
 	DeleteExpiredSessions(ctx context.Context, now time.Time) error
 }
 
@@ -82,7 +67,7 @@ type Service struct {
 	cost      int
 }
 
-// NewService prepares the service. cost is the bcrypt cost; tests use a low one.
+// create service
 func NewService(repo Repository, customers onboarding.CustomerRepository, employees staff.Repository, tx store.Transactor, now clock.Clock, cost int) (*Service, error) {
 	dummy, err := bcrypt.GenerateFromPassword([]byte(rand.Text()), cost)
 	if err != nil {
@@ -92,7 +77,6 @@ func NewService(repo Repository, customers onboarding.CustomerRepository, employ
 		attempts: attempts{failed: map[string][]time.Time{}}}, nil
 }
 
-// Info describes the signed-in user for the frontend.
 type Info struct {
 	Kind           string                     `json:"kind"`
 	Email          string                     `json:"email"`
@@ -103,7 +87,7 @@ type Info struct {
 	Department     *authn.Department          `json:"department"`
 }
 
-// Register creates a pending customer with a login and signs the customer in.
+// register customer
 func (s *Service) Register(ctx context.Context, p onboarding.Profile, password string) (Info, string, error) {
 	f := httpx.Fields{}
 	p.Validate(f, date.Of(s.now()))
@@ -131,22 +115,22 @@ func (s *Service) Register(ctx context.Context, p onboarding.Profile, password s
 	return s.open(ctx, u)
 }
 
-// CreateEmployeeLogin adds a login for an employee inside the caller's transaction.
+// create login
 func (s *Service) CreateEmployeeLogin(ctx context.Context, employeeID int64, email, passwordHash string) error {
 	_, err := s.repo.CreateUser(ctx, User{Email: email, PasswordHash: passwordHash, EmployeeID: &employeeID})
 	return err
 }
 
-// HashPassword is slow on purpose. Call it before a transaction, not inside.
+// hash password
 func (s *Service) HashPassword(password string) (string, error) { return s.hash(password) }
 
+// hash password
 func (s *Service) hash(password string) (string, error) {
 	b, err := bcrypt.GenerateFromPassword([]byte(password), s.cost)
 	return string(b), err
 }
 
-// Login checks the password. The answer for an unknown email is the same as for
-// a wrong password, and it takes the same time.
+// sign in
 func (s *Service) Login(ctx context.Context, email, password string) (Info, string, error) {
 	f := httpx.Fields{}
 	f.Email(&email, "email")
@@ -172,6 +156,7 @@ func (s *Service) Login(ctx context.Context, email, password string) (Info, stri
 	return s.open(ctx, u)
 }
 
+// open session
 func (s *Service) open(ctx context.Context, u User) (Info, string, error) {
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
@@ -188,23 +173,24 @@ func (s *Service) open(ctx context.Context, u User) (Info, string, error) {
 	return info, token, err
 }
 
+// sign out
 func (s *Service) Logout(ctx context.Context, token string) error {
 	return s.repo.DeleteSession(ctx, hashToken(token))
 }
 
-// Identify finds the user of a session token. It reads the customer or employee
-// each time, so a new status or department works at once.
+// identify user
 func (s *Service) Identify(ctx context.Context, token string) (authn.Principal, error) {
 	p, _, err := s.byToken(ctx, token)
 	return p, err
 }
 
-// Current describes the user of a session token.
+// current user
 func (s *Service) Current(ctx context.Context, token string) (Info, error) {
 	_, info, err := s.byToken(ctx, token)
 	return info, err
 }
 
+// find session
 func (s *Service) byToken(ctx context.Context, token string) (authn.Principal, Info, error) {
 	ses, err := s.repo.Session(ctx, hashToken(token))
 	if err != nil {
@@ -220,6 +206,7 @@ func (s *Service) byToken(ctx context.Context, token string) (authn.Principal, I
 	return s.describe(ctx, u)
 }
 
+// describe user
 func (s *Service) describe(ctx context.Context, u User) (authn.Principal, Info, error) {
 	if u.CustomerID != nil {
 		c, err := s.customers.Customer(ctx, *u.CustomerID)
@@ -237,7 +224,7 @@ func (s *Service) describe(ctx context.Context, u User) (authn.Principal, Info, 
 		Info{Kind: "employee", Email: u.Email, DisplayName: e.DisplayName(), EmployeeID: &e.ID, Department: &e.Department}, nil
 }
 
-// ChangeEmployeeEmail changes the login of an employee.
+// change email
 func (s *Service) ChangeEmployeeEmail(ctx context.Context, employeeID int64, email string) error {
 	u, err := s.repo.UserByEmployee(ctx, employeeID)
 	if err != nil {
@@ -246,23 +233,23 @@ func (s *Service) ChangeEmployeeEmail(ctx context.Context, employeeID int64, ema
 	return s.repo.ChangeEmail(ctx, u.ID, email)
 }
 
-// ChangeEmail changes the login of the signed-in user.
+// change email
 func (s *Service) ChangeEmail(ctx context.Context, userID int64, email string) error {
 	return s.repo.ChangeEmail(ctx, userID, email)
 }
 
+// hash token
 func hashToken(token string) string {
 	h := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(h[:])
 }
 
-// attempts counts wrong passwords for each email. It lives in memory: with
-// several servers it must move to a shared storage.
 type attempts struct {
 	mu     sync.Mutex
 	failed map[string][]time.Time
 }
 
+// recent attempts
 func (a *attempts) recent(email string, now time.Time) []time.Time {
 	list := a.failed[email]
 	for len(list) > 0 && now.Sub(list[0]) >= attemptWindow {
@@ -271,12 +258,14 @@ func (a *attempts) recent(email string, now time.Time) []time.Time {
 	return list
 }
 
+// check block
 func (a *attempts) blocked(email string, now time.Time) bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	return len(a.recent(email, now)) >= maxAttempts
 }
 
+// count failure
 func (a *attempts) fail(email string, now time.Time) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -290,6 +279,7 @@ func (a *attempts) fail(email string, now time.Time) {
 	a.failed[email] = append(a.recent(email, now), now)
 }
 
+// clear attempts
 func (a *attempts) reset(email string) {
 	a.mu.Lock()
 	defer a.mu.Unlock()

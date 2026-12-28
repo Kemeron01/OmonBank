@@ -1,4 +1,3 @@
-// Package staff keeps the employees and departments of the bank.
 package staff
 
 import (
@@ -20,9 +19,9 @@ type Employee struct {
 	HireDate     date.Date        `json:"hire_date"`
 }
 
+// employee name
 func (e Employee) DisplayName() string { return e.FirstName + " " + e.LastName }
 
-// Department is a record about a department. Code connects it with the rights.
 type Department struct {
 	ID        int64            `json:"department_id,string"`
 	Code      authn.Department `json:"-"`
@@ -30,20 +29,12 @@ type Department struct {
 	Locations []string         `json:"locations"`
 }
 
-// Repository keeps employees and departments.
-//
-// DB: tables employee, department and department_location. The column
-// department.code is not in the ERD, but the rights depend on it.
 type Repository interface {
-	// DB: INSERT INTO employee, return LastInsertId.
 	CreateEmployee(ctx context.Context, e Employee) (int64, error)
 	Employee(ctx context.Context, id int64) (Employee, error)
 	UpdateEmployee(ctx context.Context, e Employee) error
-	// Employees returns one page and the total. An empty department means all.
 	Employees(ctx context.Context, department authn.Department, p store.Page) ([]Employee, int, error)
 
-	// Departments returns all departments with their locations.
 	Departments(ctx context.Context) ([]Department, error)
-	// CreateDepartment is used only to fill an empty storage at the first start.
 	CreateDepartment(ctx context.Context, d Department) error
 }

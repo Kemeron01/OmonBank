@@ -11,11 +11,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
-  # Деплой из staging нельзя обрывать на середине.
   cancel-in-progress: ${{ github.ref != 'refs/heads/staging' }}
 
 jobs:
-  # В main можно сливать только ветку staging этого же репозитория.
   source-branch:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -31,7 +29,6 @@ jobs:
             exit 1
           fi
 
-  # Пока в ветке нет backend или frontend, их проверки пропускаются.
   detect:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -77,7 +74,6 @@ jobs:
       - run: go build ./...
       - run: go vet ./...
       - run: go test -race ./...
-      # Те же тесты на настоящей MySQL, каждому своя база.
       - run: go test -race -count=1 ./src/internal/app
         env:
           TEST_DATABASE_DSN: root@tcp(127.0.0.1:3306)/
@@ -104,7 +100,6 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  # Собирает образы для сервера и проверяет, что сайт в них запускается.
   images:
     needs: detect
     if: needs.detect.outputs.backend == 'true' && needs.detect.outputs.frontend == 'true'
@@ -112,7 +107,6 @@ jobs:
     timeout-minutes: 15
     env:
       DOMAIN: http://localhost
-      # Порты 80 и 443 на машине GitHub бывают заняты.
       HTTP_PORT: 8088
       HTTPS_PORT: 8443
       MYSQL_ROOT_PASSWORD: only-for-this-check
@@ -129,7 +123,6 @@ jobs:
       - if: failure()
         run: docker compose -f deployments/compose.yaml logs --tail 100
 
-  # Единственная проверка, которую нужно сделать обязательной в правилах GitHub.
   ci-ok:
     needs: [source-branch, detect, backend, frontend, images]
     if: always()
@@ -145,8 +138,6 @@ jobs:
             exit 1
           fi
 
-  # После зелёных проверок ставит staging на сервер. Пока в настройках GitHub
-  # нет переменной DEPLOY_DOMAIN, эта часть пропускается.
   deploy:
     needs: ci-ok
     if: github.event_name == 'push' && github.ref == 'refs/heads/staging' && vars.DEPLOY_DOMAIN != ''

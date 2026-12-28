@@ -19,9 +19,9 @@ import type { Bank, Page as PageOf } from '@/types/bank'
 
 type Account = Bank['AccountForStaff']
 
+// account page
 export function StaffAccountPage() {
   const { customer, no } = useParams()
-  // The API has no request for one account, so take it from the accounts of the customer.
   const accounts = useApi<PageOf<Account>>(`/staff/accounts?customer_id=${customer}&limit=100`)
   return (
     <Page title="Account" text={formatAccount(no!)} back="/staff/accounts">
@@ -35,6 +35,7 @@ export function StaffAccountPage() {
   )
 }
 
+// account details
 function AccountView({ account }: { account: Account }) {
   const { account_no: no, currency_code: currency } = account
   return (
@@ -62,6 +63,7 @@ function AccountView({ account }: { account: Account }) {
   )
 }
 
+// deposit form
 function Deposit({ account }: { account: Account }) {
   const once = useOnceKey()
   const [text, setText] = useState('')
@@ -88,6 +90,7 @@ function Deposit({ account }: { account: Account }) {
   )
 }
 
+// account status
 function AccountStatus({ account }: { account: Account }) {
   const [closing, setClosing] = useState(false)
   const change = useAction((status: Bank['AccountStatus']) => api(`/staff/accounts/${account.account_no}/status`, { method: 'PUT', body: { status } }), { success: 'The status is changed.', onDone: () => setClosing(false) })

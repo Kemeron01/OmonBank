@@ -21,6 +21,7 @@ const (
 		LEFT JOIN corporate co ON co.customer_id = c.customer_id `
 )
 
+// read customer
 func scanCustomer(s scanner) (c onboarding.Customer, err error) {
 	var first, last, company, registration sql.NullString
 	var born sql.NullTime
@@ -34,7 +35,7 @@ func scanCustomer(s scanner) (c onboarding.Customer, err error) {
 	return c, err
 }
 
-// lists adds the phones and owners, which are in their own tables.
+// load lists
 func (r customerRepo) lists(ctx context.Context, c *onboarding.Customer) (err error) {
 	if c.Phones, err = many(ctx, r.DB, scanString, `SELECT phone FROM customer_phone WHERE customer_id = ? ORDER BY phone`, c.ID); err != nil {
 		return err
@@ -45,6 +46,7 @@ func (r customerRepo) lists(ctx context.Context, c *onboarding.Customer) (err er
 	return err
 }
 
+// save phones
 func (r customerRepo) savePhones(ctx context.Context, c onboarding.Customer) error {
 	for _, phone := range c.Phones {
 		if err := r.exec(ctx, `INSERT INTO customer_phone (customer_id, phone) VALUES (?, ?)`, c.ID, phone); err != nil {
@@ -54,6 +56,7 @@ func (r customerRepo) savePhones(ctx context.Context, c onboarding.Customer) err
 	return nil
 }
 
+// create customer
 func (r customerRepo) CreateCustomer(ctx context.Context, c onboarding.Customer) (int64, error) {
 	err := r.InTx(ctx, func(ctx context.Context) (err error) {
 		c.ID, err = r.insert(ctx, `
@@ -73,7 +76,6 @@ func (r customerRepo) CreateCustomer(ctx context.Context, c onboarding.Customer)
 			return err
 		}
 		for _, owner := range c.Owners {
-			// The same owner sent twice is saved once.
 			if err := r.exec(ctx, `INSERT INTO corporate_owner (customer_id, owner_name) VALUES (?, ?)
 				ON DUPLICATE KEY UPDATE owner_name = owner_name`, c.ID, owner); err != nil {
 				return err
@@ -84,6 +86,7 @@ func (r customerRepo) CreateCustomer(ctx context.Context, c onboarding.Customer)
 	return c.ID, err
 }
 
+// find customer
 func (r customerRepo) Customer(ctx context.Context, id int64) (onboarding.Customer, error) {
 	c, err := one(ctx, r.DB, scanCustomer, customerColumns+customerFrom+`WHERE c.customer_id = ?`+lock(ctx, "c"), id)
 	if err != nil {
@@ -92,8 +95,7 @@ func (r customerRepo) Customer(ctx context.Context, id int64) (onboarding.Custom
 	return c, r.lists(ctx, &c)
 }
 
-// UpdateCustomer saves what can change after registration. Names and company
-// data stay as they were checked by Compliance.
+// update customer
 func (r customerRepo) UpdateCustomer(ctx context.Context, c onboarding.Customer) error {
 	return r.InTx(ctx, func(ctx context.Context) error {
 		if err := r.update(ctx, `
@@ -110,6 +112,7 @@ func (r customerRepo) UpdateCustomer(ctx context.Context, c onboarding.Customer)
 
 var likeEscape = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 
+// list customers
 func (r customerRepo) Customers(ctx context.Context, f onboarding.CustomerFilter, p store.Page) ([]onboarding.Customer, int, error) {
 	like := "%" + likeEscape.Replace(f.Search) + "%"
 	list, total, err := paged(ctx, r.DB, scanCustomer, customerColumns, customerFrom+`
@@ -126,6 +129,7 @@ func (r customerRepo) Customers(ctx context.Context, f onboarding.CustomerFilter
 
 type applicationRepo struct{ *DB }
 
+// add document
 func (r applicationRepo) AddDocument(ctx context.Context, d onboarding.Document) error {
 	err := r.exec(ctx, `INSERT INTO identity_document (customer_id, document_no, document_type, expiry_date) VALUES (?, ?, ?, ?)`,
 		d.CustomerID, d.Number, d.Type, d.ExpiryDate.String())
@@ -135,6 +139,7 @@ func (r applicationRepo) AddDocument(ctx context.Context, d onboarding.Document)
 	return err
 }
 
+// list documents
 func (r applicationRepo) Documents(ctx context.Context, customerID int64) ([]onboarding.Document, error) {
 	return many(ctx, r.DB, func(s scanner) (d onboarding.Document, err error) {
 		var expiry time.Time
@@ -149,36 +154,44 @@ const (
 	applicationFrom    = `FROM registration_application a `
 )
 
+// read application
 func scanApplication(s scanner) (a onboarding.Application, err error) {
 	return a, s.Scan(&a.ID, &a.CustomerID, &a.Channel, &a.SubmittedAt, &a.Status)
 }
 
+// create application
 func (r applicationRepo) CreateApplication(ctx context.Context, a onboarding.Application) (int64, error) {
 	return r.insert(ctx, `INSERT INTO registration_application (customer_id, channel, submitted_at, application_status) VALUES (?, ?, ?, ?)`,
 		a.CustomerID, a.Channel, a.SubmittedAt, a.Status)
 }
 
+// find application
 func (r applicationRepo) Application(ctx context.Context, id int64) (onboarding.Application, error) {
 	return one(ctx, r.DB, scanApplication, applicationColumns+applicationFrom+`WHERE a.application_id = ?`+lock(ctx, "a"), id)
 }
 
+// update application
 func (r applicationRepo) UpdateApplication(ctx context.Context, a onboarding.Application) error {
 	return r.update(ctx, `UPDATE registration_application SET application_status = ? WHERE application_id = ?`, a.Status, a.ID)
 }
 
+// list applications
 func (r applicationRepo) CustomerApplications(ctx context.Context, customerID int64) ([]onboarding.Application, error) {
 	return many(ctx, r.DB, scanApplication, applicationColumns+applicationFrom+`WHERE a.customer_id = ? ORDER BY a.application_id DESC`, customerID)
 }
 
+// list applications
 func (r applicationRepo) Applications(ctx context.Context, status onboarding.ApplicationStatus, p store.Page) ([]onboarding.Application, int, error) {
 	return paged(ctx, r.DB, scanApplication, applicationColumns, applicationFrom+`WHERE (? = '' OR a.application_status = ?)`, `a.application_id`, p, status, status)
 }
 
+// add verification
 func (r applicationRepo) AddVerification(ctx context.Context, v onboarding.Verification) (int64, error) {
 	return r.insert(ctx, `INSERT INTO verification_record (application_id, employee_id, verification_result, verified_at) VALUES (?, ?, ?, ?)`,
 		v.ApplicationID, v.EmployeeID, v.Result, v.VerifiedAt)
 }
 
+// list verifications
 func (r applicationRepo) Verifications(ctx context.Context, applicationID int64) ([]onboarding.Verification, error) {
 	return many(ctx, r.DB, func(s scanner) (v onboarding.Verification, err error) {
 		return v, s.Scan(&v.ID, &v.ApplicationID, &v.EmployeeID, &v.Result, &v.VerifiedAt)

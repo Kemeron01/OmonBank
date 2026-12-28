@@ -16,6 +16,7 @@ interface Props {
   children?: ReactNode
 }
 
+// show note
 export function Note({ kind = 'info', title, icon, children }: Props) {
   const { icon: standard, box, text } = kinds[kind]
   const Icon = icon ?? standard

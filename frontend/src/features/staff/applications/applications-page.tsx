@@ -11,6 +11,7 @@ import { useApi } from '@/lib/data'
 import { formatDateTime, label } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// applications page
 export function ApplicationsPage({ part }: { part: 'onboarding' | 'compliance' }) {
   const [status, setStatus] = useState<'' | Bank['ApplicationStatus']>('submitted')
   return (
@@ -35,12 +36,13 @@ export function ApplicationsPage({ part }: { part: 'onboarding' | 'compliance' }
   )
 }
 
-/** The list has no results of checks, so an open application is loaded in full. */
+// show stage
 function Stage({ row }: { row: Bank['RegistrationApplication'] }) {
   const details = useApi<Bank['ApplicationDetails']>(row.status === 'submitted' ? `/staff/registration-applications/${row.application_id}` : null)
   return <ApplicationStage status={row.status} check={details.data?.verifications.at(-1)?.result} />
 }
 
+// customer type
 function CustomerType({ id }: { id: string }) {
   const customer = useCustomer(id)
   return customer.data ? <>{customer.data.type === 'corporate' ? 'Company' : 'Individual'}</> : null

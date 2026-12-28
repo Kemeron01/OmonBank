@@ -14,16 +14,16 @@ import (
 
 const maxBody = 1 << 20
 
-// Handler is an HTTP handler that may return an error.
 type Handler func(w http.ResponseWriter, r *http.Request) error
 
+// handle request
 func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err := h(w, r); err != nil {
 		WriteError(w, r, err)
 	}
 }
 
-// JSON writes v with the given status.
+// write json
 func JSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
@@ -32,7 +32,7 @@ func JSON(w http.ResponseWriter, status int, v any) {
 	}
 }
 
-// Respond writes v, or passes err on. It keeps simple handlers to one line.
+// send answer
 func Respond(w http.ResponseWriter, status int, v any, err error) error {
 	if err != nil {
 		return err
@@ -41,7 +41,7 @@ func Respond(w http.ResponseWriter, status int, v any, err error) error {
 	return nil
 }
 
-// Decode reads exactly one JSON object from the request body.
+// read json
 func Decode(w http.ResponseWriter, r *http.Request, v any) error {
 	if mt, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); mt != "application/json" {
 		return BadRequest("Content-Type must be application/json.")
@@ -61,7 +61,7 @@ func Decode(w http.ResponseWriter, r *http.Request, v any) error {
 	return nil
 }
 
-// ID reads a numeric path parameter. A malformed id is the same as a missing record.
+// read id
 func ID(r *http.Request, name string) (int64, error) {
 	id, err := strconv.ParseInt(r.PathValue(name), 10, 64)
 	if err != nil || id <= 0 {
@@ -70,18 +70,17 @@ func ID(r *http.Request, name string) (int64, error) {
 	return id, nil
 }
 
-// List is the answer for long lists.
 type List[T any] struct {
 	Items []T `json:"items"`
 	Total int `json:"total"`
 }
 
-// NewList never sends null instead of an empty list.
+// create list
 func NewList[T any](items []T, total int) List[T] {
 	return List[T]{Items: NonNil(items), Total: total}
 }
 
-// NonNil turns a nil slice into an empty one, so that JSON shows [].
+// empty list
 func NonNil[T any](items []T) []T {
 	if items == nil {
 		return []T{}
@@ -89,7 +88,7 @@ func NonNil[T any](items []T) []T {
 	return items
 }
 
-// Page reads limit and offset. Wrong values are reported in f.
+// read page
 func Page(r *http.Request, f Fields) store.Page {
 	p := store.Page{Limit: 20}
 	q := r.URL.Query()
@@ -106,14 +105,14 @@ func Page(r *http.Request, f Fields) store.Page {
 	return p
 }
 
-// Enum reads an optional query parameter that has a fixed set of values.
+// read option
 func Enum[T ~string](r *http.Request, f Fields, name string, allowed ...T) T {
 	v := T(r.URL.Query().Get(name))
 	f.Check(v == "" || In(v, allowed...), name, "Has an unknown value.")
 	return v
 }
 
-// QueryID reads an optional numeric query parameter. 0 means that it is absent.
+// read id
 func QueryID(r *http.Request, f Fields, name string) int64 {
 	s := r.URL.Query().Get(name)
 	if s == "" {
@@ -124,7 +123,7 @@ func QueryID(r *http.Request, f Fields, name string) int64 {
 	return id
 }
 
-// In reports whether v is one of the allowed values.
+// check option
 func In[T comparable](v T, allowed ...T) bool {
 	for _, a := range allowed {
 		if v == a {
@@ -134,7 +133,7 @@ func In[T comparable](v T, allowed ...T) bool {
 	return false
 }
 
-// Decision reads {"decision": "approved"} or {"decision": "rejected"}.
+// read decision
 func Decision(w http.ResponseWriter, r *http.Request) (approve bool, err error) {
 	var in struct {
 		Decision string `json:"decision"`

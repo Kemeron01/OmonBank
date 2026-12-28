@@ -2,6 +2,7 @@ package config
 
 import "testing"
 
+// test load
 func TestLoad(t *testing.T) {
 	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
 	c, err := Load(env(nil))

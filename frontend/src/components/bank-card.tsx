@@ -9,7 +9,7 @@ interface Props {
   className?: string
 }
 
-/** The picture of a card. A frozen, blocked or expired card is pale. */
+// bank card
 export function BankCard({ card, holder, className }: Props) {
   const usable = !card || card.status === 'active' || card.status === 'inactive'
   return (

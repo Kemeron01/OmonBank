@@ -6,7 +6,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/authn"
 )
 
-// admin signs in as the first administrator.
+// sign admin
 func (b *bank) admin() *client {
 	b.t.Helper()
 	c := b.client()
@@ -14,11 +14,12 @@ func (b *bank) admin() *client {
 	return c
 }
 
+// test employee
 func employee(email string, d authn.Department, role string) obj {
 	return obj{"first_name": "Malika", "last_name": "Saidova", "email": email, "password": testPassword, "role": role, "department": d, "hire_date": "2026-09-01"}
 }
 
-// staff creates an employee and signs them in.
+// create employee
 func (b *bank) staff(d authn.Department, role string) *client {
 	b.t.Helper()
 	b.mu.Lock()
@@ -31,6 +32,7 @@ func (b *bank) staff(d authn.Department, role string) *client {
 	return c
 }
 
+// test employees
 func TestEmployees(t *testing.T) {
 	b := newBank(t)
 	admin := b.admin()
@@ -51,7 +53,7 @@ func TestEmployees(t *testing.T) {
 
 	path := "/staff/employees/" + id
 	admin.want(422, "PATCH", path, obj{"supervisor_id": id})
-	admin.want(422, "PATCH", "/staff/employees/"+boss, obj{"supervisor_id": id}) // a circle
+	admin.want(422, "PATCH", "/staff/employees/"+boss, obj{"supervisor_id": id})
 	admin.want(422, "PATCH", path, obj{"supervisor_id": "999"})
 	admin.want(422, "PATCH", path, obj{"department": "kitchen"})
 	admin.want(404, "PATCH", "/staff/employees/999", obj{"role": "x"})
@@ -64,6 +66,7 @@ func TestEmployees(t *testing.T) {
 	eq(t, "new department", officer.want(200, "POST", "/auth/login", obj{"email": "new@omonbank.test", "password": testPassword}).str("department"), "loans")
 }
 
+// test access
 func TestAccessOfDepartments(t *testing.T) {
 	b := newBank(t)
 	b.client().refuse(401, "unauthorized", "GET", "/staff/employees", nil)

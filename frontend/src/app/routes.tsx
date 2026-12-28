@@ -9,10 +9,12 @@ import { LoginPage } from '@/features/auth/login-page'
 import { RegisterPage } from '@/features/auth/register-page'
 import { useSession } from '@/lib/auth'
 
-// A customer does not need the code of the staff pages, and the other way round.
+// customer routes
 const CustomerRoutes = lazy(() => import('@/features/customer/routes').then((module) => ({ default: module.CustomerRoutes })))
+// staff routes
 const StaffRoutes = lazy(() => import('@/features/staff/routes').then((module) => ({ default: module.StaffRoutes })))
 
+// app routes
 export function AppRoutes() {
   const { data: session, error, refetch } = useSession()
   const location = useLocation()
@@ -37,7 +39,6 @@ export function AppRoutes() {
   }
 
   const home = homeOf(session)
-  // After sign-in go back to the page that was asked for.
   const from: unknown = location.state?.from
   const next = typeof from === 'string' && from !== '/' ? from : home
 

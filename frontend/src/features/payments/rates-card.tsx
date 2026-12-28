@@ -9,11 +9,13 @@ import { useApi } from '@/lib/data'
 import { formatDateTime, formatRate } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// currency icon
 export function CurrencyMark({ currency }: { currency: string }) {
   const { icon: Icon, tone } = currencyLook(currency)
   return <span className={cn('grid size-8 shrink-0 place-items-center rounded-full', tones[tone])}><Icon className="size-[18px]" aria-hidden /></span>
 }
 
+// rates card
 export function RatesCard({ action }: { action?: ReactNode }) {
   const rates = useApi<Bank['ExchangeRate'][]>('/exchange-rates')
   return (

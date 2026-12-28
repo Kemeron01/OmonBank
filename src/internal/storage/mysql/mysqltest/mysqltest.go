@@ -1,4 +1,3 @@
-// Package mysqltest gives each test its own empty database.
 package mysqltest
 
 import (
@@ -17,15 +16,11 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/storage/mysql"
 )
 
-// Env is the variable with the address of a MySQL server for tests, for example
-// root:password@tcp(127.0.0.1:3306)/. The user must be able to create databases.
 const Env = "TEST_DATABASE_DSN"
 
-// The migration creates and selects omon_bank itself. A test must never touch it.
 var databaseLines = regexp.MustCompile(`(?im)^\s*(CREATE DATABASE|USE)\b[^;]*;`)
 
-// New creates a database with all tables and drops it after the test. It
-// returns nil when Env is not set.
+// test database
 func New(t testing.TB) *mysql.DB {
 	t.Helper()
 	dsn := os.Getenv(Env)

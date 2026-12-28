@@ -11,12 +11,12 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/decimal"
 )
 
-// market is a feed that the tests control.
 type market struct {
 	usd, eur string
 	down     bool
 }
 
+// market rates
 func (m *market) Quotes(context.Context) ([]treasury.Quote, error) {
 	if m.down {
 		return nil, errors.New("no connection")
@@ -26,6 +26,7 @@ func (m *market) Quotes(context.Context) ([]treasury.Quote, error) {
 	return []treasury.Quote{{Base: "USD", Quote: "UZS", Mid: usd}, {Base: "EUR", Quote: "UZS", Mid: eur}}, nil
 }
 
+// find rate
 func (c *client) rate(base string) (buy, sell string) {
 	c.b.t.Helper()
 	a := c.want(200, "GET", "/exchange-rates?base="+base, nil)
@@ -35,6 +36,7 @@ func (c *client) rate(base string) (buy, sell string) {
 	return a.str("0.buy_rate"), a.str("0.sell_rate")
 }
 
+// test rates
 func TestRatesHaveSpreadAndUnusualChangeWaitsForCFO(t *testing.T) {
 	b := newBank(t)
 	c := b.register(person("a@b.uz"))
@@ -44,7 +46,7 @@ func TestRatesHaveSpreadAndUnusualChangeWaitsForCFO(t *testing.T) {
 
 	m, cfo := b.staff(authn.Treasury, "Treasury Manager"), b.staff(authn.Treasury, "Chief Financial Officer")
 	b.sleep(time.Hour)
-	b.feed.usd, b.feed.eur = "12600", "14900" // +5% and almost +8%
+	b.feed.usd, b.feed.eur = "12600", "14900"
 	a := m.want(200, "POST", "/staff/exchange-rates/refresh", nil)
 	eq(t, "5% is allowed", a.str("0.status"), "published")
 	eq(t, "8% waits", a.str("1.status"), "pending")
@@ -62,6 +64,7 @@ func TestRatesHaveSpreadAndUnusualChangeWaitsForCFO(t *testing.T) {
 	eq(t, "history is kept", m.want(200, "GET", "/staff/exchange-rates?base=EUR", nil).num("total"), 2)
 }
 
+// test manual
 func TestManualRateWhenFeedIsDown(t *testing.T) {
 	b := newBank(t)
 	m, cfo := b.staff(authn.Treasury, "Treasury Manager"), b.staff(authn.Treasury, "Chief Financial Officer")
@@ -88,6 +91,7 @@ func TestManualRateWhenFeedIsDown(t *testing.T) {
 	cfo.want(404, "POST", "/staff/exchange-rates/999/decision", obj{"decision": "approved"})
 }
 
+// test spread
 func TestSpreadStartsOnItsDate(t *testing.T) {
 	b := newBank(t)
 	m := b.staff(authn.Treasury, "Treasury Manager")

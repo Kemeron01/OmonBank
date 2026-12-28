@@ -13,6 +13,7 @@ import { useAction } from '@/lib/data'
 import { formatMoney, maskAmount, parseMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// test payment
 export function TestPaymentPage() {
   const [card, setCard] = useState('')
   const [shop, setShop] = useState('Korzinka')

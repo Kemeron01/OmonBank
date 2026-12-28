@@ -15,6 +15,7 @@ type HTTP struct {
 	Once    idem.Guard
 }
 
+// add routes
 func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("POST /api/me/payments/quote", authn.Customer(h.quote))
 	mux.Handle("POST /api/me/payments", authn.Customer(h.send))
@@ -25,8 +26,10 @@ func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /api/staff/payments", authn.Staff(h.all, authn.Payments))
 }
 
+// current customer
 func me(r *http.Request) int64 { return authn.From(r.Context()).CustomerID }
 
+// preview payment
 func (h HTTP) quote(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		From   string `json:"from_account_no"`
@@ -40,6 +43,7 @@ func (h HTTP) quote(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, q, err)
 }
 
+// send payment
 func (h HTTP) send(w http.ResponseWriter, r *http.Request) error {
 	var in Order
 	if err := httpx.Decode(w, r, &in); err != nil {
@@ -48,9 +52,13 @@ func (h HTTP) send(w http.ResponseWriter, r *http.Request) error {
 	return h.Once.Run(w, r, in, func(ctx context.Context) (any, error) { return h.Service.Send(ctx, me(r), in) })
 }
 
+// list payments
 func (h HTTP) mine(w http.ResponseWriter, r *http.Request) error { return h.list(w, r, me(r)) }
-func (h HTTP) all(w http.ResponseWriter, r *http.Request) error  { return h.list(w, r, 0) }
 
+// list payments
+func (h HTTP) all(w http.ResponseWriter, r *http.Request) error { return h.list(w, r, 0) }
+
+// list payments
 func (h HTTP) list(w http.ResponseWriter, r *http.Request, customerID int64) error {
 	f := httpx.Fields{}
 	page := httpx.Page(r, f)
@@ -62,6 +70,7 @@ func (h HTTP) list(w http.ResponseWriter, r *http.Request, customerID int64) err
 	return httpx.Respond(w, http.StatusOK, httpx.NewList(list, total), err)
 }
 
+// show payment
 func (h HTTP) one(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "payment_id")
 	if err != nil {
@@ -71,6 +80,7 @@ func (h HTTP) one(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, i, err)
 }
 
+// cancel payment
 func (h HTTP) cancel(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "payment_id")
 	if err != nil {

@@ -7,10 +7,12 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/authn"
 )
 
+// inner transfer
 func inner(from, to string, amount int64) obj {
 	return obj{"from_account_no": from, "type": "inner", "to_account_no": to, "amount": amount}
 }
 
+// test inner
 func TestInnerTransfer(t *testing.T) {
 	b := newBank(t)
 	c, d := b.approved("a@b.uz"), b.approved("b@b.uz")
@@ -32,7 +34,7 @@ func TestInnerTransfer(t *testing.T) {
 	c.want(422, "POST", "/me/payments", inner(from, from, 5), b.key()...)
 	c.want(422, "POST", "/me/payments", inner(from, "123", 5), b.key()...)
 	c.want(422, "POST", "/me/payments", inner(from, to, -5), b.key()...)
-	c.want(404, "POST", "/me/payments", inner(to, from, 5), b.key()...) // somebody else's money
+	c.want(404, "POST", "/me/payments", inner(to, from, 5), b.key()...)
 	c.balance(from, 45_000, 0)
 
 	id := p.str("payment_id")
@@ -52,6 +54,7 @@ func TestInnerTransfer(t *testing.T) {
 	b.audit()
 }
 
+// test outer
 func TestOuterTransfer(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
@@ -66,6 +69,7 @@ func TestOuterTransfer(t *testing.T) {
 	b.audit()
 }
 
+// test exchange
 func TestTransferWithExchange(t *testing.T) {
 	b := newBank(t)
 	c, d := b.approved("a@b.uz"), b.approved("b@b.uz")
@@ -85,17 +89,16 @@ func TestTransferWithExchange(t *testing.T) {
 	eq(t, "receiver sees own amount", h.num("items.0.amount"), 119_400_000)
 	eq(t, "four entries", b.staff(authn.CoreBanking, "Ledger Accountant").want(200, "GET", "/staff/transactions/"+p.str("transaction_id"), nil).len("ledger_entries"), 4)
 
-	// USD -> EUR: 10000 * 11940 / 13869 = 8609.13
 	eq(t, "100 USD in EUR", quote(eur).num("receiver_amount"), 8_609)
 	c.want(201, "POST", "/me/payments", inner(usd, eur, 10_000), b.key()...)
 	d.balance(eur, 8_609, 0)
 
-	// 1 tiyin is less than a cent
 	b.deposit(uzs, 1)
 	d.want(422, "POST", "/me/payments", inner(uzs, usd, 1), b.key()...)
 	b.audit()
 }
 
+// test frozen
 func TestFrozenAccounts(t *testing.T) {
 	b := newBank(t)
 	c, d := b.approved("a@b.uz"), b.approved("b@b.uz")
@@ -110,7 +113,7 @@ func TestFrozenAccounts(t *testing.T) {
 	b.audit()
 }
 
-// R1 of Phase 2: a payment can never spend more than the available balance.
+// test parallel
 func TestR1ParallelPaymentsCannotSpendTheSameMoney(t *testing.T) {
 	b := newBank(t)
 	c, d := b.approved("a@b.uz"), b.approved("b@b.uz")
@@ -138,6 +141,7 @@ func TestR1ParallelPaymentsCannotSpendTheSameMoney(t *testing.T) {
 	b.audit()
 }
 
+// test transfers
 func TestTransfersInBothDirectionsAtOnce(t *testing.T) {
 	b := newBank(t)
 	b.admin().want(200, "PATCH", "/staff/monitoring-rules/2", obj{"max_value": 1000})

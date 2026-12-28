@@ -4,7 +4,6 @@ import { cn } from '@/lib/cn'
 export interface Column<T> {
   title: string
   cell: (row: T) => ReactNode
-  /** Sums are aligned to the right. */
   right?: boolean
 }
 
@@ -14,7 +13,7 @@ interface Props<T> {
   rowKey: (row: T) => Key
 }
 
-/** A table on a computer. On a phone every row becomes a block with names of the columns. */
+// data table
 export function Table<T>({ columns, rows, rowKey }: Props<T>) {
   return (
     <div className="-my-1 min-w-0 md:overflow-x-auto md:overscroll-x-none">
@@ -53,7 +52,7 @@ export function Table<T>({ columns, rows, rowKey }: Props<T>) {
   )
 }
 
-/** The first cell of a row: icon and two lines. */
+// first cell
 export function Lead({ icon, title, text }: { icon?: ReactNode; title: ReactNode; text?: ReactNode }) {
   return (
     <span className="flex min-w-0 items-center gap-3 py-1">

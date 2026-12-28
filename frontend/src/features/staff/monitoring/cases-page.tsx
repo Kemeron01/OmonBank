@@ -9,6 +9,7 @@ import { PagedList } from '@/features/staff/list'
 import { OpenLink } from '@/features/staff/open-link'
 import type { Bank } from '@/types/bank'
 
+// cases page
 export function CasesPage() {
   const [status, setStatus] = useState<'' | 'open' | 'closed'>('open')
   return (

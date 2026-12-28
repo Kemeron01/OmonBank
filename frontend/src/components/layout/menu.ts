@@ -42,7 +42,6 @@ const customer: MenuGroup[] = [
 const customers: MenuItem = { to: '/staff/customers', title: 'Customers', icon: IconUsersGroup }
 const transactions: MenuItem = { to: '/staff/transactions', title: 'Transactions', icon: IconHistory }
 
-/** The pages of every department. The server checks the access again. */
 export const departments: Record<Exclude<Department, 'admin'>, { title: string; icon: Icon; pages: MenuItem[] }> = {
   onboarding: { title: 'Onboarding', icon: IconFileDescription, pages: [{ to: '/staff/onboarding', title: 'Applications', icon: IconFileDescription }] },
   compliance: { title: 'Compliance', icon: IconShieldCheck, pages: [{ to: '/staff/compliance', title: 'Applications', icon: IconShieldCheck }] },
@@ -92,27 +91,29 @@ const admin: MenuGroup[] = [
   },
 ]
 
+// choose menu
 export function menuFor(session: Session): MenuGroup[] {
   if (session.kind === 'customer') return customer
   if (session.department === 'admin') return admin
   return [{ title: '', items: [...(session.department ? departments[session.department].pages : []), customers] }]
 }
 
-/** The first page after sign-in. */
+// home page
 export function homeOf(session: Session) {
   return menuFor(session)[0].items[0].to
 }
 
+// check path
 const isInside = (path: string, page: string) => path === page || path.startsWith(`${page}/`)
 
-/** The administrator opens a department and sees its pages as tabs. */
+// choose tabs
 export function tabsFor(session: Session, path: string): MenuItem[] {
   if (session.department !== 'admin') return []
   const department = Object.values(departments).find(({ pages }) => pages.some((page) => isInside(path, page.to)))
   return department && department.pages.length > 1 ? department.pages : []
 }
 
-/** For the administrator a department stays marked on all its pages. */
+// check tab
 export function isCurrent(session: Session, item: MenuItem, path: string) {
   if (item.to === '/') return path === '/'
   if (isInside(path, item.to)) return true

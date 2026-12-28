@@ -7,9 +7,9 @@ import (
 	"strings"
 )
 
-// HTTP serves the profile, documents and applications of the signed-in customer.
 type HTTP struct{ Service *Service }
 
+// add routes
 func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /api/me/profile", authn.Customer(h.profile))
 	mux.Handle("PATCH /api/me/profile", authn.Customer(h.changeProfile))
@@ -24,16 +24,17 @@ func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("POST /api/staff/registration-applications/{application_id}/verifications", authn.Staff(h.verify, authn.Onboarding))
 }
 
-// CustomerForStaff also shows the risk rating, which customers never see.
 type CustomerForStaff struct {
 	Customer
 	RiskRating *RiskRating `json:"risk_rating"`
 }
 
+// staff view
 func ForStaff(c Customer) CustomerForStaff {
 	return CustomerForStaff{Customer: c, RiskRating: c.RiskRating}
 }
 
+// find customers
 func (h HTTP) findCustomers(w http.ResponseWriter, r *http.Request) error {
 	f := httpx.Fields{}
 	page := httpx.Page(r, f)
@@ -53,6 +54,7 @@ func (h HTTP) findCustomers(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, httpx.NewList(out, total), err)
 }
 
+// show customer
 func (h HTTP) customer(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "customer_id")
 	if err != nil {
@@ -62,6 +64,7 @@ func (h HTTP) customer(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, ForStaff(c), err)
 }
 
+// list applications
 func (h HTTP) queue(w http.ResponseWriter, r *http.Request) error {
 	f := httpx.Fields{}
 	page := httpx.Page(r, f)
@@ -73,6 +76,7 @@ func (h HTTP) queue(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, httpx.NewList(list, total), err)
 }
 
+// verify data
 func (h HTTP) verify(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "application_id")
 	if err != nil {
@@ -88,13 +92,16 @@ func (h HTTP) verify(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusCreated, v, err)
 }
 
+// current customer
 func me(r *http.Request) int64 { return authn.From(r.Context()).CustomerID }
 
+// show profile
 func (h HTTP) profile(w http.ResponseWriter, r *http.Request) error {
 	c, err := h.Service.customers.Customer(r.Context(), me(r))
 	return httpx.Respond(w, http.StatusOK, c, err)
 }
 
+// change profile
 func (h HTTP) changeProfile(w http.ResponseWriter, r *http.Request) error {
 	var in Contacts
 	if err := httpx.Decode(w, r, &in); err != nil {
@@ -104,11 +111,13 @@ func (h HTTP) changeProfile(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, c, err)
 }
 
+// list documents
 func (h HTTP) documents(w http.ResponseWriter, r *http.Request) error {
 	list, err := h.Service.applications.Documents(r.Context(), me(r))
 	return httpx.Respond(w, http.StatusOK, httpx.NonNil(list), err)
 }
 
+// add document
 func (h HTTP) addDocument(w http.ResponseWriter, r *http.Request) error {
 	var in Document
 	if err := httpx.Decode(w, r, &in); err != nil {
@@ -118,11 +127,13 @@ func (h HTTP) addDocument(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusCreated, d, err)
 }
 
+// list applications
 func (h HTTP) applications(w http.ResponseWriter, r *http.Request) error {
 	list, err := h.Service.applications.CustomerApplications(r.Context(), me(r))
 	return httpx.Respond(w, http.StatusOK, httpx.NonNil(list), err)
 }
 
+// submit application
 func (h HTTP) submit(w http.ResponseWriter, r *http.Request) error {
 	a, err := h.Service.Submit(r.Context(), me(r), "web")
 	return httpx.Respond(w, http.StatusCreated, a, err)

@@ -13,6 +13,7 @@ interface Props {
   children: ReactNode
 }
 
+// card block
 export function Card({ title, icon, tone, action, className, children }: Props) {
   return (
     <section className={cn('flex min-w-0 flex-col gap-4 rounded-[20px] border bg-white p-5 shadow-card sm:p-6', className)}>
@@ -30,7 +31,7 @@ export function Card({ title, icon, tone, action, className, children }: Props) 
   )
 }
 
-/** Two columns on a computer, one on a phone. */
+// two columns
 export function Columns({ children, side }: { children: ReactNode; side: ReactNode }) {
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_376px]">
@@ -40,7 +41,7 @@ export function Columns({ children, side }: { children: ReactNode; side: ReactNo
   )
 }
 
-/** Rows with a name on the left and a value on the right. */
+// facts list
 export function Facts({ rows }: { rows: [name: string, value: ReactNode][] }) {
   return (
     <dl>
@@ -54,7 +55,7 @@ export function Facts({ rows }: { rows: [name: string, value: ReactNode][] }) {
   )
 }
 
-/** A line of a list: icon, two lines of text and something on the right. */
+// list item
 export function Item({ lead, title, text, children }: { lead?: ReactNode; title: ReactNode; text?: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 py-3.5">
@@ -68,10 +69,12 @@ export function Item({ lead, title, text, children }: { lead?: ReactNode; title:
   )
 }
 
+// show list
 export function List({ children }: { children: ReactNode }) {
   return <div className="-my-3.5 divide-y">{children}</div>
 }
 
+// big amount
 export function BigAmount({ name, value, unit }: { name: string; value: string; unit?: string }) {
   return (
     <div>

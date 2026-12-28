@@ -12,6 +12,7 @@ import { OpenLink } from '@/features/staff/open-link'
 import { formatDate, label } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// employees page
 export function EmployeesPage() {
   const [department, setDepartment] = useState<'' | Bank['Department']>('')
   const everybody = useEmployees()

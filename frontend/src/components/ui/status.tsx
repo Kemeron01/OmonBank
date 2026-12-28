@@ -9,22 +9,18 @@ import { tones, type Tone } from '@/components/ui/tones'
 import { cn } from '@/lib/cn'
 import { label } from '@/lib/format'
 
-/** Every status of the API with its icon and color. */
 const statuses: Record<string, [Icon, Tone, string?]> = {
-  // transactions and payments
   pending: [IconClockHour4, 'amber'],
   held: [IconHourglass, 'amber', 'On hold'],
   completed: [IconChecks, 'green'],
   failed: [IconCircleX, 'red'],
   cancelled: [IconCircleX, 'red'],
-  // customers, accounts, cards
   active: [IconCircleCheck, 'green'],
   inactive: [IconCircleOff, 'amber'],
   frozen: [IconSnowflake, 'amber'],
   blocked: [IconBan, 'red'],
   expired: [IconCalendarX, 'red'],
   closed: [IconLock, 'gray'],
-  // applications and checks
   submitted: [IconSend, 'amber'],
   approved: [IconRosetteDiscountCheck, 'green'],
   rejected: [IconCircleMinus, 'red'],
@@ -32,7 +28,6 @@ const statuses: Record<string, [Icon, Tone, string?]> = {
   clear: [IconShieldCheck, 'green'],
   match: [IconShieldX, 'red'],
   published: [IconWorldUpload, 'green'],
-  // loans
   upcoming: [IconCalendarTime, 'gray'],
   partly_paid: [IconCircleHalf2, 'amber'],
   paid: [IconCash, 'green'],
@@ -40,17 +35,15 @@ const statuses: Record<string, [Icon, Tone, string?]> = {
   reminder: [IconBell, 'amber'],
   call: [IconPhoneCall, 'amber'],
   collections: [IconGavel, 'red'],
-  // levels
   low: [IconChevronsDown, 'green'],
   medium: [IconEqual, 'amber'],
   high: [IconChevronsUp, 'red'],
-  // investigation cases
   open: [IconFolderOpen, 'amber'],
   release: [IconChecks, 'green', 'Released'],
   block: [IconBan, 'red', 'Blocked'],
 }
 
-/** Moves only when the status changes, not when the page opens. */
+// show status
 export function Status({ value, text }: { value: string; text?: string }) {
   const [first] = useState(value)
   const [Icon, tone, name] = statuses[value] ?? [IconCircleOff, 'gray']

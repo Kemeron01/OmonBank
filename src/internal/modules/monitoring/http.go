@@ -10,6 +10,7 @@ import (
 
 type HTTP struct{ Service *Service }
 
+// add routes
 func (h HTTP) Routes(mux *http.ServeMux) {
 	staff := func(f httpx.Handler) http.Handler { return authn.Staff(f, authn.Monitoring) }
 	mux.Handle("GET /api/staff/monitoring-rules", staff(h.rules))
@@ -22,11 +23,13 @@ func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("POST /api/staff/investigation-cases/{case_id}/decision", staff(h.decide))
 }
 
+// list rules
 func (h HTTP) rules(w http.ResponseWriter, r *http.Request) error {
 	list, err := h.Service.repo.Rules(r.Context())
 	return httpx.Respond(w, http.StatusOK, httpx.NonNil(list), err)
 }
 
+// add rule
 func (h HTTP) addRule(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		Type     RuleType `json:"type"`
@@ -39,6 +42,7 @@ func (h HTTP) addRule(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusCreated, rule, err)
 }
 
+// change rule
 func (h HTTP) changeRule(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "rule_id")
 	if err != nil {
@@ -54,6 +58,7 @@ func (h HTTP) changeRule(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, rule, err)
 }
 
+// list alerts
 func (h HTTP) alerts(w http.ResponseWriter, r *http.Request) error {
 	f := httpx.Fields{}
 	page := httpx.Page(r, f)
@@ -70,6 +75,7 @@ func (h HTTP) alerts(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, httpx.NewList(list, total), err)
 }
 
+// list cases
 func (h HTTP) cases(w http.ResponseWriter, r *http.Request) error {
 	f := httpx.Fields{}
 	page := httpx.Page(r, f)
@@ -86,6 +92,7 @@ func (h HTTP) cases(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, httpx.NewList(list, total), err)
 }
 
+// open case
 func (h HTTP) openCase(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		AlertIDs []string `json:"alert_ids"`
@@ -107,6 +114,7 @@ func (h HTTP) openCase(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusCreated, c, err)
 }
 
+// show case
 func (h HTTP) oneCase(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "case_id")
 	if err != nil {
@@ -119,6 +127,7 @@ func (h HTTP) oneCase(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, c, err)
 }
 
+// decide case
 func (h HTTP) decide(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "case_id")
 	if err != nil {

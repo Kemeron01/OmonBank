@@ -10,6 +10,7 @@ import (
 
 type HTTP struct{ Service *Service }
 
+// add routes
 func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /api/staff/registration-applications/{application_id}", authn.Staff(h.details, authn.Onboarding, authn.Compliance))
 	mux.Handle("GET /api/staff/watchlists", authn.Staff(h.watchlists, authn.Compliance))
@@ -18,6 +19,7 @@ func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("POST /api/staff/registration-applications/{application_id}/compliance-check", authn.Staff(h.decide, authn.Compliance))
 }
 
+// application details
 func (h HTTP) details(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "application_id")
 	if err != nil {
@@ -27,11 +29,13 @@ func (h HTTP) details(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, d, err)
 }
 
+// list watchlists
 func (h HTTP) watchlists(w http.ResponseWriter, r *http.Request) error {
 	list, err := h.Service.repo.Watchlists(r.Context())
 	return httpx.Respond(w, http.StatusOK, httpx.NonNil(list), err)
 }
 
+// screen customer
 func (h HTTP) screen(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "customer_id")
 	if err != nil {
@@ -48,6 +52,7 @@ func (h HTTP) screen(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusCreated, s, err)
 }
 
+// set risk
 func (h HTTP) setRisk(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "customer_id")
 	if err != nil {
@@ -63,6 +68,7 @@ func (h HTTP) setRisk(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, onboarding.ForStaff(c), err)
 }
 
+// decide application
 func (h HTTP) decide(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "application_id")
 	if err != nil {

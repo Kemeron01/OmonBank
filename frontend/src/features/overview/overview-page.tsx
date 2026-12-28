@@ -19,11 +19,13 @@ import { useApi } from '@/lib/data'
 import { formatAccount, formatAmount, formatDate, formatMoney, label, maskAmount, parseMoney, shortAccount } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// greeting text
 function greeting() {
   const hour = new Date().getHours()
   return hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
 }
 
+// overview page
 export function OverviewPage({ session }: { session: Session }) {
   const accounts = useAccounts()
   const active = session.customer_status === 'active'
@@ -50,6 +52,7 @@ export function OverviewPage({ session }: { session: Session }) {
   )
 }
 
+// first steps
 function Start({ title, text, step, children }: { title: string; text: string; step: number; children: ReactNode }) {
   return (
     <>
@@ -59,6 +62,7 @@ function Start({ title, text, step, children }: { title: string; text: string; s
   )
 }
 
+// show dashboard
 function Dashboard({ accounts, name }: { accounts: Bank['Account'][]; name: string }) {
   const [main] = accounts
   return (
@@ -98,6 +102,7 @@ function Dashboard({ accounts, name }: { accounts: Bank['Account'][]; name: stri
   )
 }
 
+// recent transactions
 function Recent({ account }: { account: Bank['Account'] }) {
   const history = useApi<Bank['TransactionPage']>(`/me/accounts/${account.account_no}/transactions?limit=5`)
   return (
@@ -109,6 +114,7 @@ function Recent({ account }: { account: Bank['Account'] }) {
   )
 }
 
+// show card
 function MyCard({ name }: { name: string }) {
   const cards = useApi<Bank['Card'][]>('/me/cards')
   return (
@@ -134,7 +140,7 @@ function MyCard({ name }: { name: string }) {
   )
 }
 
-/** Fills in the transfer form, so the customer still sees the review step. */
+// quick transfer
 function QuickTransfer({ currency }: { currency: string }) {
   const navigate = useNavigate()
   const [to, setTo] = useState('')

@@ -24,11 +24,12 @@ type Service struct {
 	now    clock.Clock
 }
 
+// create service
 func NewService(repo Repository, ledger *corebank.Service, tx store.Transactor, now clock.Clock) *Service {
 	return &Service{repo: repo, ledger: ledger, tx: tx, now: now}
 }
 
-// show hides an old status of a card that has expired.
+// prepare card
 func (s *Service) show(c Card) Card {
 	if c.Status != Blocked && c.ExpiryDate.Before(date.Of(s.now())) {
 		c.Status = Expired
@@ -37,12 +38,13 @@ func (s *Service) show(c Card) Card {
 	return c
 }
 
+// find card
 func (s *Service) Card(ctx context.Context, id int64) (Card, error) {
 	c, err := s.repo.Card(ctx, id)
 	return s.show(c), err
 }
 
-// Own returns a card only if it belongs to the customer.
+// own card
 func (s *Service) Own(ctx context.Context, customerID, id int64) (Card, error) {
 	c, err := s.Card(ctx, id)
 	if err == nil && c.CustomerID != customerID {
@@ -51,6 +53,7 @@ func (s *Service) Own(ctx context.Context, customerID, id int64) (Card, error) {
 	return c, err
 }
 
+// list cards
 func (s *Service) Mine(ctx context.Context, customerID int64) ([]Card, error) {
 	list, err := s.repo.CustomerCards(ctx, customerID)
 	for i := range list {
@@ -59,7 +62,7 @@ func (s *Service) Mine(ctx context.Context, customerID int64) ([]Card, error) {
 	return list, err
 }
 
-// Ask saves a request for a new card or for a replacement.
+// request card
 func (s *Service) Ask(ctx context.Context, customerID int64, r Request) (Request, error) {
 	f := httpx.Fields{}
 	f.Check(httpx.In(r.Type, "new", "replacement"), "type", "Must be new or replacement.")
@@ -103,7 +106,7 @@ func (s *Service) Ask(ctx context.Context, customerID int64, r Request) (Request
 	return r, err
 }
 
-// Decide approves a request and issues an inactive card, or rejects it.
+// decide request
 func (s *Service) Decide(ctx context.Context, id int64, approve bool) (r Request, err error) {
 	digits, err := rand.Int(rand.Reader, big.NewInt(10_000))
 	if err != nil {
@@ -146,7 +149,6 @@ func (s *Service) Decide(ctx context.Context, id int64, approve bool) (r Request
 	return r, err
 }
 
-// Change is an action with a card.
 type Change struct {
 	Action string `json:"action"`
 	Reason string `json:"reason"`
@@ -154,8 +156,7 @@ type Change struct {
 
 var errStatus = httpx.Conflict("invalid_card_status", "This is not possible with the current status of the card.")
 
-// ChangeStatus activates, freezes, unfreezes or blocks a card. customerID is 0
-// when an employee does it. A customer cannot unfreeze a card that the bank froze.
+// change status
 func (s *Service) ChangeStatus(ctx context.Context, customerID, id int64, ch Change) (c Card, err error) {
 	ch.Reason = strings.TrimSpace(ch.Reason)
 	f := httpx.Fields{}
@@ -199,7 +200,6 @@ func (s *Service) ChangeStatus(ctx context.Context, customerID, id int64, ch Cha
 		if err := s.setStatus(ctx, id, next, ch.Reason, customerID == 0); err != nil {
 			return err
 		}
-		// The old card works until the customer activates the new one.
 		if ch.Action == "activate" && c.Replaces != nil {
 			old, err := s.repo.Card(ctx, *c.Replaces)
 			if err != nil {
@@ -217,6 +217,7 @@ func (s *Service) ChangeStatus(ctx context.Context, customerID, id int64, ch Cha
 	return c, err
 }
 
+// save status
 func (s *Service) setStatus(ctx context.Context, id int64, st Status, reason string, byBank bool) error {
 	history, err := s.repo.Statuses(ctx, id)
 	if err != nil {
@@ -224,11 +225,12 @@ func (s *Service) setStatus(ctx context.Context, id int64, st Status, reason str
 	}
 	at := s.now()
 	if last := history[len(history)-1].ChangedAt; !at.After(last) {
-		at = last.Add(time.Second) // the time is a part of the key
+		at = last.Add(time.Second)
 	}
 	return s.repo.AddStatus(ctx, StatusRecord{CardID: id, ChangedAt: at, Status: st, Reason: reason, ByBank: byBank})
 }
 
+// status history
 func (s *Service) History(ctx context.Context, customerID, id int64) ([]StatusRecord, error) {
 	if _, err := s.Own(ctx, customerID, id); err != nil {
 		return nil, err
@@ -236,7 +238,7 @@ func (s *Service) History(ctx context.Context, customerID, id int64) ([]StatusRe
 	return s.repo.Statuses(ctx, id)
 }
 
-// SetLimit changes one limit. It is in the currency of the account.
+// set limit
 func (s *Service) SetLimit(ctx context.Context, customerID, id int64, l Limit) (Limit, error) {
 	f := httpx.Fields{}
 	f.Check(httpx.In(l.Type, Daily, Monthly, Online, International, ATM), "limit_type", "Has an unknown value.")
@@ -257,7 +259,7 @@ func (s *Service) SetLimit(ctx context.Context, customerID, id int64, l Limit) (
 	})
 }
 
-// Pay takes money for a purchase in a shop. The card network is simulated.
+// card payment
 func (s *Service) Pay(ctx context.Context, id, amount int64, shop string, online bool) (t corebank.Transaction, err error) {
 	f := httpx.Fields{}
 	corebank.CheckAmount(f, amount, "amount")
@@ -291,6 +293,7 @@ func (s *Service) Pay(ctx context.Context, id, amount int64, shop string, online
 	return t, err
 }
 
+// check limits
 func (s *Service) checkLimits(ctx context.Context, c Card, amount int64, online bool) error {
 	y, m, d := s.now().Date()
 	for _, l := range c.Limits {
@@ -315,13 +318,13 @@ func (s *Service) checkLimits(ctx context.Context, c Card, amount int64, online 
 	return nil
 }
 
+// move money
 func (s *Service) move(ctx context.Context, t corebank.Transaction) (corebank.Move, error) {
 	clearing, err := s.ledger.Internal(ctx, corebank.CardClearing, t.Currency)
 	return corebank.Move{From: t.AccountNo, To: clearing, Amount: t.Amount}, err
 }
 
-// Release finishes a held card payment. It does not go through if the card was
-// blocked in the meantime.
+// release payment
 func (s *Service) Release(ctx context.Context, t corebank.Transaction) error {
 	c, err := s.Card(ctx, *t.CardID)
 	if err != nil {
@@ -337,7 +340,7 @@ func (s *Service) Release(ctx context.Context, t corebank.Transaction) error {
 	return s.ledger.Complete(ctx, t.ID, move)
 }
 
-// Block returns the money of a held card payment.
+// block payment
 func (s *Service) Block(ctx context.Context, t corebank.Transaction) error {
 	return s.ledger.Cancel(ctx, t.ID)
 }

@@ -15,6 +15,7 @@ import type { Bank } from '@/types/bank'
 
 type Stage = Bank['DelinquencyCase']['stage']
 
+// overdue page
 export function OverduePage() {
   const [stage, setStage] = useState<'' | Stage>('')
   const move = useAction(({ id, next }: { id: string; next: Stage }) => api(`/staff/delinquency-cases/${id}`, { method: 'PATCH', body: { stage: next } }), { success: 'The case is moved.' })

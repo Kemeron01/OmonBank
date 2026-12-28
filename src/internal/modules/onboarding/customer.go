@@ -1,6 +1,3 @@
-// Package onboarding is the Customer Onboarding department: it registers
-// individual and corporate customers, keeps their data and documents, and sends
-// verified applications to Compliance.
 package onboarding
 
 import (
@@ -41,8 +38,6 @@ type Address struct {
 	Zip    string `json:"zip"`
 }
 
-// Profile is the part of a customer that is known at registration.
-// The customer is a supertype: a person has a name, a company has owners.
 type Profile struct {
 	Type    CustomerType `json:"type"`
 	Email   string       `json:"email"`
@@ -62,10 +57,10 @@ type Customer struct {
 	ID int64 `json:"customer_id,string"`
 	Profile
 	Status     CustomerStatus `json:"status"`
-	RiskRating *RiskRating    `json:"-"` // for staff only, see CustomerForStaff
+	RiskRating *RiskRating    `json:"-"`
 }
 
-// DisplayName is the name to show in the header of the application.
+// customer name
 func (c Customer) DisplayName() string {
 	if c.Type == Corporate {
 		return c.CompanyName
@@ -73,7 +68,7 @@ func (c Customer) DisplayName() string {
 	return c.FirstName + " " + c.LastName
 }
 
-// Validate cleans the profile and checks it against the type of the customer.
+// check profile
 func (p *Profile) Validate(f httpx.Fields, today date.Date) {
 	f.Email(&p.Email, "email")
 	f.Phones(p.Phones, "phones")
@@ -101,41 +96,25 @@ func (p *Profile) Validate(f httpx.Fields, today date.Date) {
 	}
 }
 
+// check address
 func (a *Address) Validate(f httpx.Fields) {
 	f.Text(&a.Street, "address.street", 200)
 	f.Text(&a.City, "address.city", 100)
 	f.Text(&a.Zip, "address.zip", 20)
 }
 
-// CustomerFilter selects customers for the staff. Empty fields are ignored.
 type CustomerFilter struct {
-	Search     string // a part of a name, company name or email
+	Search     string
 	Status     CustomerStatus
 	RiskRating RiskRating
 }
 
-// CustomerRepository keeps customers.
-//
-// DB: tables customer, individual, corporate, customer_phone and corporate_owner.
 type CustomerRepository interface {
-	// CreateCustomer saves a new customer and returns the new id.
-	//
-	// DB: INSERT into customer, then into individual or corporate, then the phones
-	// and owners. All in the transaction from ctx.
 	CreateCustomer(ctx context.Context, c Customer) (int64, error)
 
-	// Customer returns one customer with phones and owners.
-	//
-	// DB: inside a transaction add FOR UPDATE, because the caller changes the row.
 	Customer(ctx context.Context, id int64) (Customer, error)
 
-	// UpdateCustomer replaces the data of a customer.
-	//
-	// DB: phones are easiest to update with DELETE and INSERT.
 	UpdateCustomer(ctx context.Context, c Customer) error
 
-	// Customers returns one page and the total.
-	//
-	// DB: escape % and _ in Search before you use it in LIKE.
 	Customers(ctx context.Context, f CustomerFilter, p store.Page) ([]Customer, int, error)
 }

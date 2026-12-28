@@ -2,12 +2,14 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { customer, open, Refusal, serve } from '@/test/server'
 
+// test account
 const account = (no: string, currency: string, available: number) => ({ account_no: no, currency_code: currency, type: 'checking', status: 'active', current_balance: available + 500, hold_balance: 500, available_balance: available, opened_at: '2026-12-01T10:00:00Z' })
 const usd = account('20208840100000017053', 'USD', 125_000)
 const uzs = account('20208000100000014821', 'UZS', 1_248_000_000)
 const other = '20208000100000013916'
 const paid = { payment_id: '7', from_account_no: usd.account_no, type: 'inner', to_account_no: other, amount: 1050, purpose: '', status: 'completed', transaction_id: '9', created_at: '2026-12-26T10:42:00Z' }
 const base = { 'GET /auth/session': customer, 'GET /me/accounts': [usd, uzs], 'GET /me/payments/7': paid, 'GET /exchange-rates': [] }
+// type text
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
 test('a transfer goes through review and keeps one key after a lost answer', async () => {

@@ -10,6 +10,7 @@ import (
 
 type HTTP struct{ Service *Service }
 
+// add routes
 func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /api/currencies", authn.SignedIn(h.currencies))
 	mux.Handle("GET /api/exchange-rates", authn.SignedIn(h.current))
@@ -22,11 +23,13 @@ func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("POST /api/staff/spreads", authn.Staff(h.addSpread, authn.Treasury))
 }
 
+// list currencies
 func (h HTTP) currencies(w http.ResponseWriter, r *http.Request) error {
 	list, err := h.Service.Currencies(r.Context())
 	return httpx.Respond(w, http.StatusOK, httpx.NonNil(list), err)
 }
 
+// current rates
 func (h HTTP) current(w http.ResponseWriter, r *http.Request) error {
 	base, quote := r.URL.Query().Get("base"), r.URL.Query().Get("quote")
 	list, err := h.Service.repo.CurrentRates(r.Context(), h.Service.now())
@@ -39,6 +42,7 @@ func (h HTTP) current(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, out, err)
 }
 
+// list rates
 func (h HTTP) rates(w http.ResponseWriter, r *http.Request) error {
 	f := httpx.Fields{}
 	page := httpx.Page(r, f)
@@ -50,11 +54,13 @@ func (h HTTP) rates(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, httpx.NewList(list, total), err)
 }
 
+// refresh rates
 func (h HTTP) refresh(w http.ResponseWriter, r *http.Request) error {
 	list, err := h.Service.Refresh(r.Context())
 	return httpx.Respond(w, http.StatusOK, httpx.NonNil(list), err)
 }
 
+// manual rate
 func (h HTTP) override(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		Base  string          `json:"base_currency"`
@@ -69,6 +75,7 @@ func (h HTTP) override(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusCreated, rec, err)
 }
 
+// decide rate
 func (h HTTP) decide(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "rate_id")
 	if err != nil {
@@ -82,11 +89,13 @@ func (h HTTP) decide(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, rec, err)
 }
 
+// list spreads
 func (h HTTP) spreads(w http.ResponseWriter, r *http.Request) error {
 	list, err := h.Service.repo.Spreads(r.Context())
 	return httpx.Respond(w, http.StatusOK, httpx.NonNil(list), err)
 }
 
+// add spread
 func (h HTTP) addSpread(w http.ResponseWriter, r *http.Request) error {
 	var in Spread
 	if err := httpx.Decode(w, r, &in); err != nil {

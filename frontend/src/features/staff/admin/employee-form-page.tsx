@@ -16,7 +16,7 @@ import type { Bank } from '@/types/bank'
 
 const NOBODY = 'nobody'
 
-/** Without an id in the address it adds an employee, with an id it changes one. */
+// employee page
 export function EmployeeFormPage() {
   const { id } = useParams()
   const employees = useEmployees()
@@ -33,6 +33,7 @@ export function EmployeeFormPage() {
   )
 }
 
+// employee form
 function EmployeeForm({ employee, everybody }: { employee?: Bank['Employee']; everybody: Bank['Employee'][] }) {
   const navigate = useNavigate()
   const [form, setForm] = useState({

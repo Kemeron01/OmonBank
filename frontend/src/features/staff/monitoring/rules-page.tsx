@@ -24,12 +24,13 @@ const levels = [
   { level: 'high', rule: '3 times and more, or both rules at once', result: 'The money is held' },
 ]
 
-/** Sums are in cents of USD, numbers of operations are simple numbers. */
+// parse value
 function parseValue(type: Rule['type'], text: string) {
   if (type === 'amount') return parseMoney(text)
   return /^\d{1,6}$/.test(text.trim()) ? Number(text) : null
 }
 
+// rules page
 export function RulesPage() {
   const rules = useRules()
   const [editing, setEditing] = useState<Rule | null>(null)
@@ -60,6 +61,7 @@ export function RulesPage() {
   )
 }
 
+// change rule
 function ChangeRule({ rule, onDone }: { rule: Rule; onDone: () => void }) {
   const [text, setText] = useState(rule.type === 'amount' ? formatAmount(rule.max_value, 'USD') : String(rule.max_value))
   const value = parseValue(rule.type, text)
@@ -75,6 +77,7 @@ function ChangeRule({ rule, onDone }: { rule: Rule; onDone: () => void }) {
   )
 }
 
+// add rule
 function AddRule() {
   const [type, setType] = useState<Rule['type']>('amount')
   const [text, setText] = useState('')

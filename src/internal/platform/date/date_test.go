@@ -5,6 +5,7 @@ import (
 	"testing"
 )
 
+// test months
 func TestAddMonthsUsesLastDayOfShortMonth(t *testing.T) {
 	for _, c := range []struct {
 		from string
@@ -21,6 +22,7 @@ func TestAddMonthsUsesLastDayOfShortMonth(t *testing.T) {
 	}
 }
 
+// test json
 func TestJSON(t *testing.T) {
 	var d Date
 	if err := json.Unmarshal([]byte(`"2026-12-26"`), &d); err != nil {

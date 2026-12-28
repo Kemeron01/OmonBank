@@ -2,6 +2,7 @@ import { IconCheck } from '@tabler/icons-react'
 import { Fragment } from 'react'
 import { cn } from '@/lib/cn'
 
+// show steps
 export function Steps({ names, current }: { names: string[]; current: number }) {
   return (
     <ol className="flex items-center gap-3 rounded-2xl border bg-white px-4 py-3.5 sm:gap-4 sm:px-6">

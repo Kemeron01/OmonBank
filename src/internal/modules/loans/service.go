@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	graceDays = 5      // days after the due date without a late fee
-	minAmount = 10_000 // 100.00 in any currency
+	graceDays = 5
+	minAmount = 10_000
 	maxTerm   = 360
 )
 
@@ -32,13 +32,15 @@ type Service struct {
 	now        clock.Clock
 }
 
+// create service
 func NewService(repo Repository, ledger *corebank.Service, currencies Currencies, tx store.Transactor, now clock.Clock) *Service {
 	return &Service{repo: repo, ledger: ledger, currencies: currencies, tx: tx, now: now}
 }
 
+// current date
 func (s *Service) today() date.Date { return date.Of(s.now()) }
 
-// Prepare fills an empty storage with two tariffs.
+// create tariffs
 func (s *Service) Prepare(ctx context.Context) error {
 	return s.tx.InTx(ctx, func(ctx context.Context) error {
 		list, err := s.repo.Tariffs(ctx)
@@ -57,6 +59,7 @@ func (s *Service) Prepare(ctx context.Context) error {
 	})
 }
 
+// add tariff
 func (s *Service) AddTariff(ctx context.Context, t Tariff) (Tariff, error) {
 	known, err := s.currencies.Known(ctx, t.Currency)
 	if err != nil {
@@ -74,7 +77,7 @@ func (s *Service) AddTariff(ctx context.Context, t Tariff) (Tariff, error) {
 	return t, err
 }
 
-// Apply saves an application of a customer.
+// apply loan
 func (s *Service) Apply(ctx context.Context, customerID, tariffID, amount int64, accountNo string) (a Application, err error) {
 	t, err := s.repo.Tariff(ctx, tariffID)
 	if errors.Is(err, store.ErrNotFound) {
@@ -99,8 +102,7 @@ func (s *Service) Apply(ctx context.Context, customerID, tariffID, amount int64,
 	return a, err
 }
 
-// Decide rejects an application, or approves it: creates the loan with its
-// schedule and sends the money to the account.
+// decide application
 func (s *Service) Decide(ctx context.Context, employeeID, id int64, approve bool) (a Application, err error) {
 	err = s.tx.InTx(ctx, func(ctx context.Context) error {
 		if a, err = s.repo.Application(ctx, id); err != nil {
@@ -124,6 +126,7 @@ func (s *Service) Decide(ctx context.Context, employeeID, id int64, approve bool
 	return a, err
 }
 
+// issue loan
 func (s *Service) lend(ctx context.Context, a Application) (int64, error) {
 	_, overdue, err := s.repo.Loans(ctx, LoanFilter{CustomerID: a.CustomerID, Status: Overdue}, store.Page{Limit: 1})
 	if err != nil {
@@ -149,7 +152,6 @@ func (s *Service) lend(ctx context.Context, a Application) (int64, error) {
 	return l.ID, err
 }
 
-// Details is a loan with its schedule.
 type Details struct {
 	Loan
 	Installments []InstallmentView `json:"installments"`
@@ -163,6 +165,7 @@ type InstallmentView struct {
 	Status  string    `json:"status"`
 }
 
+// loan debt
 func debt(list []Installment) (sum int64) {
 	for _, i := range list {
 		sum += i.Left()
@@ -170,6 +173,7 @@ func debt(list []Installment) (sum int64) {
 	return sum
 }
 
+// loan details
 func (s *Service) Details(ctx context.Context, l Loan) (d Details, err error) {
 	list, err := s.repo.Installments(ctx, l.ID)
 	if err != nil {
@@ -192,7 +196,7 @@ func (s *Service) Details(ctx context.Context, l Loan) (d Details, err error) {
 	return d, nil
 }
 
-// List returns loans with their remaining debt.
+// list loans
 func (s *Service) List(ctx context.Context, f LoanFilter, p store.Page) ([]Loan, int, error) {
 	loans, total, err := s.repo.Loans(ctx, f, p)
 	for n := range loans {
@@ -206,7 +210,7 @@ func (s *Service) List(ctx context.Context, f LoanFilter, p store.Page) ([]Loan,
 	return loans, total, err
 }
 
-// Own returns a loan only if it belongs to the customer.
+// own loan
 func (s *Service) Own(ctx context.Context, customerID, id int64) (Loan, error) {
 	l, err := s.repo.Loan(ctx, id)
 	if err == nil && l.CustomerID != customerID {
@@ -215,7 +219,6 @@ func (s *Service) Own(ctx context.Context, customerID, id int64) (Loan, error) {
 	return l, err
 }
 
-// Receipt says what a repayment was used for.
 type Receipt struct {
 	TransactionID int64 `json:"transaction_id,string"`
 	LateFee       int64 `json:"late_fee_paid"`
@@ -224,7 +227,7 @@ type Receipt struct {
 	RemainingDebt int64 `json:"remaining_debt"`
 }
 
-// Repay pays the installments one after another, starting with the oldest.
+// repay loan
 func (s *Service) Repay(ctx context.Context, customerID, loanID int64, fromNo string, amount int64) (rc Receipt, err error) {
 	f := httpx.Fields{}
 	corebank.CheckAmount(f, amount, "amount")
@@ -304,12 +307,12 @@ func (s *Service) Repay(ctx context.Context, customerID, loanID int64, fromNo st
 	return rc, err
 }
 
-// late reports whether an installment is unpaid after the grace period.
+// check late
 func (s *Service) late(i Installment) bool {
 	return i.Left() > 0 && i.DueDate.AddDays(graceDays).Before(s.today())
 }
 
-// afterPayment closes a repaid loan, and the case when nothing is overdue.
+// update loan
 func (s *Service) afterPayment(ctx context.Context, l Loan, list []Installment) error {
 	next := Active
 	if debt(list) == 0 {
@@ -340,8 +343,7 @@ func (s *Service) afterPayment(ctx context.Context, l Loan, list []Installment) 
 	return s.repo.UpdateDelinquency(ctx, d)
 }
 
-// checkOverdue charges the late fee once for each late installment, marks the
-// loan and opens a case. Call it inside a transaction.
+// check overdue
 func (s *Service) checkOverdue(ctx context.Context, l *Loan) ([]Installment, error) {
 	list, err := s.repo.Installments(ctx, l.ID)
 	if err != nil {
@@ -355,7 +357,7 @@ func (s *Service) checkOverdue(ctx context.Context, l *Loan) ([]Installment, err
 		}
 		late = true
 		if i.Due.LateFee == l.LateFee {
-			continue // already charged
+			continue
 		}
 		i.Due.LateFee = l.LateFee
 		if err := s.repo.UpdateInstallment(ctx, *i); err != nil {
@@ -373,9 +375,7 @@ func (s *Service) checkOverdue(ctx context.Context, l *Loan) ([]Installment, err
 	return list, err
 }
 
-// CheckAll is the daily overdue check: the outer loop visits the loans, and
-// checkOverdue visits the installments of one loan. A problem with one loan does
-// not stop the others.
+// check loans
 func (s *Service) CheckAll(ctx context.Context) error {
 	var problems []error
 	for _, status := range []Status{Active, Overdue} {
@@ -401,7 +401,7 @@ func (s *Service) CheckAll(ctx context.Context) error {
 	return errors.Join(problems...)
 }
 
-// withDays adds the age of the oldest unpaid installment.
+// overdue days
 func (s *Service) withDays(ctx context.Context, d Delinquency) (Delinquency, error) {
 	list, err := s.repo.Installments(ctx, d.LoanID)
 	for _, i := range list {
@@ -413,6 +413,7 @@ func (s *Service) withDays(ctx context.Context, d Delinquency) (Delinquency, err
 	return d, err
 }
 
+// list delinquencies
 func (s *Service) Delinquencies(ctx context.Context, stage Stage, p store.Page) ([]Delinquency, int, error) {
 	list, total, err := s.repo.Delinquencies(ctx, stage, p)
 	for n := range list {
@@ -423,7 +424,7 @@ func (s *Service) Delinquencies(ctx context.Context, stage Stage, p store.Page) 
 	return list, total, err
 }
 
-// MoveCase changes the stage of an open case.
+// move case
 func (s *Service) MoveCase(ctx context.Context, id int64, stage Stage) (d Delinquency, err error) {
 	f := httpx.Fields{}
 	f.Check(httpx.In(stage, Reminder, Call, Collections), "stage", "Must be reminder, call or collections.")

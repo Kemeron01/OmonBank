@@ -7,6 +7,7 @@ import { Tile } from '@/components/ui/tile'
 import { useApi } from '@/lib/data'
 import type { Bank } from '@/types/bank'
 
+// departments page
 export function DepartmentsPage() {
   const departments = useApi<Bank['DepartmentInfo'][]>('/staff/departments')
   return (

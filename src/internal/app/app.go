@@ -1,4 +1,3 @@
-// Package app connects the modules with each other and with the HTTP routes.
 package app
 
 import (
@@ -26,10 +25,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/store"
 )
 
-// Storage is the set of repositories that the application needs.
-// Both storage/mysql and storage/memory fill it.
 type Storage struct {
-	// Ping checks the connection. It may be nil.
 	Ping         func(ctx context.Context) error
 	Tx           store.Transactor
 	Auth         auth.Repository
@@ -48,17 +44,15 @@ type Storage struct {
 
 type App struct {
 	Handler http.Handler
-	// Daily is the work that the bank does without a request: it finds overdue
-	// loans. It is safe to run it more often than once a day.
-	Daily func(ctx context.Context) error
+	Daily   func(ctx context.Context) error
 }
 
-// Outside is what the application takes from the outside world. Tests replace it.
 type Outside struct {
 	Now  clock.Clock
 	Feed treasury.Feed
 }
 
+// build application
 func New(cfg config.Config, st Storage, out Outside) (*App, error) {
 	now := out.Now
 	cost := bcrypt.DefaultCost

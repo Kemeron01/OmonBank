@@ -15,13 +15,9 @@ import (
 )
 
 const (
-	// CFORole is the employee role that approves unusual and manual rates.
-	CFORole = "Chief Financial Officer"
-	// maxChange is the largest change that is published without approval, in percent.
+	CFORole   = "Chief Financial Officer"
 	maxChange = 5
-	// local is the currency that every rate is quoted in, so any pair can be
-	// calculated through it.
-	local = "UZS"
+	local     = "UZS"
 )
 
 type RateStatus string
@@ -32,8 +28,6 @@ const (
 	Rejected  RateStatus = "rejected"
 )
 
-// Rate says how many units of Quote one unit of Base costs. Old rates are never
-// changed: they are the history that Phase 1 asks for.
 type Rate struct {
 	Base      string          `json:"base_currency"`
 	Quote     string          `json:"quote_currency"`
@@ -42,7 +36,6 @@ type Rate struct {
 	ValidFrom time.Time       `json:"valid_from"`
 }
 
-// Record is a rate with the data for the staff.
 type Record struct {
 	Rate
 	ID         int64      `json:"rate_id,string"`
@@ -50,10 +43,9 @@ type Record struct {
 	IsOverride bool       `json:"is_override"`
 	Status     RateStatus `json:"status"`
 	ApprovedBy *int64     `json:"approved_by,string"`
-	EnteredBy  int64      `json:"-"` // 0 when the system loaded the rate
+	EnteredBy  int64      `json:"-"`
 }
 
-// Spread is the profit of the bank on an exchange, in percent of the market rate.
 type Spread struct {
 	ID        int64           `json:"spread_id,string"`
 	Buy       decimal.Decimal `json:"buy_spread"`
@@ -61,13 +53,11 @@ type Spread struct {
 	ValidFrom time.Time       `json:"valid_from"`
 }
 
-// Quote is a market rate from the feed.
 type Quote struct {
 	Base, Quote string
 	Mid         decimal.Decimal
 }
 
-// Feed is the outside FX Market Data Feed. If it changes, only its adapter changes.
 type Feed interface {
 	Quotes(ctx context.Context) ([]Quote, error)
 }
@@ -77,29 +67,17 @@ type RateFilter struct {
 	Status      RateStatus
 }
 
-// Repository keeps the data of Treasury.
-//
-// DB: tables currency, exchange_rate and spread_configuration. Extra columns that
-// are not in the ERD: exchange_rate.status and exchange_rate.entered_by.
 type Repository interface {
 	Currencies(ctx context.Context) ([]Currency, error)
-	// CreateCurrency is used only to fill an empty storage at the first start.
 	CreateCurrency(ctx context.Context, c Currency) error
 
 	CreateRate(ctx context.Context, r Record) (int64, error)
-	// DB: inside a transaction add FOR UPDATE.
 	Rate(ctx context.Context, id int64) (Record, error)
 	UpdateRate(ctx context.Context, r Record) error
-	// Rates returns the newest first.
 	Rates(ctx context.Context, f RateFilter, p store.Page) ([]Record, int, error)
-	// CurrentRates returns the last published rate of each pair at the given time.
-	//
-	// DB: ROW_NUMBER() OVER (PARTITION BY base_currency, quote_currency
-	// ORDER BY valid_from DESC, rate_id DESC) and take row 1.
 	CurrentRates(ctx context.Context, at time.Time) ([]Record, error)
 
 	CreateSpread(ctx context.Context, s Spread) (int64, error)
-	// Spreads returns the newest first.
 	Spreads(ctx context.Context) ([]Spread, error)
 }
 
@@ -110,11 +88,12 @@ type Service struct {
 	now  clock.Clock
 }
 
+// create service
 func NewService(repo Repository, feed Feed, tx store.Transactor, now clock.Clock) *Service {
 	return &Service{repo: repo, feed: feed, tx: tx, now: now}
 }
 
-// Prepare fills an empty storage with currencies, a spread and the first rates.
+// create currencies
 func (s *Service) Prepare(ctx context.Context) error {
 	err := s.tx.InTx(ctx, func(ctx context.Context) error {
 		list, err := s.repo.Currencies(ctx)
@@ -146,8 +125,7 @@ func (s *Service) Prepare(ctx context.Context) error {
 
 var errFeed = &httpx.Error{Status: 503, Code: "feed_unavailable", Message: "The rate feed is not available. Enter a manual rate."}
 
-// Refresh loads market rates and adds the spread. A rate that changed too much
-// waits for the Chief Financial Officer, the others work at once.
+// refresh rates
 func (s *Service) Refresh(ctx context.Context) ([]Record, error) {
 	quotes, err := s.feed.Quotes(ctx)
 	if err != nil {
@@ -156,7 +134,7 @@ func (s *Service) Refresh(ctx context.Context) ([]Record, error) {
 	}
 	var out []Record
 	err = s.tx.InTx(ctx, func(ctx context.Context) error {
-		out = nil // the storage may run this function again
+		out = nil
 		spread, err := s.spread(ctx)
 		if err != nil {
 			return err
@@ -180,17 +158,19 @@ func (s *Service) Refresh(ctx context.Context) ([]Record, error) {
 	return out, err
 }
 
+// add percent
 func addPercent(d, percent decimal.Decimal) decimal.Decimal {
 	n, _ := decimal.Round(new(big.Rat).Mul(d.Rat(), big.NewRat(int64(100*decimal.Scale+percent), 100)))
 	return decimal.Decimal(n)
 }
 
-// unusual compares the middle of two rates.
+// check change
 func unusual(old, r Rate) bool {
 	was, is := int64(old.Buy+old.Sell), int64(r.Buy+r.Sell)
 	return max(is-was, was-is)*100 > was*maxChange
 }
 
+// current rate
 func (s *Service) current(ctx context.Context) (map[string]Record, error) {
 	list, err := s.repo.CurrentRates(ctx, s.now())
 	out := map[string]Record{}
@@ -200,6 +180,7 @@ func (s *Service) current(ctx context.Context) (map[string]Record, error) {
 	return out, err
 }
 
+// find spread
 func (s *Service) spread(ctx context.Context) (Spread, error) {
 	list, err := s.repo.Spreads(ctx)
 	if err != nil {
@@ -217,7 +198,7 @@ func (s *Service) spread(ctx context.Context) (Spread, error) {
 	return best, nil
 }
 
-// AddSpread saves a spread that starts to work at ValidFrom.
+// add spread
 func (s *Service) AddSpread(ctx context.Context, sp Spread) (Spread, error) {
 	f := httpx.Fields{}
 	f.Check(sp.Buy < 50*decimal.Scale, "buy_spread", "Must be less than 50 percent.")
@@ -230,7 +211,7 @@ func (s *Service) AddSpread(ctx context.Context, sp Spread) (Spread, error) {
 	return sp, err
 }
 
-// Override saves a manual rate. It works only after approval.
+// manual rate
 func (s *Service) Override(ctx context.Context, employeeID int64, r Rate) (rec Record, err error) {
 	f := httpx.Fields{}
 	for field, code := range map[string]string{"base_currency": r.Base, "quote_currency": r.Quote} {
@@ -252,7 +233,7 @@ func (s *Service) Override(ctx context.Context, employeeID int64, r Rate) (rec R
 	return rec, err
 }
 
-// Decide publishes or rejects a pending rate.
+// decide rate
 func (s *Service) Decide(ctx context.Context, by authn.Principal, id int64, approve bool) (r Record, err error) {
 	if by.Role != CFORole {
 		return r, httpx.Forbidden("cfo_required", "Only the Chief Financial Officer can decide on rates.")
@@ -277,12 +258,9 @@ func (s *Service) Decide(ctx context.Context, by authn.Principal, id int64, appr
 	return r, err
 }
 
-// ErrNoRate means that the exchange is impossible now.
 var ErrNoRate = httpx.Conflict("rate_not_available", "There is no exchange rate for these currencies now.")
 
-// Convert exchanges an amount for a customer. The bank buys the first currency
-// at the buy rate and sells the second one at the sell rate. The second result is
-// how many units of "to" one unit of "from" gives, or "" without an exchange.
+// convert money
 func (s *Service) Convert(ctx context.Context, from, to string, amount int64) (int64, string, error) {
 	if from == to {
 		return amount, "", nil

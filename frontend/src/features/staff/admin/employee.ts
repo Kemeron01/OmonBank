@@ -3,9 +3,10 @@ import type { Bank, Page } from '@/types/bank'
 
 type Department = Bank['Department']
 
-/** All employees, for names of supervisors. The API gives up to 100 at once. */
+// load employees
 export const useEmployees = () => useApi<Page<Bank['Employee']>>('/staff/employees?limit=100')
 
+// employee name
 export const employeeName = (employee: Pick<Bank['Employee'], 'first_name' | 'last_name'>) => `${employee.first_name} ${employee.last_name}`
 
 export const departmentChoices: { value: Department; title: string }[] = [
@@ -20,7 +21,6 @@ export const departmentChoices: { value: Department; title: string }[] = [
   { value: 'admin', title: 'Administration' },
 ]
 
-/** What an employee of the department can do. */
 export const access: Record<Department, string[]> = {
   onboarding: ['Check data and documents of new customers'],
   compliance: ['Screen customers against watchlists', 'Set the risk rating', 'Approve or reject customers'],

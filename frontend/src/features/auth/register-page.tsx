@@ -15,6 +15,7 @@ import type { Bank } from '@/types/bank'
 
 const empty = { first_name: '', last_name: '', birth_date: '', company_name: '', registration_no: '', street: '', city: '', zip: '', phone: '', email: '', password: '' }
 
+// register page
 export function RegisterPage() {
   const client = useQueryClient()
   const [type, setType] = useState<Bank['CustomerType']>('individual')

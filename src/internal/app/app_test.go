@@ -9,6 +9,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/config"
 )
 
+// test health
 func TestHealthAndUnknownPath(t *testing.T) {
 	b := newBank(t)
 	for path, want := range map[string]int{"/healthz": 200, "/api/nothing": 404} {
@@ -19,7 +20,7 @@ func TestHealthAndUnknownPath(t *testing.T) {
 	}
 }
 
-// A restart must keep the data and must not create the first records again.
+// test restart
 func TestRestartKeepsData(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
@@ -31,7 +32,7 @@ func TestRestartKeepsData(t *testing.T) {
 		t.Fatal(err)
 	}
 	b.app = again
-	c.balance(no, 700, 0) // the old session still works too
+	c.balance(no, 700, 0)
 	admin := b.admin()
 	eq(t, "departments", admin.want(200, "GET", "/staff/departments", nil).len(""), 9)
 	eq(t, "administrators", admin.want(200, "GET", "/staff/employees?department=admin", nil).num("total"), 1)
@@ -40,6 +41,7 @@ func TestRestartKeepsData(t *testing.T) {
 	b.audit()
 }
 
+// test characters
 func TestSpecialCharacters(t *testing.T) {
 	b := newBank(t)
 	b.register(with(company("firm@b.uz"), "company_name", "100% \"Ўзбек\" O'_Bank\\ 😀", "owners", []string{"Али", "Али", "O'Neil"}))

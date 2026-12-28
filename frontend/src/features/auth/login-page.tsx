@@ -9,6 +9,7 @@ import { AuthLayout } from '@/features/auth/auth-layout'
 import { api, ApiError } from '@/lib/api'
 import { sessionKey, type Session } from '@/lib/auth'
 
+// login page
 export function LoginPage() {
   const client = useQueryClient()
   const [email, setEmail] = useState('')
@@ -20,7 +21,6 @@ export function LoginPage() {
     setBusy(true)
     setError('')
     try {
-      // The router opens the right page as soon as the session is known.
       client.setQueryData(sessionKey, await api<Session>('/auth/login', { method: 'POST', body: { email: email.trim(), password } }))
     } catch (reason) {
       setError((reason as ApiError).message)

@@ -17,6 +17,7 @@ const (
 	employeeFrom    = `FROM employee e JOIN department d ON d.department_id = e.department_id `
 )
 
+// read employee
 func scanEmployee(s scanner) (e staff.Employee, err error) {
 	var hired time.Time
 	err = s.Scan(&e.ID, &e.FirstName, &e.LastName, &e.Email, &e.Role, &e.Department, &e.SupervisorID, &hired)
@@ -24,6 +25,7 @@ func scanEmployee(s scanner) (e staff.Employee, err error) {
 	return e, err
 }
 
+// create employee
 func (r staffRepo) CreateEmployee(ctx context.Context, e staff.Employee) (int64, error) {
 	id, err := r.insert(ctx, `
 		INSERT INTO employee (department_id, supervisor_id, first_name, last_name, email, employee_role, hire_date)
@@ -32,10 +34,12 @@ func (r staffRepo) CreateEmployee(ctx context.Context, e staff.Employee) (int64,
 	return id, emailTaken(err)
 }
 
+// find employee
 func (r staffRepo) Employee(ctx context.Context, id int64) (staff.Employee, error) {
 	return one(ctx, r.DB, scanEmployee, employeeColumns+employeeFrom+`WHERE e.employee_id = ?`, id)
 }
 
+// update employee
 func (r staffRepo) UpdateEmployee(ctx context.Context, e staff.Employee) error {
 	return emailTaken(r.update(ctx, `
 		UPDATE employee
@@ -45,10 +49,12 @@ func (r staffRepo) UpdateEmployee(ctx context.Context, e staff.Employee) error {
 		e.Department, e.SupervisorID, e.FirstName, e.LastName, e.Email, e.Role, e.HireDate.String(), e.ID))
 }
 
+// list employees
 func (r staffRepo) Employees(ctx context.Context, department authn.Department, p store.Page) ([]staff.Employee, int, error) {
 	return paged(ctx, r.DB, scanEmployee, employeeColumns, employeeFrom+`WHERE (? = '' OR d.department_code = ?)`, `e.employee_id`, p, department, department)
 }
 
+// list departments
 func (r staffRepo) Departments(ctx context.Context) ([]staff.Department, error) {
 	list, err := many(ctx, r.DB, func(s scanner) (d staff.Department, err error) {
 		return d, s.Scan(&d.ID, &d.Code, &d.Name)
@@ -62,8 +68,10 @@ func (r staffRepo) Departments(ctx context.Context) ([]staff.Department, error) 
 	return list, err
 }
 
+// read text
 func scanString(s scanner) (v string, err error) { return v, s.Scan(&v) }
 
+// create department
 func (r staffRepo) CreateDepartment(ctx context.Context, d staff.Department) error {
 	return r.InTx(ctx, func(ctx context.Context) error {
 		id, err := r.insert(ctx, `INSERT INTO department (department_code, department_name) VALUES (?, ?)`, d.Code, d.Name)

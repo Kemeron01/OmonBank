@@ -16,6 +16,7 @@ type HTTP struct {
 	Once    idem.Guard
 }
 
+// add routes
 func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /api/me/accounts", authn.Customer(h.mine))
 	mux.Handle("POST /api/me/accounts", authn.Customer(h.open))
@@ -29,6 +30,7 @@ func (h HTTP) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /api/staff/transactions/{transaction_id}", authn.Staff(h.transaction, authn.CoreBanking, authn.Monitoring, authn.Payments))
 }
 
+// list transactions
 func (h HTTP) transactions(w http.ResponseWriter, r *http.Request) error {
 	f := httpx.Fields{}
 	page, filter := httpx.Page(r, f), ReadFilter(r, f)
@@ -44,6 +46,7 @@ func (h HTTP) transactions(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, httpx.NewList(out, total), err)
 }
 
+// show transaction
 func (h HTTP) transaction(w http.ResponseWriter, r *http.Request) error {
 	id, err := httpx.ID(r, "transaction_id")
 	if err != nil {
@@ -72,6 +75,7 @@ type accountView struct {
 	OpenedAt  time.Time     `json:"opened_at"`
 }
 
+// prepare transaction
 func view(a Account) accountView {
 	return accountView{a.No, a.Currency, a.Type, a.Status, a.Current, a.Hold, a.Available(), a.OpenedAt}
 }
@@ -81,8 +85,10 @@ type staffView struct {
 	CustomerID int64 `json:"customer_id,string"`
 }
 
+// current customer
 func me(r *http.Request) int64 { return authn.From(r.Context()).CustomerID }
 
+// list accounts
 func (h HTTP) mine(w http.ResponseWriter, r *http.Request) error {
 	list, err := h.Service.repo.CustomerAccounts(r.Context(), me(r))
 	out := make([]accountView, len(list))
@@ -92,6 +98,7 @@ func (h HTTP) mine(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, out, err)
 }
 
+// open account
 func (h HTTP) open(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		Currency string      `json:"currency_code"`
@@ -104,12 +111,13 @@ func (h HTTP) open(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusCreated, view(a), err)
 }
 
+// show account
 func (h HTTP) one(w http.ResponseWriter, r *http.Request) error {
 	a, err := h.Service.Own(r.Context(), me(r), r.PathValue("account_no"))
 	return httpx.Respond(w, http.StatusOK, view(a), err)
 }
 
-// ReadFilter reads type, status, from and to. The day of "to" is included.
+// read filter
 func ReadFilter(r *http.Request, f httpx.Fields) (t TransactionFilter) {
 	t.Type = httpx.Enum(r, f, "type", TransactionTypes...)
 	t.Status = httpx.Enum(r, f, "status", TransactionStatuses...)
@@ -126,6 +134,7 @@ func ReadFilter(r *http.Request, f httpx.Fields) (t TransactionFilter) {
 	return t
 }
 
+// account history
 func (h HTTP) history(w http.ResponseWriter, r *http.Request) error {
 	f := httpx.Fields{}
 	page, filter := httpx.Page(r, f), ReadFilter(r, f)
@@ -140,6 +149,7 @@ func (h HTTP) history(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, httpx.NewList(list, total), err)
 }
 
+// list accounts
 func (h HTTP) accounts(w http.ResponseWriter, r *http.Request) error {
 	f := httpx.Fields{}
 	page := httpx.Page(r, f)
@@ -155,6 +165,7 @@ func (h HTTP) accounts(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, httpx.NewList(out, total), err)
 }
 
+// set status
 func (h HTTP) setStatus(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		Status AccountStatus `json:"status"`
@@ -166,6 +177,7 @@ func (h HTTP) setStatus(w http.ResponseWriter, r *http.Request) error {
 	return httpx.Respond(w, http.StatusOK, staffView{view(a), a.CustomerID}, err)
 }
 
+// deposit cash
 func (h HTTP) deposit(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		Amount      int64  `json:"amount"`

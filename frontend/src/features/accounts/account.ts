@@ -5,6 +5,7 @@ import { useApi } from '@/lib/data'
 import { formatMoney, label, shortAccount } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// load accounts
 export const useAccounts = () => useApi<Bank['Account'][]>('/me/accounts')
 
 const looks: Record<string, [Icon, Tone]> = {
@@ -14,16 +15,18 @@ const looks: Record<string, [Icon, Tone]> = {
   RUB: [IconCurrencyRubel, 'amber'],
 }
 
+// currency style
 export function currencyLook(currency: string): { icon: Icon; tone: Tone } {
   const [icon, tone] = looks[currency] ?? [IconWallet, 'gray']
   return { icon, tone }
 }
 
-/** "UZS account •• 4821" */
+// account name
 export function accountName(account: Bank['Account']) {
   return `${account.currency_code} account ${shortAccount(account.account_no)}`
 }
 
+// account choice
 export function accountChoice(account: Bank['Account']): Choice {
   return {
     value: account.account_no,

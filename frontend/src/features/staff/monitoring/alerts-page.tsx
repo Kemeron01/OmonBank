@@ -19,6 +19,7 @@ import type { Bank, Page as PageOf } from '@/types/bank'
 
 type Choice = 'new' | 'all' | Bank['AlertLevel']
 
+// alerts page
 export function AlertsPage() {
   const navigate = useNavigate()
   const [choice, setChoice] = useState<Choice>('new')
@@ -64,12 +65,14 @@ export function AlertsPage() {
   )
 }
 
+// alert cell
 export function AlertLead({ id }: { id: string }) {
   const { data } = useApi<Bank['TransactionForStaff']>(`/staff/transactions/${id}`)
   const look = data && transactionLook(data.type)
   return <Lead icon={<Tile icon={look?.icon ?? IconBellRinging} tone="red" />} title={data ? formatMoney(data.amount, data.currency_code) : '…'} text={`${data ? data.description || look!.text : 'Transaction'} • No. ${id}`} />
 }
 
+// show count
 function Count({ icon, tone, name, path }: { icon: Icon; tone: Tone; name: string; path: string }) {
   const { data } = useApi<PageOf<unknown>>(path)
   return (

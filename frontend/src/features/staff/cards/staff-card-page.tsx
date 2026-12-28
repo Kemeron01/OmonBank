@@ -15,12 +15,14 @@ import { useApi } from '@/lib/data'
 import { formatAccount, formatAmount, formatDate, label } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// card page
 export function StaffCardPage() {
   const { id } = useParams()
   const card = useApi<Bank['Card']>(`/staff/cards/${id}`)
   return <Page title={`Card No. ${id}`} text="Status and limits." back="/staff/card-requests"><Loaded query={card} lines={6}>{(data) => <CardView card={data} />}</Loaded></Page>
 }
 
+// card details
 function CardView({ card }: { card: Bank['Card'] }) {
   const [reason, setReason] = useState('')
   const [blocking, setBlocking] = useState(false)
@@ -40,7 +42,6 @@ function CardView({ card }: { card: Bank['Card'] }) {
       }
     >
       <Card title="Limits" icon={IconAdjustmentsHorizontal}>
-        {/* The API gives no currency here, so the sums are shown in the currency of the account. */}
         <Facts rows={limitOrder.map((type) => { const limit = card.limits.find((item) => item.limit_type === type); return [limitNames[type][0], !limit ? 'No limit' : limit.max_amount === 0 ? 'Switched off' : formatAmount(limit.max_amount, '')] })} />
       </Card>
       {alive && (

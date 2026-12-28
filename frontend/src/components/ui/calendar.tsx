@@ -14,7 +14,7 @@ interface Props {
   max?: Date
 }
 
-/** The calendar from Figma. A click on the title goes to the years, so a birth date takes a few clicks. */
+// show calendar
 export function Calendar({ selected, onSelect, min, max }: Props) {
   const [now] = useState(() => new Date())
   const [month, setMonth] = useState(selected ?? (max && max < now ? max : min && min > now ? min : now))
@@ -74,10 +74,12 @@ export function Calendar({ selected, onSelect, min, max }: Props) {
   )
 }
 
+// arrow button
 function Arrow({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: ReactNode }) {
   return <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="grid size-9 place-items-center rounded-[10px] text-body transition-colors hover:bg-canvas disabled:opacity-30">{children}</button>
 }
 
+// month grid
 function Grid({ names, current, isOff, onPick }: { names: string[]; current: number; isOff: (index: number) => boolean; onPick: (index: number) => void }) {
   return (
     <div className="grid grid-cols-3 gap-y-0.5">

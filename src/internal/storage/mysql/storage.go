@@ -2,8 +2,7 @@ package mysql
 
 import "github.com/Kemeron01/OmonBank/src/internal/app"
 
-// Storage gives the application all repositories. The compiler checks here that
-// no method is missing.
+// create storage
 func (d *DB) Storage() app.Storage {
 	return app.Storage{
 		Ping:         d.Ping,

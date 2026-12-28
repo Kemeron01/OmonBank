@@ -15,6 +15,7 @@ import { useAction, useApi } from '@/lib/data'
 import { formatDateTime, formatPercent, today } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// spreads page
 export function SpreadsPage() {
   const spreads = useApi<Bank['Spread'][]>('/staff/spreads')
   return (
@@ -44,8 +45,10 @@ export function SpreadsPage() {
   )
 }
 
+// mask time
 const maskTime = (text: string) => text.replace(/\D/g, '').slice(0, 4).replace(/^(\d{2})(?=\d)/, '$1:')
 
+// add spread
 function AddSpread() {
   const [buy, setBuy] = useState('')
   const [sell, setSell] = useState('')

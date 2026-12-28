@@ -12,11 +12,13 @@ import { api } from '@/lib/api'
 import { useAction, useApi } from '@/lib/data'
 import type { Bank } from '@/types/bank'
 
+// contacts page
 export function ContactsPage() {
   const profile = useApi<Bank['Customer']>('/me/profile')
   return <Page title="Profile" back="/profile"><Loaded query={profile}>{(customer) => <ContactsForm customer={customer} />}</Loaded></Page>
 }
 
+// contacts form
 function ContactsForm({ customer }: { customer: Bank['Customer'] }) {
   const navigate = useNavigate()
   const [email, setEmail] = useState(customer.email)

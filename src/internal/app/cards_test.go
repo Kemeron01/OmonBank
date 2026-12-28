@@ -7,11 +7,12 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/authn"
 )
 
+// request card
 func askCard(account string) obj {
 	return obj{"type": "new", "account_no": account, "card_type": "debit", "form": "virtual"}
 }
 
-// card issues and activates a card for the account.
+// issue card
 func (c *client) card(account string) string {
 	c.b.t.Helper()
 	id := c.issue(askCard(account))
@@ -19,16 +20,19 @@ func (c *client) card(account string) string {
 	return id
 }
 
+// create card
 func (c *client) issue(request obj) string {
 	c.b.t.Helper()
 	r := c.want(201, "POST", "/me/card-requests", request).str("request_id")
 	return c.b.staff(authn.Cards, "Card Issuance Specialist").want(200, "POST", "/staff/card-requests/"+r+"/decision", obj{"decision": "approved"}).str("card_id")
 }
 
+// card payment
 func purchase(card string, amount int64) obj {
 	return obj{"card_id": card, "amount": amount, "shop": "Korzinka", "is_online": false}
 }
 
+// test card
 func TestCardLife(t *testing.T) {
 	b := newBank(t)
 	c, d := b.approved("a@b.uz"), b.approved("b@b.uz")
@@ -72,6 +76,7 @@ func TestCardLife(t *testing.T) {
 	eq(t, "cards", c.want(200, "GET", "/me/cards", nil).len(""), 1)
 }
 
+// test replacement
 func TestReplacementKeepsOldCardUntilActivation(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
@@ -99,6 +104,7 @@ func TestReplacementKeepsOldCardUntilActivation(t *testing.T) {
 	b.audit()
 }
 
+// test limits
 func TestCardPaymentsAndLimits(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
@@ -119,7 +125,7 @@ func TestCardPaymentsAndLimits(t *testing.T) {
 	shop.refuse(409, "limit_exceeded", "POST", pay, purchase(id, 2_001))
 	shop.refuse(409, "limit_exceeded", "POST", pay, with(purchase(id, 1), "is_online", true))
 	shop.want(201, "POST", pay, purchase(id, 2_000))
-	b.sleep(15 * time.Hour) // the next day in UTC
+	b.sleep(15 * time.Hour)
 	shop = b.admin()
 	shop.want(201, "POST", pay, purchase(id, 5_000))
 	limit = func(kind string, amount int64) {
@@ -141,6 +147,7 @@ func TestCardPaymentsAndLimits(t *testing.T) {
 	b.audit()
 }
 
+// test hold
 func TestHeldCardPayment(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")
@@ -172,6 +179,7 @@ func TestHeldCardPayment(t *testing.T) {
 	b.audit()
 }
 
+// test expiry
 func TestExpiredCard(t *testing.T) {
 	b := newBank(t)
 	c := b.approved("a@b.uz")

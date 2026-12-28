@@ -7,7 +7,7 @@ import (
 	"github.com/Kemeron01/OmonBank/src/internal/platform/authn"
 )
 
-// apply registers a customer who sends an application. It returns both ids.
+// submit application
 func (b *bank) apply(body obj) (c *client, customerID, applicationID string) {
 	b.t.Helper()
 	c = b.register(body)
@@ -20,6 +20,7 @@ func (b *bank) apply(body obj) (c *client, customerID, applicationID string) {
 	return c, a.str("customer_id"), a.str("application_id")
 }
 
+// test customer
 func TestCustomerJourneyToActive(t *testing.T) {
 	b := newBank(t)
 	c, customer, application := b.apply(person("a@b.uz"))
@@ -33,7 +34,7 @@ func TestCustomerJourneyToActive(t *testing.T) {
 	onboarder.want(422, "POST", path+"/verifications", obj{"result": "maybe"})
 	onboarder.want(201, "POST", path+"/verifications", obj{"result": "passed"})
 	onboarder.want(201, "POST", path+"/verifications", obj{"result": "failed"})
-	officer.refuse(409, "verification_required", "POST", path+"/compliance-check", approve) // the last result counts
+	officer.refuse(409, "verification_required", "POST", path+"/compliance-check", approve)
 	onboarder.want(201, "POST", path+"/verifications", obj{"result": "passed"})
 
 	onboarder.refuse(403, "forbidden", "POST", path+"/compliance-check", approve)
@@ -63,7 +64,7 @@ func TestCustomerJourneyToActive(t *testing.T) {
 	eq(t, "document", d.str("documents.0.document_no"), "AB1234567")
 }
 
-// ready prepares an application for the decision with the given risk and screening.
+// prepare application
 func (b *bank) ready(customer, application, risk, result string) {
 	b.t.Helper()
 	b.staff(authn.Onboarding, "Data Verification Officer").want(201, "POST", "/staff/registration-applications/"+application+"/verifications", obj{"result": "passed"})
@@ -74,6 +75,7 @@ func (b *bank) ready(customer, application, risk, result string) {
 	officer.want(200, "PUT", "/staff/customers/"+customer+"/risk-rating", obj{"risk_rating": risk})
 }
 
+// test risk
 func TestHighRiskNeedsManager(t *testing.T) {
 	b := newBank(t)
 	c, customer, application := b.apply(company("firm@b.uz"))
@@ -85,6 +87,7 @@ func TestHighRiskNeedsManager(t *testing.T) {
 	eq(t, "status", c.want(200, "GET", "/me/profile", nil).str("status"), "active")
 }
 
+// test watchlist
 func TestWatchlistMatchStopsCustomerAndNewTryNeedsNewScreening(t *testing.T) {
 	b := newBank(t)
 	c, customer, application := b.apply(person("a@b.uz"))
@@ -103,6 +106,7 @@ func TestWatchlistMatchStopsCustomerAndNewTryNeedsNewScreening(t *testing.T) {
 	manager.refuse(409, "screening_required", "POST", path+"/compliance-check", obj{"type": "kyc", "result": "approved"})
 }
 
+// test search
 func TestFindCustomers(t *testing.T) {
 	b := newBank(t)
 	b.register(person("a@b.uz"))

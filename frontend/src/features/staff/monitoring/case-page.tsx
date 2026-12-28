@@ -16,12 +16,14 @@ import { useAction, useApi } from '@/lib/data'
 import { formatDateTime, formatMoney } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// case page
 export function CasePage() {
   const { id } = useParams()
   const item = useApi<Bank['InvestigationCase']>(`/staff/investigation-cases/${id}`)
   return <Page title={`Investigation case No. ${id}`} text="Look at the operation and decide about the money." back="/staff/cases"><Loaded query={item} lines={6}>{(data) => <CaseView item={data} />}</Loaded></Page>
 }
 
+// case details
 function CaseView({ item }: { item: Bank['InvestigationCase'] }) {
   const rules = useRules()
   const [asking, setAsking] = useState<'release' | 'block' | null>(null)
@@ -71,6 +73,7 @@ function CaseView({ item }: { item: Bank['InvestigationCase'] }) {
   )
 }
 
+// held transaction
 function HeldTransaction({ id }: { id: string }) {
   const transaction = useApi<Bank['TransactionForStaff']>(`/staff/transactions/${id}`)
   return (

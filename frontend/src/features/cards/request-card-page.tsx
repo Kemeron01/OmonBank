@@ -12,6 +12,7 @@ import { api } from '@/lib/api'
 import { useAction } from '@/lib/data'
 import type { Bank } from '@/types/bank'
 
+// request card
 export function RequestCardPage() {
   const accounts = useAccounts()
   return (
@@ -44,6 +45,7 @@ export function RequestCardPage() {
   )
 }
 
+// request form
 function RequestForm({ accounts }: { accounts: Bank['Account'][] }) {
   const navigate = useNavigate()
   const [form, setForm] = useState<Bank['CardForm']>('physical')

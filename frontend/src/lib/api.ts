@@ -5,9 +5,9 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api'
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
-  /** Messages for single form fields, for example { amount: 'Must be greater than 0.' } */
   readonly fields: Record<string, string>
 
+  // create error
   constructor(status: number, body: Partial<Bank['Error']> = {}) {
     super(body.message ?? 'The server does not answer. Try again in a minute.')
     this.name = 'ApiError'
@@ -20,11 +20,10 @@ export class ApiError extends Error {
 interface Options {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
-  /** Money requests need a key, so that a repeated request does not pay twice. */
   idempotencyKey?: string
 }
 
-/** Sends a JSON request to the backend. Throws ApiError if it fails. */
+// send request
 export async function api<T>(path: string, { method = 'GET', body, idempotencyKey }: Options = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
@@ -46,13 +45,12 @@ export async function api<T>(path: string, { method = 'GET', body, idempotencyKe
   try {
     data = text ? JSON.parse(text) : undefined
   } catch {
-    // A proxy may answer with an HTML page instead of JSON.
   }
   if (!response.ok) throw new ApiError(response.status, data as Bank['Error'])
   return data as T
 }
 
-/** Builds a query string and skips empty values. */
+// build query
 export function query(values: Record<string, string | number | boolean | undefined>) {
   const params = new URLSearchParams()
   for (const [name, value] of Object.entries(values)) {

@@ -9,6 +9,7 @@ import { OpenLink } from '@/features/staff/open-link'
 import { formatAccount, formatMoney, label } from '@/lib/format'
 import type { Bank } from '@/types/bank'
 
+// accounts page
 export function StaffAccountsPage() {
   const [status, setStatus] = useState<'' | Bank['AccountStatus']>('')
   return (

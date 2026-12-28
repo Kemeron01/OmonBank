@@ -21,6 +21,7 @@ const reasons = [
   { value: '', title: 'Another reason', text: 'Write it below', icon: IconFileDescription },
 ]
 
+// block card
 export function BlockCardPage({ session }: { session: Session }) {
   const { id } = useParams()
   const card = useApi<Bank['Card']>(`/me/cards/${id}`)
@@ -31,6 +32,7 @@ export function BlockCardPage({ session }: { session: Session }) {
   )
 }
 
+// block form
 function BlockForm({ card, holder }: { card: Bank['Card']; holder: string }) {
   const navigate = useNavigate()
   const [reason, setReason] = useState('Lost')
@@ -46,7 +48,6 @@ function BlockForm({ card, holder }: { card: Bank['Card']; holder: string }) {
         await api('/me/card-requests', { method: 'POST', body: { type: 'replacement', account_no: card.account_no, card_type: card.type, form: card.form, replaces_card_id: card.card_id } satisfies Bank['CardRequestCreate'] })
         return 'The card is blocked. The request for a new one is sent.'
       } catch {
-        // The card is already blocked, so this must not look like a failed block.
         return 'The card is blocked. Request a replacement on the page of the card.'
       }
     },
